@@ -1,0 +1,41 @@
+Driven scalar field in the cloud (fixed coupling, M0=1e-6 Msun, initial spin 0.69)
+
+Inputs and meaning
+------------------
+The histories for alpha0=0.3, f=1e18 GeV come from the saved 32-level evolution in data/fixed_fa_1e18GeV/M_1e-6Msun/ (transition644to544_1kpc_end1e9yr archive). For alpha0=0.1 the inputs are the four-level occupation-comparison archives in results/four_panel_self_interactions_alpha0.1_spin0.69_n3_closure1/. No populations have been re-integrated or inferred from the rate tables. The calculation uses an independent inhomogeneous Kerr radial boundary-value solver. This computes the field throughout the cloud; it is not an inversion of a horizon flux. Only the specified bound-frequency horizon channels are tested, with no cloud self-gravity or self-energy shifts in the mode frequencies.
+
+Definition (natural units)
+--------------------------
+Write the real field phi0 = sum_i sqrt(N_i/(2 mu)) psi_i exp(-i omega_i t + i beta_i) + c.c., with integral |psi_i|² r² dr dOmega=1 in the exterior. For p+p -> j+BH, the positive-frequency term of (Box_g-mu²) delta_phi = -(lambda/6) phi0³ is
+  -(lambda/2) N_p sqrt(N_j)/(2mu)^(3/2) psi_p² psi_j* exp[-i(2omega_p-omega_j)t + i(2beta_p-beta_j)].
+The three permutations yield lambda/2. lambda=mu²/f² for the fixed-coupling cosine convention. All example output waves have m=2m_p-m_j=0. The wave at the difference frequency is the driven scalar field absorbed through the horizon; it is distinct from the participating bound state j and from the emitted GW. The complex phase of a single source drops out of its norm.
+
+We use the same spatial r² dr dOmega normalisation convention as the Axion_SR bound-state routines, rather than a coordinate-time-slice energy or a local peak field. The reference is the slowly evolving, carrier- and beat-averaged unperturbed cloud: for the positive-frequency field its squared norm is sum_i N_i/(2mu). All evolved states enter this sum. A real field has the same rms ratio after averaging the fast oscillations. The second reference reported in the archives is the pump's rms norm alone. Neither diagnostic is a pointwise quotient across angular or temporal nodes.
+
+Conversion between raw mode solution and physical ratio
+------------------------------------------------------
+b = 1/(mu alpha(t)), x = r/b = alpha² r/(GM), psi_i = b^(-3/2) R_i(x) S_i(theta) exp(i m_i varphi).
+q=M(t)/M0, alpha(t)=alpha0 q, epsilon_i=N_i/(G M0²).
+The driven positive-frequency field relative to the common amplitude scale b^(-3/2) sqrt(sum_i N_i/(2mu)) is D sum_L U_L(x) S_L(theta), with
+  D = alpha(t) alpha0² (M_Pl/f)² epsilon_p sqrt(epsilon_j / sum_i epsilon_i)/4.
+The desired norm ratio is D sqrt(sum_L integral |U_L|² x² dx). It is evaluated at every stored time and includes one power of lambda; this is an amplitude, not a rate or a probability. For a fully degenerate p=j source the mode shift requires a different treatment; none of the selected channels is of that form.
+
+Frequency-domain Kerr solve
+---------------------------
+For dimensionless rho=r/(GM), a=J/(GM²), Delta=rho²-2rho+a², w=GM omega, the radial KG differential operator is
+  d/drho(Delta d/drho) + [((rho²+a²)w-am)²/Delta - alpha² rho² - a² w² + 2amw - A_Lm].
+Spheroidal harmonics are obtained by diagonalising L²+a²(alpha²-w²)cos²(theta) in the same-m, same-parity spherical basis using 72 Gauss-Legendre angles. Each single-particle bound mode is computed by inverse iteration for its small-complex-frequency Kerr eigenpair, starting from its hydrogenic profile, matching to an ingoing horizon mode and an exponentially decreasing tail. The angular eigenbasis uses the real part of each frequency. Normalised profiles are checked for overlap (>0.95) with their hydrogenic counterparts. The real-frequency drive is w=2 Re(w_p)-Re(w_j), always below the scalar mass, and is assumed to follow the secular populations adiabatically. The growing/decaying pole widths of the occupied modes are negligible compared with their carrier frequencies in these examples. The sourced problem retains horizon absorption.
+
+In x coordinates, factoring out D gives the radial source for U_L as
+  -[x² C_L + a² alpha^4 B_L] R_p² R_j*,
+where C_L and B_L project S_p² S_j* onto the output S_L with angular weights 1 and cos²(theta). Multipoles are summed in the squared norm, including the higher even angular multipoles that can matter in the interior. One integrates the radial equation on a uniform grid in s=ln(x-x_plus), x_plus=alpha²(1+sqrt(1-a²)). At the inner boundary U ~ exp[-i (2rho_plus w-am)/(rho_plus-rho_minus) s]. At the outer boundary the tail is evanescent; we impose zero far beyond the cloud. The radial coordinate weight for the norm is x² (x-x_plus) ds. The source and boundary conditions implement the same fixed-frequency construction as a retarded Green function. See Witte & Mummery, arXiv:2412.03655, Sec. II.3, especially Eqs. 58–64, and the local Axion_SR/src/solve_sr_rates.jl function gf_radial.
+
+Checks and limitations
+----------------------
+The evaluation uses 2200 radial points, x_max=210, inner offset 1e-7 GM; the maximum retained output angular degree is 2*l_p+l_j+4. Shape coefficients are interpolated on 6 x 11 (alpha, spin) grids spanning each archived run. Direct re-solves at 18 times (including the sampled maximum) with 4400 points, outer x=300, inner offset 1e-9 GM, and two extra angular degrees change the interpolated shape by less than 0.01% at those checks. A separate uniform-radius nonrelativistic Coulomb solve agrees with the Kerr implementation at alpha=0.01 to within 0.12%. Comparing the predicted leading m=0 horizon flux to the archived single-multipole rate, evaluated at reference spin 0.95 with the table's interpolation, gives solver/table rate ratios of 0.77 (322+322->644), 1.02 (322+322->544), and 1.11 (211+211->322). These differences concern fluxes at the horizon, not directly the cloud norm, and are not formal error bars for the ratios. The comparison was not used to rescale the fields.
+
+The test constrains these Fourier components of the first-order response relative to the instantaneous cloud, with secular changes of N already included. It does not constrain all cross-channels, diagonal frequency/phase shifts, or a coherent sum over all drives, or a pointwise bound. A different criterion would result from comparing with an independently evolved free-field history. No exact time-dependent or nonlinear scalar-field evolution is assumed.
+
+Reproduction and files
+----------------------
+Run python3 analyse_response.py from any directory with NumPy, SciPy (sph_harm_y), and Matplotlib; optionally provide --sim-dir and --out. Run python3 validate_response.py for the weak-binding check. response_644.npz and response_544.npz store t_years, field_to_cloud and field_to_pump for the alpha0=0.3 histories. response_fa18/fa16/fa10.npz are the corresponding alpha0=0.1 histories. spatial_*_at_maximum.npz gives the complex radial driven field by angular mode (cloud_normalized_driven_radial), angular basis on the supplied cos_theta nodes and radial x grid at its maximum. The stored spatial solution is the instantaneous phasor for a single source with arbitrary overall phase. field_response_summary.json and weak_binding_check.json record quantitative checks.

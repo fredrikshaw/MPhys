@@ -1,6 +1,6 @@
 # Native sweeps and strain comparisons
 
-The Python simulation runs directly following the parent README. The comparison figures in `results/` can also be regenerated with the native, signed-rate, 32-level solver. It evolves the existing \(m=\ell\) basis through \(n=8\) plus four closure states, using one axion per level, initial spin 0.69 and initial mass \(10^{-6}\) solar masses for these figures.
+The Python simulation runs directly following the parent README. The native solver evolves 32 levels with signed horizon rates. It evolves the existing \(m=\ell\) basis through \(n=8\) plus four closure states, using one axion per level, initial spin 0.69 and initial mass \(10^{-6}\) solar masses for these figures.
 
 Run the commands below from **Self Interactions/Python Simulation** with the Python dependencies installed. The optional native build requires a C++17 compiler and the **SUNDIALS 5.x** headers and serial CVODE, serial vector, dense matrix and dense linear solver libraries. For a source installation, configure the SUNDIALS 5.x source with CMake, build and install it, and set `SUNDIALS_PREFIX` to that installation's prefix. The following is a POSIX shell example for macOS and Linux.
 
@@ -26,35 +26,9 @@ python sweep_methods/run_figure_cases.py --solver "$WORK/solver" --inputs "$WORK
     --figure transition --alpha 0.75 --fa 1e18 --end-years 1 --output "$WORK/check"
 ```
 
-## Regenerate the comparison figures
+## Run the comparison cases
 
-The figure scripts read saved archives under `data/fixed_fa_*GeV/M_1e-6Msun/`. Source downloads include the simulation inputs; produce those run archives with the following commands. Output names encode alpha, coupling, mass, spin and the requested endpoint. A comparison refuses to overwrite an existing archive; separate experiments can use `--output`.
-
-```sh
-python sweep_methods/run_figure_cases.py --solver "$WORK/solver" --inputs "$WORK/inputs" \
-    --figure transition --alpha 0.3 0.75 --fa inf 1e18 1e14 1e10
-
-python results/transition_644_to_544_alpha0.3_and_0.75_M1e-6_spin0.69_1kpc/plot_644_to_544.py
-python results/transition_644_to_544_alpha0.3_and_0.75_M1e-6_spin0.69_1kpc/plot_644_to_544_paper.py
-python results/annihilation_2p_3d_alpha0.3_and_0.75_M1e-6_spin0.69_1kpc/plot_annihilations.py
-python results/dominant_gw_alpha0.3_and_0.75_M1e-6_spin0.69_1kpc/plot_dominant_channels.py
-
-python sweep_methods/run_figure_cases.py --solver "$WORK/solver" --inputs "$WORK/inputs" \
-    --figure annihilation --alpha 0.05 0.15 --fa inf 1e18 1e14 1e10 --seconds 180
-python results/annihilation_2p_3d_alpha0.05_and_0.15_M1e-6_spin0.69_1kpc/plot_annihilations.py
-```
-
-The high-alpha plotters expect each simulation to reach the requested billion-year target. For the low-alpha figures, `--seconds` caps wall time per case. The low-alpha plotter marks the endpoint of each partial curve. Repeated bursts in some strongly interacting runs can require hours of integration and gigabytes of disk space. A fresh run's directly resolved endpoint and output sampling depend on the tolerances, machine and time cap; the original low-alpha calculations also used continuation segments.
-
-For the additional \(\alpha=0.1,0.3\) transition comparison, first run the 0.3/0.75 commands above, then generate the extra archives:
-
-```sh
-python sweep_methods/run_figure_cases.py --solver "$WORK/solver" --inputs "$WORK/inputs" \
-    --figure transition --alpha 0.1 --fa inf 1e30 1e18 1e14 1e10
-python sweep_methods/run_figure_cases.py --solver "$WORK/solver" --inputs "$WORK/inputs" \
-    --figure transition --alpha 0.3 --fa 1e30
-python results/transition_644_to_544_alpha0.1_and_0.3_M1e-6_spin0.69_1kpc/plot_644_to_544.py
-```
+Use the same driver with `--alpha 0.3 0.75 --fa inf 1e18 1e14 1e10` to evolve multiple couplings. Select `--figure transition` or `--figure annihilation` for the corresponding archive names. The default endpoint is one billion years. Strongly interacting cases can require hours and gigabytes of disk space. Use `--seconds` to bound the runtime per case and check the recorded completion status.
 
 The archive contains the 32 occupations, time, black-hole mass and spin, and the annihilation (211, 322) and transition (644 to 544) strains/frequencies at 1 kpc. The eligibility masks use the one-axion seed for the corresponding levels. The settings JSON records completion status. If a run fails before publishing, its `.running` directory retains the native work files.
 

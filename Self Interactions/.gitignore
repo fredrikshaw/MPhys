@@ -18,7 +18,6 @@ __pycache__/
 /Python Simulation/*.bak
 /Python Simulation/*.before_*.py
 /Python Simulation/numerical_floor_restart.patch
-/Python Simulation/results/*
-!/Python Simulation/results/*/
-/Python Simulation/results/*/*
-!/Python Simulation/results/*/plot*.py
+/Python Simulation/results/
+/Python Simulation/test_self_interactions.py
+/Python Simulation/n8_numerics.py

@@ -46,7 +46,7 @@ physical endpoint for a dimensionless experiment.
 Comparison runs and plots
 -------------------------
 For the n=8 native sweeps and the 1 kpc annihilation and transition comparison
-figures, see sweep_methods/README.md.
+runs, see sweep_methods/README.md.
 
 From the same folder, generate and plot a short four-coupling comparison
 with the three base n<=3 levels and the 544 closure state:
@@ -149,13 +149,7 @@ remain rescalable at fixed alpha0, spin, epsilon_seed and fa/M_pl; any imposed
 axion mass/decay-constant relation must also be respected.
 
 For the original free-field fixed-epsilon benchmark, set --seed 1e-60 --fa inf
---no-absorption --no-truncation-levels. The regression tests compare this case with the
-original solver, as well as checking SI stoichiometry, energy/angular-momentum
-balance, initial-mass normalization, f_a scaling, the analytic Jacobian,
-local table integrity, archive reload, and mass rescaling:
-
-  python3 -m unittest -v test_self_interactions.py
-
+--no-absorption --no-truncation-levels.
 
 Early-time plots and replotting
 ------------------------------

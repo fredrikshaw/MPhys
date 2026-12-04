@@ -1,0 +1,24 @@
+# Locally prepared Julia source, environments and generated runs
+/Axion_SR/
+/Figure 5/output*/
+/Figure 5/figures*/
+/Figure 5/validation.json
+/Figure 5/julia_env/LocalPreferences.toml
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+*.log
+
+# Track the Python rate inputs. Each simulation writes to a separate run directory.
+/Python Simulation/data/fixed_fa_*/
+/Python Simulation/data/QCD_axion/
+/Python Simulation/figures/
+/Python Simulation/native-work/
+/Python Simulation/*.bak
+/Python Simulation/*.before_*.py
+/Python Simulation/numerical_floor_restart.patch
+/Python Simulation/results/*
+!/Python Simulation/results/*/
+/Python Simulation/results/*/*
+!/Python Simulation/results/*/plot*.py

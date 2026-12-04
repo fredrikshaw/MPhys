@@ -1,0 +1,406 @@
+{
+  "max_n": 4,
+  "closure_levels_included": true,
+  "channels": [
+    {
+      "states": [
+        "211",
+        "211",
+        "322"
+      ],
+      "destination": "BH",
+      "file": "211_211_322_BH_LvrHc_.dat",
+      "sha256": "b2bd8d0721cf73d5a43061cc9b8bbca11072d320be69af36de46d3b9616b2ffc"
+    },
+    {
+      "states": [
+        "211",
+        "211",
+        "422"
+      ],
+      "destination": "BH",
+      "file": "211_211_422_BH_LvrHc_.dat",
+      "sha256": "927e04291794a3c0895a68ef12142a9bce7f81461c669d0b0b67021417c00c02"
+    },
+    {
+      "states": [
+        "211",
+        "311",
+        "322"
+      ],
+      "destination": "BH",
+      "file": "211_311_322_BH_LvrHc_.dat",
+      "sha256": "9a22e9006629c0c7cc37f8bfd1992a42876641e0a44150df73fb9d0e5023f027"
+    },
+    {
+      "states": [
+        "211",
+        "311",
+        "422"
+      ],
+      "destination": "BH",
+      "file": "211_311_422_BH_LvrHc_.dat",
+      "sha256": "8300a156e0617db0f8b3dc4c405222f8c0ccde7d8b18701a1325000b2c5d125b"
+    },
+    {
+      "states": [
+        "211",
+        "322",
+        "433"
+      ],
+      "destination": "BH",
+      "file": "211_322_433_BH_LvrHc_.dat",
+      "sha256": "f5d13d70d3fab1957a4d44128adfffb876528fedb34563ef33cc2edff4c7db11"
+    },
+    {
+      "states": [
+        "211",
+        "411",
+        "322"
+      ],
+      "destination": "BH",
+      "file": "211_411_322_BH_LvrHc_.dat",
+      "sha256": "982f24b36f10bb7edddacebfcf616bba1cae72c6bed95f6470ac25add69b287d"
+    },
+    {
+      "states": [
+        "211",
+        "411",
+        "422"
+      ],
+      "destination": "BH",
+      "file": "211_411_422_BH_LvrHc_.dat",
+      "sha256": "a1862e415b76169a5e54bc0408af82fa1c5c84e8b744c12cc69c12f93f39d838"
+    },
+    {
+      "states": [
+        "211",
+        "422",
+        "433"
+      ],
+      "destination": "BH",
+      "file": "211_422_433_BH_LvrHc_.dat",
+      "sha256": "921aa38346eb718b4e66ce675e7ae3fd3a4577ffadd7e1700be430dc7a1eff08"
+    },
+    {
+      "states": [
+        "311",
+        "311",
+        "211"
+      ],
+      "destination": "Inf",
+      "file": "311_311_211_Inf_LvrHc_.dat",
+      "sha256": "b83a06bd32cf3a824f870c9997deb17f311a5b65ad0152b2faaba9da95f01266"
+    },
+    {
+      "states": [
+        "311",
+        "322",
+        "211"
+      ],
+      "destination": "Inf",
+      "file": "311_322_211_Inf_LvrHc_.dat",
+      "sha256": "7626a5667fdc5a4bff99c024c8a094d567cb2c279f53cf954d8f35cb71cd830b"
+    },
+    {
+      "states": [
+        "322",
+        "322",
+        "211"
+      ],
+      "destination": "Inf",
+      "file": "322_322_211_Inf_LvrHc_.dat",
+      "sha256": "166d368891d9148e32a596e52e4192ba5a9394f16a3426b7c228e72a40769669"
+    },
+    {
+      "states": [
+        "311",
+        "311",
+        "322"
+      ],
+      "destination": "BH",
+      "file": "311_311_322_BH_LvrHc_.dat",
+      "sha256": "691d3e08b542fa9786b4d1c576e9891f1a6cd8fa89f3cc107198e45803074d4d"
+    },
+    {
+      "states": [
+        "311",
+        "311",
+        "422"
+      ],
+      "destination": "BH",
+      "file": "311_311_422_BH_LvrHc_.dat",
+      "sha256": "4caafeb3f458499e583b5a1f7d4830cbf026dc8ced4df66baea9daab39e0b5aa"
+    },
+    {
+      "states": [
+        "311",
+        "322",
+        "433"
+      ],
+      "destination": "BH",
+      "file": "311_322_433_BH_LvrHc_.dat",
+      "sha256": "4a40a9b7fa9167f0b0959c00ece8930f135977375d900e8f74bd300a1c8a117a"
+    },
+    {
+      "states": [
+        "311",
+        "411",
+        "211"
+      ],
+      "destination": "Inf",
+      "file": "311_411_211_Inf_LvrHc_.dat",
+      "sha256": "4ceb75e7200d3e2524265cc5c4bce516109eee21e89b019c26f8176e11c77f87"
+    },
+    {
+      "states": [
+        "311",
+        "422",
+        "211"
+      ],
+      "destination": "Inf",
+      "file": "311_422_211_Inf_LvrHc_.dat",
+      "sha256": "e5e02dc185efab05699340f84ef3fcd7a392dac7f8e7c1b4655d2e355431a399"
+    },
+    {
+      "states": [
+        "311",
+        "433",
+        "211"
+      ],
+      "destination": "Inf",
+      "file": "311_433_211_Inf_LvrHc_.dat",
+      "sha256": "2f4ba4992534e2163f7d3a28b035e965709463e256befc6eac78131a83b78ae3"
+    },
+    {
+      "states": [
+        "322",
+        "411",
+        "211"
+      ],
+      "destination": "Inf",
+      "file": "322_411_211_Inf_LvrHc_.dat",
+      "sha256": "8da74405e26c68d60aec3720799ab3ac9a20c84539f46bc0796a8a84b2d01ba4"
+    },
+    {
+      "states": [
+        "322",
+        "422",
+        "211"
+      ],
+      "destination": "Inf",
+      "file": "322_422_211_Inf_LvrHc_.dat",
+      "sha256": "2d69364040696cbe2a72da12b12dd594580cb839e284577f217182aa3ceecc60"
+    },
+    {
+      "states": [
+        "322",
+        "433",
+        "211"
+      ],
+      "destination": "Inf",
+      "file": "322_433_211_Inf_LvrHc_.dat",
+      "sha256": "00a50c96f4ca3604b4f8a67d9357d0cc765a23285d57ebb5a2e9bf43149460ab"
+    },
+    {
+      "states": [
+        "311",
+        "411",
+        "322"
+      ],
+      "destination": "BH",
+      "file": "311_411_322_BH_LvrHc_.dat",
+      "sha256": "8d14c665cf0c6654b98af0518d1922e494d7b53cd2ff55e0aa4887c5828156cc"
+    },
+    {
+      "states": [
+        "311",
+        "411",
+        "422"
+      ],
+      "destination": "BH",
+      "file": "311_411_422_BH_LvrHc_.dat",
+      "sha256": "2065075f06149d018e63689fe12a7cf15f9ed7803f9850be59174c2ee52bce80"
+    },
+    {
+      "states": [
+        "311",
+        "422",
+        "433"
+      ],
+      "destination": "BH",
+      "file": "311_422_433_BH_LvrHc_.dat",
+      "sha256": "3d483ad3c1793a85c1c87837247ee7b5f0cc4d9e024fd472a93d60b38d122d6d"
+    },
+    {
+      "states": [
+        "322",
+        "411",
+        "433"
+      ],
+      "destination": "BH",
+      "file": "322_411_433_BH_LvrHc_.dat",
+      "sha256": "bdd36eeaa739248fe5a5e1a8a7a2b2f3c8b67103370290ffea0532b8c8bceeb3"
+    },
+    {
+      "states": [
+        "411",
+        "411",
+        "211"
+      ],
+      "destination": "Inf",
+      "file": "411_411_211_Inf_LvrHc_.dat",
+      "sha256": "f9fafb368752bcdfc41da0c51006135162d37cdc9d4008625d7fd8c9c19b905a"
+    },
+    {
+      "states": [
+        "411",
+        "422",
+        "211"
+      ],
+      "destination": "Inf",
+      "file": "411_422_211_Inf_LvrHc_.dat",
+      "sha256": "09bdda3b068a82d41dd9ab470a8b734592c7ad8ba385e2477ece2a3af2c5e844"
+    },
+    {
+      "states": [
+        "411",
+        "433",
+        "211"
+      ],
+      "destination": "Inf",
+      "file": "411_433_211_Inf_LvrHc_.dat",
+      "sha256": "1f8e19c2b7944f82f22ecb0a6b1d34c2a1af5118f9184a3887f7523bd0aa2274"
+    },
+    {
+      "states": [
+        "422",
+        "422",
+        "211"
+      ],
+      "destination": "Inf",
+      "file": "422_422_211_Inf_LvrHc_.dat",
+      "sha256": "44b2c5b0e922ad960d56c98418f3cc04fe8ae8ae5cc901389b38e7dfffccb6a2"
+    },
+    {
+      "states": [
+        "422",
+        "433",
+        "211"
+      ],
+      "destination": "Inf",
+      "file": "422_433_211_Inf_LvrHc_.dat",
+      "sha256": "915603c73fadf40a519f2ee219d9c9c5463ed5b703473b4873b3b149f8d21500"
+    },
+    {
+      "states": [
+        "433",
+        "433",
+        "211"
+      ],
+      "destination": "Inf",
+      "file": "433_433_211_Inf_LvrHc_.dat",
+      "sha256": "5568aa0d147958d234dd3a5d4d75534f80a7cba58507a6d70df15d7778540333"
+    },
+    {
+      "states": [
+        "411",
+        "411",
+        "322"
+      ],
+      "destination": "BH",
+      "file": "411_411_322_BH_LvrHc_.dat",
+      "sha256": "20ae707534a05ce2b21647c99bc191715ca0361a4659d5419cc7cf5e7569d7f6"
+    },
+    {
+      "states": [
+        "411",
+        "411",
+        "422"
+      ],
+      "destination": "BH",
+      "file": "411_411_422_BH_LvrHc_.dat",
+      "sha256": "cff05a28d527b9fd8d60b0720a3c5a2fbc3615264ed5df2c4d46f3e3d7f28445"
+    },
+    {
+      "states": [
+        "411",
+        "422",
+        "433"
+      ],
+      "destination": "BH",
+      "file": "411_422_433_BH_LvrHc_.dat",
+      "sha256": "11b4af0662917e9f7f54f274799fcffcfee94c5e4b1e5a4e53365298d34dec8c"
+    },
+    {
+      "states": [
+        "322",
+        "322",
+        "544"
+      ],
+      "destination": "BH",
+      "file": "322_322_544_BH_LvrHc_.dat",
+      "sha256": "66884f77c301b9c0ac037c27f5de4cf351f7a2e7ca73dc4ac481c6d538f22714"
+    },
+    {
+      "states": [
+        "422",
+        "422",
+        "544"
+      ],
+      "destination": "BH",
+      "file": "422_422_544_BH_LvrHc_.dat",
+      "sha256": "9846498bc0b0d31967f77f395909ea53a5f115e9a66b3ec90852a8bc25b3fc84"
+    },
+    {
+      "states": [
+        "433",
+        "433",
+        "766"
+      ],
+      "destination": "BH",
+      "file": "433_433_766_BH_LvrHc_.dat",
+      "sha256": "41f91f05710d412693e3776ccb8ebffd5c159a4bb2fa5f3604f2684f6e55cd61"
+    },
+    {
+      "states": [
+        "544",
+        "544",
+        "322"
+      ],
+      "destination": "Inf",
+      "file": "544_544_322_Inf_LvrHc_.dat",
+      "sha256": "aebf8ee5977bfa73b713a5e01682a2c5bc112711d2183e023c7053897728fe01"
+    },
+    {
+      "states": [
+        "766",
+        "766",
+        "433"
+      ],
+      "destination": "Inf",
+      "file": "766_766_433_Inf_LvrHc_.dat",
+      "sha256": "249435b4367e7e7d2fbcd20ca92c3290b5dbb74399f3b57e8620ca83779b4658"
+    },
+    {
+      "states": [
+        "422",
+        "422",
+        "411"
+      ],
+      "destination": "BH",
+      "file": "422_422_411_BH_LvrHc_.dat",
+      "sha256": "a7e1a3ee138c26cf0ad347c51c3074ea68d0bc26d29b9725fe51196402510906"
+    },
+    {
+      "states": [
+        "422",
+        "422",
+        "433"
+      ],
+      "destination": "BH",
+      "file": "422_422_433_BH_LvrHc_.dat",
+      "sha256": "c33046b536d7382bb9cdae4a3a8f4d44bcb71d331dd3e07f9a8ffbf3c871b411"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+# Table checksums refer to the original upstream bytes, including line endings.
+"Python Simulation/data/rates/**" -text
+# A unified diff represents empty context lines with a single space.
+*.patch text eol=lf -whitespace

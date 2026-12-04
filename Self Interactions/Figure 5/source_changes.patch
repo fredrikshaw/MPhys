@@ -1,0 +1,63 @@
+diff --git a/src/heunc.jl b/src/heunc.jl
+index 56fbbc7..fa4560a 100644
+--- a/src/heunc.jl
++++ b/src/heunc.jl
+@@ -1,5 +1,5 @@
+ # heun_switch_solver.jl
+-using DifferentialEquations, LinearAlgebra, Logging
++using OrdinaryDiffEq, LinearAlgebra, Logging
+ 
+ # ---------- Helpers: 4th-order Taylor initializer for u (ComplexF64) ----------
+ function taylor_init_u4_f64(q::ComplexF64, α::ComplexF64, γ::ComplexF64,
+diff --git a/src/solve_system_unified.jl b/src/solve_system_unified.jl
+index c94de80..d494033 100644
+--- a/src/solve_system_unified.jl
++++ b/src/solve_system_unified.jl
+@@ -1,5 +1,6 @@
+ using DelimitedFiles
+ using Interpolations
++import LinearSolve
+ include(joinpath(@__DIR__, "Core", "accretion.jl"))
+ 
+ # RMS error norm over the full-basis length n (keep_levels): dropped levels would
+@@ -321,7 +322,7 @@ Standard mode: Multi-quantum level with scattering terms, bosenova boundaries, E
+ Spinone mode: Single quantum level with precomputed rates, simpler spin dynamics
+ """
+ function solve_system(mu, fa_or_nothing, aBH, M_BH, t_max;
+-    n_times=10000, debug=false, impose_low_cut=0.01, return_all_info=false,
++    n_times=10000, save_t_min=nothing, debug=false, impose_low_cut=0.01, return_all_info=false,
+     eq_threshold=1e-100, stop_on_a=0, abstol=1e-30, non_rel=true, high_p=true,
+     N_pts_interp=200, N_pts_interpL=200, Nmax=3, cheby=true, spinone=false, lm_only=false,
+     u0_override=nothing, t_start=0.0,
+@@ -605,7 +606,9 @@ function solve_system(mu, fa_or_nothing, aBH, M_BH, t_max;
+     tspan = (Float64(t_start), Float64(t_max))
+     # Log-spaced save points so that early-time dynamics are resolved on the log x-axis.
+     # Full-grid base uses (0, t_max) so resume hops splice onto the same grid.
+-    t_log_start = max(1.0, t_max * 1e-9)
++    # Optional first saved time; the evolution itself still begins at t_start.
++    t_log_start = save_t_min === nothing ? max(1.0, t_max * 1e-9) : Float64(save_t_min)
++    (0 < t_log_start <= t_max) || error("save_t_min must be positive and no greater than t_max")
+     saveat_full = exp10.(range(log10(t_log_start), log10(t_max), length=n_times))
+     saveat_full[end] = t_max      # exp10(log10(t_max)) can round above t_max and never be saved
+     if t_start > 0.0
+@@ -1236,7 +1239,7 @@ function solve_system(mu, fa_or_nothing, aBH, M_BH, t_max;
+     # sends W1 to MKL and W2 to OpenBLAS; the two 10-thread pools, called alternately, slowed every factorization
+     # ~11x (at BH 10, f_a = 1e14, alpha = 0.6, towers45: 88% of the solve in LU, 0.67 s per step vs 0.17 s with
+     # this; same steps, states equal to 2e-11 relative).
+-    radau_lin = OrdinaryDiffEq.LinearSolve.LUFactorization()
++    radau_lin = LinearSolve.LUFactorization()
+     alg = solver === :radau ? (radau_kappa === nothing ? RadauIIA5(autodiff=false, linsolve=radau_lin) :
+                                RadauIIA5(autodiff=false, κ=radau_kappa, linsolve=radau_lin)) : TRBDF2(autodiff=false)
+     t_solve0 = time()
+@@ -1265,7 +1268,10 @@ function solve_system(mu, fa_or_nothing, aBH, M_BH, t_max;
+     sol_u = sol.u[perm]
+     state_out = []
+     for j in 1:idx_lvl
+-        push!(state_out, [exp(sol_u[i][j]) for i in 1:length(sol_u)])
++        # The integration enforces a one-particle seed floor. Dense output can
++        # overshoot below that floor between accepted steps for inactive levels;
++        # preserve the same floor in returned populations (without changing RHS).
++        push!(state_out, [max(e_init, exp(sol_u[i][j])) for i in 1:length(sol_u)])
+     end
+ 
+ 

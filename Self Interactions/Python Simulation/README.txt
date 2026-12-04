@@ -1,0 +1,232 @@
+Self-interacting Python superradiance simulation
+==============================================
+
+self_interacting_superradiance.py is a separate adaptation of the original
+Sem 2/8. Numerical Simulations/superradiance_simulation.py. The shared
+growth-rate and gravitational-wave modules live in the repository's Sem 2
+folder. Download or clone the full MPhys repository so both folders are present.
+
+Getting started
+---------------
+From the repository root, set up an environment with Python 3.11 or newer:
+
+  cd "Self Interactions/Python Simulation"
+  python3 -m venv .venv
+  source .venv/bin/activate
+  python -m pip install -r requirements.txt
+
+On Windows, create the environment with "py -m venv .venv" and activate
+it with ".venv\Scripts\Activate.ps1" in PowerShell. The simulation uses
+the bundled scattering tables and Matplotlib's built-in math rendering.
+
+Run this short interacting example to integrate the cloud and write the
+population archive, run settings, peak tables and PNG/PDF figures:
+
+  python self_interacting_superradiance.py --mass-solar 1e-6 --alpha 0.1 --spin 0.69 --max-n 3 --fa 1e16 --solver BDF --end-years 1e-4
+
+The command prints the path to its evolution archive in
+data/fixed_fa_1e16GeV/M_1e-6Msun/. Supply --outdir to choose a different
+output root. Use --show to open the figures interactively. For the longer
+default run or the full list of options:
+
+  python self_interacting_superradiance.py
+  python self_interacting_superradiance.py --help
+
+The defaults are alpha0=0.1, spin0=0.69, max_n=3, fa=1e16 GeV and ONE AXION
+per level at the chosen --mass-solar (default 22.2 solar masses). The code
+computes epsilon_seed=1/(M_BH_solar*M_SUN_PLANCK)^2 before integrating. Distance
+defaults to 1 kpc. --initial-axions sets a different physical count per level.
+--seed explicitly selects a dimensionless epsilon for controlled comparisons;
+it is mutually exclusive with --initial-axions. The default plot window ends at 1e7 years and starts at 1e-3 years or
+earlier when cloud growth/spin-down would otherwise be hidden. Integration
+always begins at t=0; the plotting limit never changes the initial conditions. --mass-solar, --start-years,
+--end-years and --distance-kpc change these choices. --tau-end overrides the
+physical endpoint for a dimensionless experiment.
+
+Comparison runs and plots
+-------------------------
+For the n=8 native sweeps and the 1 kpc annihilation and transition comparison
+figures, see sweep_methods/README.md.
+
+From the same folder, generate and plot a short four-coupling comparison
+with the three base n<=3 levels and the 544 closure state:
+
+  python run_self_interaction_comparison.py --end-years 1e-4
+  python plot_self_interaction_comparison.py --target-years 1e-4
+  python plot_annihilation_strain_comparison.py --target-years 1e-4
+
+The n=8 equivalents are run_n8_self_interaction_comparison.py and
+plot_n8_occupation_comparison.py. For custom alpha, mass, spin or end time,
+pass matching selectors to the simulation and the plotter. Each simulation
+command accepts --help.
+
+To exercise the QCD mass-to-decay-constant relation with all 32 evolved states:
+
+  python qcd_alpha_scan_n8.py --alpha 0.1 --mass-solar 1e-6 --end-years 1e-12 --tag example
+  python plot_qcd_alpha_scan.py --alpha 0.1 --mass-solar 1e-6 --tag example
+
+This very short QCD example checks setup and archive/figure generation.
+Choose an end time appropriate for the physical signal in a production run.
+
+Data and model
+--------------
+data/rates contains 2,934 original .dat files copied from Axion_SR/Rates.zip.
+data/channels_nmax_2.json through channels_nmax_8.json select the required
+m=l channels. Optional depletion levels above the base cutoff are included
+by default, using the same closure prescription as Axion_SR. For example,
+max_n=6 evolves 18 levels and 500 scattering channels, including the extra
+depletion levels. --no-truncation-levels restricts the basis to n<=max_n.
+This is an m=l truncation, not a calculation of every positive-m level.
+
+The source archive/repository and checksums are recorded in
+data/provenance.json. Each loaded .dat file is checked against its manifest.
+Runtime reads these local files and does not need the zip or network.
+
+The tables are gamma/mu at fa=M_pl=1.22e19 GeV, using occupations normalized
+to instantaneous GM^2. For epsilon=N/(G M0^2), the coefficient is multiplied
+by (M_pl/fa)^4 / q^4, q=M/M0. Horizon r_plus scaling uses the reference spin
+0.95, and nonzero-m horizon factors are restored as in Axion_SR. These are
+tabulated radial amplitudes at a reference spin, not a new radial solution
+at every evolving spin. Alpha=alpha0*q follows the evolving mass.
+
+By default, interpolation follows the upstream loader: power-law (log-log)
+extrapolation below each positive-data grid and zero above its maximum.
+Actual initial/accepted coverage departures produce a warning. Use
+--rate-bounds strict to reject those departures. Strict mode does not reject
+temporary Newton trial states; the accepted trajectory is checked.
+
+Signed horizon absorption is enabled. --no-absorption restores the original
+positive-growth-only SR prescription. The base SR growth formula is still
+the original hydrogenic approximation. The log-population Jacobian includes
+scattering derivatives. Numerical occupations are bounded below by 1e-150.
+
+The original GW coefficient tables and strain conventions are retained.
+No new mixed-level annihilation or same-n transition formulas are invented:
+the exact supported GW levels/pairs are saved in run_settings.json. In
+particular, the original GW formulas do not include 322 -> 211. The inherited
+P_GW_total field retains the original code's convention and channel coverage;
+the exported GW strain figures and peak tables use the original strain model.
+
+Not included: SI 3->1 relativistic emission, occupation-dependent frequency
+shifts, cloud self-gravity, accretion, or nonlinear bosenova collapse. A run
+stops at the approximate bosenova occupation threshold and records this in
+termination_reason; it must not be mistaken for a completed full-window run.
+SR mass exchange retains the original leading-rest-mass approximation; SI
+horizon/infinity energies use hydrogenic binding. This is not an exact
+relativistic energy-conservation model.
+
+Results and validation
+----------------------
+Data files sit directly in a coupling and initial PBH mass folder:
+  data/fixed_fa_1e16GeV/M_1e-6Msun/
+  data/fixed_fa_infGeV/M_1e-6Msun/  (free field)
+  data/QCD_axion/M_1e-6Msun/
+
+Each filename starts with the initial alpha, the quartic decay scale in GeV,
+and the initial PBH mass in solar masses. The remaining fields identify the
+basis, initial spin and type of file. For example, a fixed-coupling comparison
+writes alpha_0.1_fa_1e16GeV_M_1e-6Msun_n3_spin0.69_comparison_end1e15yr_evolution.npz.
+In the QCD folder, fa in the filename is the quartic-matched code input.
+The physical QCD decay constant is recorded separately as F_QCD_GeV in
+the parameter JSON. Multiple alpha values share the same mass directory.
+
+The default data root is beside the scripts. --outdir supplies a different
+root with the same hierarchy. data/rates, the channel lists and provenance
+are required inputs. Generated runs are stored locally. Run the corresponding simulation before
+plotting an archive.
+Peak times and widths use the saved log-time/adaptively refined samples;
+reported frequencies retain the original initial-frequency convention.
+No coherent waveform phase is produced.
+
+New dimensionless NPZ files use schema 4 and include seed mode/reference mass,
+fa, the selected channel
+labels, actual termination reason and four SI flux histories. si_fluxes rows
+are [BH dq/dtau, BH dj/dtau, infinity d(E/M0)/dtau, infinity d(J/(G M0^2))/dtau].
+A fixed-count (default one-axion) trajectory is bound to its initial mass:
+changing that mass requires a new integration to retain one axion initially.
+The converter rejects such mass changes. Explicit fixed-epsilon trajectories
+remain rescalable at fixed alpha0, spin, epsilon_seed and fa/M_pl; any imposed
+axion mass/decay-constant relation must also be respected.
+
+For the original free-field fixed-epsilon benchmark, set --seed 1e-60 --fa inf
+--no-absorption --no-truncation-levels. The regression tests compare this case with the
+original solver, as well as checking SI stoichiometry, energy/angular-momentum
+balance, initial-mass normalization, f_a scaling, the analytic Jacobian,
+local table integrity, archive reload, and mass rescaling:
+
+  python3 -m unittest -v test_self_interactions.py
+
+
+Early-time plots and replotting
+------------------------------
+The automatic left edge is at least a decade before the first saved tenfold
+occupation growth or 1e-3 spin change, and never later than 1e-3 yr. Small PBHs
+can evolve substantially before 1e-3 yr. --start-years sets an explicit crop.
+When the left edge is earlier than 1e-3 yr, an extra occupations_spin_early
+PNG/PDF shows that early interval in detail.
+
+To update plots without recomputing a trajectory:
+  python3 self_interacting_superradiance.py --replot "data/<coupling>/<mass>/<prefix>_evolution.npz"
+This reads the saved mass and distance from the matching settings JSON. Optional --start-years and --end-years override the display.
+
+
+Very long integration windows
+-----------------------------
+--end-years changes the actual integration endpoint, not only the plot limit.
+For the 1e15-year extension, --solver BDF avoids the very small late-time steps
+seen with Radau near the superradiant threshold. Radau remains the default.
+The BDF option was checked against Radau on the two-level interacting benchmark.
+Example: python3 self_interacting_superradiance.py --mass-solar 1e-6 --max-n 3 --fa 1e16 --end-years 1e15 --solver BDF
+
+
+Annihilation-strain plot selection
+---------------------------------
+Every population-active level with a supported annihilation formula is shown,
+using the same activity criterion and colours/styles as the occupation plot.
+There is no cutoff relative to the strongest strain. Samples below one axion
+are omitted from this classical-cloud plot, and gaps are not joined. The
+selected levels and policy are recorded in run_settings.json. This display
+change does not alter the stored populations, rates, strains or peak tables.
+
+
+Integration steps versus saved/plot samples
+------------------------------------------
+Radau/BDF still integrate adaptively in tau=mu*t, with rtol=1e-9 and
+atol=1e-12. During the initial growth window, actual integration steps are
+capped at 0.25 of the fastest initial e-folding time by default. This ceiling
+is removed after the initial window so that long-time tails remain efficient.
+
+Saved output combines every accepted solver endpoint with 100 uniformly
+spaced points per decade in positive time; t=0 is retained separately.
+Continuous output is evaluated using the ODE solver polynomial, not a spline
+fitted to an old NPZ file. Extra samples are inserted until changes in each
+relevant population are <=0.1 dex and spin changes <=1e-3, with an additional
+curvature check. Population excursions below seed/1e6 do not drive refinement.
+This changes output sampling rather than forcing uniform integration steps.
+
+--samples-per-decade 200 increases the regular log-time output density.
+--max-log10-change 0.05 refines the output more strongly around changing levels.
+--max-spin-change controls the spin refinement threshold.
+--early-step-efolds controls the initial integration step ceiling.
+--samples-per-decade 0 keeps accepted endpoints only. The Python API accepts
+early_step_efolds=None to remove the extra initial step ceiling.
+
+Solver step counts, solver-reported RHS evaluation counts, and output sampling
+settings are stored separately in the NPZ and run_settings.json. Old schema-3
+archives remain readable; their unavailable step/evaluation counts are zero.
+
+
+Initial axion count and seed metadata
+------------------------------------
+By default N_i(t=0)=1 for every evolved level, including closure levels. This
+is an initial condition, not a floor: levels may subsequently become depleted.
+A mass is required by run_dimensionless unless epsilon_seed is explicitly
+supplied. Example: run_dimensionless(M_BH_solar=1e-6, tau_end=..., fa_GeV=1e16).
+run_simulation passes its supplied M_BH_solar through to this initialization.
+
+--initial-axions 10 sets ten axions per level. --seed 1e-60 instead retains the
+old fixed-epsilon experiment. They cannot be specified together. Both the
+resolved epsilon and physical count/mass convention are saved in NPZ and JSON;
+fixed-count filenames include the initial mass and axion count.
+Existing schema-3 files remain readable as fixed-epsilon runs. They are not
+reseeded by replotting: recompute a run to use the new initial condition.

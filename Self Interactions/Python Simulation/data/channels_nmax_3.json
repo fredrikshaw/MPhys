@@ -1,0 +1,86 @@
+{
+  "max_n": 3,
+  "closure_levels_included": true,
+  "channels": [
+    {
+      "states": [
+        "211",
+        "211",
+        "322"
+      ],
+      "destination": "BH",
+      "file": "211_211_322_BH_LvrHc_.dat",
+      "sha256": "b2bd8d0721cf73d5a43061cc9b8bbca11072d320be69af36de46d3b9616b2ffc"
+    },
+    {
+      "states": [
+        "211",
+        "311",
+        "322"
+      ],
+      "destination": "BH",
+      "file": "211_311_322_BH_LvrHc_.dat",
+      "sha256": "9a22e9006629c0c7cc37f8bfd1992a42876641e0a44150df73fb9d0e5023f027"
+    },
+    {
+      "states": [
+        "311",
+        "311",
+        "211"
+      ],
+      "destination": "Inf",
+      "file": "311_311_211_Inf_LvrHc_.dat",
+      "sha256": "b83a06bd32cf3a824f870c9997deb17f311a5b65ad0152b2faaba9da95f01266"
+    },
+    {
+      "states": [
+        "311",
+        "322",
+        "211"
+      ],
+      "destination": "Inf",
+      "file": "311_322_211_Inf_LvrHc_.dat",
+      "sha256": "7626a5667fdc5a4bff99c024c8a094d567cb2c279f53cf954d8f35cb71cd830b"
+    },
+    {
+      "states": [
+        "322",
+        "322",
+        "211"
+      ],
+      "destination": "Inf",
+      "file": "322_322_211_Inf_LvrHc_.dat",
+      "sha256": "166d368891d9148e32a596e52e4192ba5a9394f16a3426b7c228e72a40769669"
+    },
+    {
+      "states": [
+        "311",
+        "311",
+        "322"
+      ],
+      "destination": "BH",
+      "file": "311_311_322_BH_LvrHc_.dat",
+      "sha256": "691d3e08b542fa9786b4d1c576e9891f1a6cd8fa89f3cc107198e45803074d4d"
+    },
+    {
+      "states": [
+        "322",
+        "322",
+        "544"
+      ],
+      "destination": "BH",
+      "file": "322_322_544_BH_LvrHc_.dat",
+      "sha256": "66884f77c301b9c0ac037c27f5de4cf351f7a2e7ca73dc4ac481c6d538f22714"
+    },
+    {
+      "states": [
+        "544",
+        "544",
+        "322"
+      ],
+      "destination": "Inf",
+      "file": "544_544_322_Inf_LvrHc_.dat",
+      "sha256": "aebf8ee5977bfa73b713a5e01682a2c5bc112711d2183e023c7053897728fe01"
+    }
+  ]
+}

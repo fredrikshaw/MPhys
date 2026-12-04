@@ -1,0 +1,99 @@
+"""Dispatch the fixed-coupling grid and archive finite, directly resolved populations."""
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+
+import numpy as np
+import self_interacting_superradiance as sim
+from run_storage import artifact, run_prefix
+
+ALPHAS = np.linspace(0.1, 1.5, 10)
+EXPONENTS = range(-11, 3)
+SPIN, FA, END = .69, np.inf, 1e9
+LEVELS = np.asarray(sim._si_level_list(8, True))
+HERE = Path(__file__).resolve().parent
+
+def atomic_json(path, obj):
+    tmp = path.with_name(path.name + '.writing')
+    tmp.write_text(json.dumps(obj, indent=2, allow_nan=False) + '\n')
+    tmp.replace(path)
+
+def paths(root, i, power):
+    prefix = run_prefix(root, alpha=float(ALPHAS[i]), mass_solar=10.**power, fa_gev=FA,
+                        model='fixed', max_n=8, spin=SPIN, tag='sweep_end1e9yr')
+    return artifact(prefix, 'populations.npz'), artifact(prefix, 'run_settings.json')
+
+def run_one(i, power, args):
+    alpha, mass = float(ALPHAS[i]), 10.**power
+    archive, settings = paths(args.output, i, power)
+    if archive.exists() and settings.exists():
+        m=json.loads(settings.read_text())
+        if m['status'] in ('complete','physical_stop','bosenova_threshold') or not args.retry:return m
+    directory=args.work / f'm{power}_a{i:02d}'; directory.mkdir(parents=True,exist_ok=True)
+    infile=args.inputs / f'alpha_{i:02d}.txt'
+    cmd=[str(args.solver),str(infile),str(directory),repr(alpha),repr(mass),repr(END),str(args.seconds)]
+    if args.rtol:cmd.extend([str(args.rtol),str(args.rtol*10)])
+    if shutil.disk_usage(args.work).free<25*2**30:raise RuntimeError('25 GiB disk reserve reached')
+    with (directory/'integration.log').open('w') as log:
+        proc=subprocess.run(cmd,stdout=log,stderr=subprocess.STDOUT)
+    report=json.loads((directory/'status.json').read_text())
+    raw=directory/'trajectory.bin'
+    if raw.stat().st_size % (35*8):raise ValueError('Unfinished binary record')
+    a=np.memmap(raw,mode='r',dtype='<f8').reshape(-1,35)
+    tau=a[:,0]; logs=np.maximum(a[:,1:33].T,np.log(sim.EPS_FLOOR));q=a[:,33];spin=a[:,34]
+    unit=mass*sim.M_SUN_PLANCK*sim.T_PL_S/(alpha*sim.YEAR_S)
+    seed=(mass*sim.M_SUN_PLANCK)**-2
+    if tau[0]!=0 or not np.all(np.diff(tau)>0) or not np.isfinite(a).all():
+        raise ValueError('Non-finite or non-monotone trajectory')
+    if not np.allclose(logs[:,0],np.log(seed),atol=1e-10,rtol=0):raise ValueError('Incorrect seed')
+    if not np.all((q>0)&(q<=1+1e-8)) or not np.all((spin>=-1e-8)&(spin<=SPIN+1e-8)):raise ValueError('Unphysical accepted BH state')
+    if np.any(logs>np.log((SPIN+seed*sum(LEVELS[:,2]))/LEVELS[:,2])[:,None]+1e-7):raise ValueError('Population exceeds available angular momentum')
+    t=tau*unit;reached=float(t[-1]); st=report['status']
+    if np.isclose(reached,END,rtol=2e-12,atol=0):st='complete'
+    elif st=='complete':raise RuntimeError('Solver endpoint mismatch')
+    if archive.exists() and settings.exists() and json.loads(settings.read_text())['actual_end_years']>reached:return json.loads(settings.read_text())
+    archive.parent.mkdir(parents=True,exist_ok=True);temp=archive.with_suffix('.tmp')
+    m=dict(alpha_0=alpha,initial_spin=SPIN,mass_solar=mass,fa_GeV=None,self_interactions_enabled=False,include_absorption=True,max_n=8,
+           include_truncation_levels=True,initial_axions_per_level=1,epsilon_seed=seed,
+           requested_end_years=END,actual_end_years=reached,mu_eV=alpha/(mass*sim.M_SUN_PLANCK)*sim.HBAR_EV_S/sim.T_PL_S,
+           time_unit_years=unit,final_spin=float(spin[-1]),final_mass_ratio=float(q[-1]),
+           saved_samples=len(t),status=st,actual_status=st,levels=LEVELS.tolist(),
+           archive_filename=archive.name,solver_status=report,solver_exit_code=proc.returncode)
+    with temp.open('wb') as handle:
+        np.savez_compressed(handle,fa_GeV=np.inf,LEVELS=LEVELS,t_years=t,tau=tau,ln_eps_all=logs,
+                            eps_all=np.exp(logs),Mtil=q,astar=spin,alpha=alpha*q,
+                            **{key:m[key] for key in ('alpha_0','mass_solar','mu_eV','initial_spin','epsilon_seed','actual_end_years','requested_end_years','actual_status','time_unit_years')})
+    with np.load(temp,allow_pickle=False) as saved:
+        if not np.array_equal(saved['ln_eps_all'],logs):raise RuntimeError('Population roundtrip failed')
+    temp.replace(archive);m['archive_sha256']=hashlib.sha256(archive.read_bytes()).hexdigest()
+    atomic_json(settings,m)
+    return m
+
+def main():
+    p=argparse.ArgumentParser();p.add_argument('--solver',type=Path,default=HERE/'solver')
+    p.add_argument('--inputs',type=Path,default=HERE/'inputs');p.add_argument('--output',type=Path,default=HERE/'data')
+    p.add_argument('--work',type=Path,default=HERE/'scratch');p.add_argument('--jobs',type=int,default=6)
+    p.add_argument('--seconds',type=float,default=60.);p.add_argument('--retry',action='store_true');p.add_argument('--rtol',type=float)
+    p.add_argument('--indices',type=int,nargs='+',default=range(10));p.add_argument('--powers',type=int,nargs='+',default=sorted(EXPONENTS,reverse=True))
+    args=p.parse_args();args.work.mkdir(parents=True,exist_ok=True)
+    manifest=json.loads((args.inputs/'manifest.json').read_text())
+    if manifest['alphas'] != ALPHAS.tolist():
+        p.error("This sweep needs the original 10-point alpha grid; see sweep_methods/README.md for custom comparisons.")
+    with ThreadPoolExecutor(args.jobs) as pool:
+        jobs={pool.submit(run_one,i,power,args):(i,power) for power in args.powers for i in args.indices}
+        errors=0
+        for job in as_completed(jobs):
+            try:
+                m=job.result();msg=f"{m['status']} {m['actual_end_years']:.6g} yr | {m['saved_samples']} samples"
+            except Exception as e:
+                errors+=1;msg=f'ERROR {e!r}'
+            print(time.strftime('%H:%M:%S'),jobs[job],msg,flush=True)
+    if errors:
+        raise SystemExit(1)
+if __name__=='__main__':main()

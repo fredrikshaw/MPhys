@@ -1,0 +1,26 @@
+{
+  "max_n": 2,
+  "closure_levels_included": true,
+  "channels": [
+    {
+      "states": [
+        "211",
+        "211",
+        "322"
+      ],
+      "destination": "BH",
+      "file": "211_211_322_BH_LvrHc_.dat",
+      "sha256": "b2bd8d0721cf73d5a43061cc9b8bbca11072d320be69af36de46d3b9616b2ffc"
+    },
+    {
+      "states": [
+        "322",
+        "322",
+        "211"
+      ],
+      "destination": "Inf",
+      "file": "322_322_211_Inf_LvrHc_.dat",
+      "sha256": "166d368891d9148e32a596e52e4192ba5a9394f16a3426b7c228e72a40769669"
+    }
+  ]
+}

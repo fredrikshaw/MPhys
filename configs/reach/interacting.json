@@ -32,7 +32,11 @@
     "rates_data/self_interactions/provenance.json": "0e1edffa9c6cf9a9be22b67ab132952ddc21846df6d07eb8f29cfb0c96c103bc",
     "rates_data/self_interactions/channels_nmax_8.json": "8b7c434c8ba2a6feaa8501b65fc856a8ff10af794dfc926c950976627b648032",
     "src/pbh_sr/rates/ConvertedFunctions.py": "ce889535bd2656cfc3d2467a53f0b3e429fe0599356f40a738c9ac98541e688a",
-    "data/reference/reach/pbhbounds_remnant_event_radius.csv": "8a14856d4a1bd1f491f4d4f0b272062e92368801c0acee095bf5d6993dab3aed",
+    "data/reference/reach/pbhbounds_remnant_event_radius.csv": "8a14856d4a1bd1f491f4d4f0b272062e92368801c0acee095bf5d6993dab3aed"
+  },
+  "transition_model": "legacy",
+  "solver_commit": "40c38e649d8a60f5a352beaa25a9b044bfaaab57",
+  "archived_source_sha256": {
     "native/interacting/peaks.cpp": "71b7aedd870ec7698b0234e1608b0bd60af2372a50e5ac20ff6d5ea64d44e8fc",
     "native/common/peaks.hpp": "46fc95218e4d4b079778a69e0aba373fa724de038b1f8b0775d648d358d86bb6"
   }

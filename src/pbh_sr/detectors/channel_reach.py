@@ -47,8 +47,13 @@ class Signal(NamedTuple):
                     samples_above_half=self.count, run_status=self.status, end_yr=self.end)
 
 
-def read_signals(paths, *, free):
-    """Later CSVs supersede earlier peaks for a given parameter set and channel."""
+def read_signals(paths, *, free, include_burst_peaks=False):
+    """Read direct peaks. Burst stops are opt-in for the free scan.
+
+    Numerical failures never qualify as free-field burst stops. In either
+    mode, Signal.resolved still checks both peak time and half-height width.
+    Later CSVs supersede earlier peaks for a given parameter set and channel.
+    """
     latest = {}
     for path in paths:
         with path.open(newline="") as stream:
@@ -67,7 +72,9 @@ def read_signals(paths, *, free):
                     raise ValueError(f"Invalid peak at {path}:{reader.line_num}") from exc
                 if len(fields) != len(header) or math.isinf(fa) != free:
                     raise ValueError(f"Unexpected columns or coupling at {path}:{reader.line_num}")
-                if free and r.status != "complete":
+                burst = r.status in {"repeated_bursts", "persistent_burst_train",
+                                     "multilevel_rebounds", "resolved_oscillations"}
+                if free and r.status != "complete" and not (include_burst_peaks and burst):
                     continue
                 latest[fa, r.ia, r.k, r.channel] = r
     by_mass = defaultdict(list)

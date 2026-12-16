@@ -14,9 +14,11 @@ def main():
     parser.add_argument("--reference", type=Path, help="Earlier fixed-channel reach table",
                         default=DATA_DIR / "reference" / "reach" / "fixed_channel" / "band_edges.csv")
     parser.add_argument("peaks", nargs="+", type=Path, help="Native peak CSVs in increasing order of priority")
+    parser.add_argument("--include-burst-peaks", action="store_true",
+                        help="Also use resolved peaks before deliberate free-field burst stops")
     args = parser.parse_args()
     free = args.case == "free"
-    peaks = read_signals(args.peaks, free=free)
+    peaks = read_signals(args.peaks, free=free, include_burst_peaks=args.include_burst_peaks)
     edges, best, sources = rank(peaks, free=free, reference=args.reference)
     if not sources:
         parser.error("No eligible peaks in the supplied scan")

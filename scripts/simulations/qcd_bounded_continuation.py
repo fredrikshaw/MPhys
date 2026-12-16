@@ -79,7 +79,7 @@ def run(source, target=DATA_ROOT, *, tag="bounded"):
     sim.solve_ivp=capture
     try:
         with use_compressed_gw_quadrature(pc):
-            sim.run_dimensionless(a_star_0=meta['initial_spin'],alpha_0=meta['alpha_0'],max_n=8,fa_GeV=meta['fa_GeV'],M_BH_solar=meta['mass_solar'],initial_axions=1,tau_end=end)
+            sim.run_dimensionless(a_star_0=meta['initial_spin'],alpha_0=meta['alpha_0'],max_n=8,fa_GeV=meta['fa_GeV'],M_BH_solar=meta['mass_solar'],initial_axions=1,tau_end=end,transition_model=meta.get('transition_model','legacy'))
     except Done:pass
     except Exception as e:
         meta.update(actual_status='solver_partial',termination_reason=str(e),actual_end_years=last*meta['time_unit_years']);raise

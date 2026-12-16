@@ -13,6 +13,7 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+#include "../common/transitions.hpp"
 #include <cvode/cvode.h>
 #include <cvode/cvode_ls.h>
 #include <nvector/nvector_serial.h>
@@ -35,37 +36,47 @@ struct Rates {
     std::vector<std::array<int,2>> pairs;
     std::vector<std::vector<double>> polys;
     double last_q=NAN;
-    double rates[88],coeff[88][88];
+    std::vector<double> rates, coeff;
+    // Transpose the Chebyshev series for vectorised updates at each new q.
+    // Use one pair of scratch buffers for the entire evolution.
+    std::vector<double> work_a, work_b;
     void update_gw(double q){
         if(q==last_q)return;
         last_q=q;
         double x=2*(q-qlo)/(qhi-qlo)-1;
-        double a[88]={},b[88]={};
+        const int width = N+nt;
+        auto* a = work_a.data();
+        auto* b = work_b.data();
+        std::fill(a,a+width,0.);
+        std::fill(b,b+width,0.);
         for(int j=degree;j>=1;j--){
-            for(int i=0;i<88;i++){
-                double t=std::fma(2*x,a[i],coeff[j][i]-b[i]);
+            for(int i=0;i<width;i++){
+                double t=std::fma(2*x,a[i],coeff[j*width+i]-b[i]);
                 b[i]=a[i];
                 a[i]=t;
             }
         }
-        for(int i=0;i<88;i++)rates[i]=std::max(0.,x*a[i]-b[i]+coeff[0][i]);
+        for(int i=0;i<width;i++)rates[i]=std::max(0.,x*a[i]-b[i]+coeff[i]);
     }
     Rates(const char* file, double alpha, double mass): alpha0(alpha) {
         std::ifstream in(file);double ignore;
         for(int i=0;i<5+N;i++)in>>ignore;
         int count,nc;
         in>>count>>nt>>nc>>degree>>qlo>>qhi;
-        if(!in||count!=N||nt!=56||nc!=2934||degree<1||qlo>=1||qhi<1)throw std::runtime_error("invalid rate table");
+        if(!in||count!=N||nc!=2934||qlo>=1||qhi<1)throw std::runtime_error("invalid rate table");
         seed=-2*std::log(mass*mass_unit);
         unit=mass*mass_unit*5.391e-44/(alpha*3.156e7);
         for(int i=0;i<N;i++) {
             in>>n[i]>>l[i]>>m[i]>>sr_c[i];
             limit[i]=std::log(spin0/m[i]);
         }
-        pairs.resize(nt);for(auto& t:pairs)in>>t[0]>>t[1];
-        polys.resize(N+nt);for(auto& c:polys){c.resize(degree+1);for(auto& v:c)in>>v;}
-        if(degree>=88 || !in)throw std::runtime_error("invalid GW coefficients");
-        for(int j=0;j<=degree;j++)for(int i=0;i<88;i++)coeff[j][i]=polys[i][j];
+        read_gw_table(in, n, nt, degree, pairs, polys);
+        const int width = N+nt;
+        rates.resize(width);
+        work_a.resize(width);
+        work_b.resize(width);
+        coeff.resize((degree+1)*width);
+        for(int j=0;j<=degree;j++)for(int i=0;i<width;i++)coeff[j*width+i]=polys[i][j];
     }
     double gw(int i,double q)const{
         double x=2*(q-qlo)/(qhi-qlo)-1,y=0,z=0;
@@ -104,10 +115,7 @@ struct Rates {
             double M=-alpha0*srD,S=srD*(2*al*a-m[i])/(q*q);dq+=M;dspin+=S;
             add(N,i,M);add(N+1,i,sfactor*S+qfactor*M);
         }
-        for(int p=0;p<nt;p++){
-            int i=pairs[p][0],j=pairs[p][1];
-            double c=rates[N+p],vi=c*pop[i],vj=c*pop[j];f[i]-=vj;f[j]+=vi;add(i,j,-vj);add(j,i,vi);
-        }
+        add_transitions(pairs, [&](int p){ return rates[N+p]; }, pop, f, add);
         f[N]=dq;f[N+1]=sfactor*dspin+qfactor*dq;
         for(int i=0;i<N;i++){
             if(raw)raw[i]=f[i];
@@ -146,6 +154,11 @@ static volatile std::sig_atomic_t interrupted=0;
 void stop_handler(int){interrupted=1;}
 #include <sstream>
 #include "../common/peaks.hpp"
+#include "../common/burst_monitor.hpp"
+
+#if defined(PBH_SR_REPEATED_BURSTS) && defined(PBH_SR_UNGUARDED)
+#error "Select one free-field burst policy"
+#endif
 
 int solve(int argc,char**argv,Rates& r,int iAlpha,int exponent,int power,bool full){
     if(argc<6){std::cerr<<"usage: solver INPUT OUTDIR ALPHA MASS_SOLAR TARGET_YEARS [wall_seconds] [rtol] [atol]\n";return 1;}
@@ -158,6 +171,20 @@ int solve(int argc,char**argv,Rates& r,int iAlpha,int exponent,int power,bool fu
     r.unit=mass*mass_unit*5.391e-44/(alpha*3.156e7);
     double target=years/r.unit;
     trajectory.clear();
+    // Changing m can recycle axions into a previously absorbed level.
+    // Stop expensive recurring trains after a directly resolved interval.
+    // Keep the historical same-m runs on their original control path.
+#ifdef PBH_SR_UNGUARDED
+    const bool monitor_trains = false;
+#else
+    const bool monitor_trains = std::any_of(r.pairs.begin(), r.pairs.end(),
+        [&](const auto& ij) { return r.m[ij[0]] != r.m[ij[1]]; });
+#endif
+    BurstMonitor monitor;
+#ifdef PBH_SR_OSCILLATIONS
+    BurstMonitor small_oscillations;
+#endif
+    constexpr unsigned long max_samples = 500000;
     State state,abstol;
     state.fill(r.seed);state[N]=1.;
     double initv=spin0/(2*(1+std::sqrt(1-spin0*spin0))*alpha);r.refm=r.best_ref(initv);state[N+1]=initv-1./r.refm;
@@ -215,7 +242,18 @@ int solve(int argc,char**argv,Rates& r,int iAlpha,int exponent,int power,bool fu
         for(double x:knots){
             if(x<=last_time)continue;
             if(x>=end)write(end,state.data());
-            else if(CVodeGetDky(cv,x-epoch,0,interp)==CV_SUCCESS)write(x,work.data());
+            else {
+                // After a late restart, one ulp of the absolute time can
+                // exceed a local step. Do not extrapolate a dense polynomial
+                // into the preceding step if x - epoch loses precision.
+                double current = 0., accepted = 0.;
+                CVodeGetCurrentTime(cv, &current);
+                CVodeGetLastStep(cv, &accepted);
+                const double local = x-epoch;
+                if (local >= current-accepted && local <= current &&
+                    CVodeGetDky(cv,local,0,interp)==CV_SUCCESS)
+                    write(x,work.data());
+            }
         }
     };
     unsigned same=0;double failed=-1;
@@ -233,6 +271,54 @@ int solve(int argc,char**argv,Rates& r,int iAlpha,int exponent,int power,bool fu
             if(!std::all_of(state.begin(),state.end(),[](double x){return std::isfinite(x);}) || state[N]<r.qlo || state[N]>1+1e-7 || r.spin(state.data())>spin0+1e-6){reason="outside_physical_bounds";break;}
             emit_step(prev,now);
             if(now>=target||code==CV_TSTOP_RETURN){write(now,state.data());reason="complete";break;}
+        }
+        if (monitor_trains && code >= 0) {
+            double wall = std::chrono::duration<double>(std::chrono::steady_clock::now()-started).count();
+            const double spin = r.spin(state.data());
+            bool train = false;
+            for (int i=0; i<N; ++i) {
+                Rebound e{};
+                if (!monitor.next(i, now, state, r.seed, spin, e)) continue;
+                if (monitor.record(e, wall, target)) {
+                    reason = "persistent_burst_train";
+                    train = true;
+                    break;
+                }
+#ifdef PBH_SR_REPEATED_BURSTS
+#ifdef PBH_SR_OSCILLATIONS
+                if (monitor.multilevel(now, target)) {
+                    reason = "multilevel_rebounds";
+                    train = true;
+                    break;
+                }
+#endif
+                if (monitor.repeated(i, target)) {
+                    reason = "repeated_bursts";
+                    train = true;
+                    break;
+                }
+#endif
+            }
+#ifdef PBH_SR_OSCILLATIONS
+            // Damped oscillations can be considerably smaller than a burst.
+            // Record this as a separate stop only after sixteen intervals
+            // from one level meet the spacing criterion. The following
+            // motion is unknown and may eventually decay.
+            for (int i=0; !train && i<N; ++i) {
+                Rebound e{};
+                if (!small_oscillations.next(i, now, state, r.seed, spin, e, 0.1)) continue;
+                small_oscillations.record(e, wall, target);
+                if (small_oscillations.repeated(i, target, 17)) {
+                    reason = "resolved_oscillations";
+                    train = true;
+                }
+            }
+#endif
+            if (train) break;
+        }
+        if (monitor_trains && samples >= max_samples) {
+            reason = "sample_budget";
+            break;
         }
         bool reset=(code<0);
         if(code==CV_ROOT_RETURN){

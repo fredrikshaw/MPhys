@@ -19,6 +19,15 @@ This is a short numerical check. The simulation starts with one axion per level.
 
 The Python solver reads the tables shipped in [rates_data](rates_data). It works offline once Python dependencies are installed. Regenerating a rate, running the Julia comparison and running native scans are separate tasks.
 
+## GW transition models
+
+The default `--transition-model multipole` uses 126 mass quadrupoles and
+the two leading contributions to the 322 → 211 line. Use `legacy` for the
+previous same-ℓ formulas or `all-leading` for 267 distinct downward pairs.
+See the [rate derivation and sources](rates/gw/DERIVATION.md),
+[free-field comparison](figures/reach/multipoles/RESULTS.md) and
+[reproduction instructions](configs/reach/MULTIPOLES.md).
+
 ## Find a workflow
 
 | Task | Starting point | Inputs or outputs |

@@ -37,7 +37,7 @@ def load_bands(path):
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--case", choices=("both", "free", "interacting", "fixed_channel"),
+    parser.add_argument("--case", choices=("both", "free", "interacting", "fixed_channel", "multipole", "all-leading"),
                         default="both", help="Both channel-optimised plots, one of them, or the fixed-channel comparison.")
     parser.add_argument("--input-dir", type=Path, default=DATA_DIR / "reference" / "reach",
                         help="Directory of saved band tables.")
@@ -49,12 +49,19 @@ def main():
     args = parser.parse_args()
     radii = args.radii
     stems = {"free": "free_field_channel_reach", "interacting": "channel_optimised_reach",
-             "fixed_channel": "joint_detector_reach"}
+             "fixed_channel": "joint_detector_reach",
+             "multipole": "multipoles/free_field_channel_reach",
+             "all-leading": "multipoles/all_leading/free_field_channel_reach"}
     cases = ("free", "interacting") if args.case == "both" else (args.case,)
     for case in cases:
         masses, bands = load_bands(args.input_dir / case / "band_edges.csv")
         options = {"coupling_label": r"$f_a=\infty$"} if case == "free" else {}
-        plot_bands(masses, bands, radii, args.output_dir / stems[case], use_tex=not args.no_tex, **options)
+        if case in ("multipole", "all-leading"):
+            count = 127 if case == "multipole" else 267
+            options["coupling_label"] = rf"$f_a=\infty\quad ({count}\ \mathrm{{transition\ lines}})$"
+        dest = args.output_dir / stems[case]
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        plot_bands(masses, bands, radii, dest, use_tex=not args.no_tex, **options)
 
 
 if __name__ == "__main__":

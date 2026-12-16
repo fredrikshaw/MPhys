@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 
 from pbh_sr.paths import RUNS_DIR
+from pbh_sr.evolution.native_grid import bundle_model
 from pbh_sr.evolution import self_interacting_superradiance as sim
 from pbh_sr.storage.run_storage import artifact, number, run_prefix
 
@@ -34,10 +35,10 @@ def input_bundle(folder, alpha):
         coefficients = np.array([next(source).split() for _ in range(len(levels) + len(pairs))], float)
     if levels != sim._si_level_list(8, True) or pairs != list(map(tuple, manifest["transition_pairs"])):
         raise ValueError(f"Level or transition ordering differs from {bundle}'s manifest")
-    return bundle, levels, pairs, coefficients, float(lo), float(hi)
+    return bundle, levels, pairs, coefficients, float(lo), float(hi), bundle_model(manifest)
 
 
-def save_case(scratch, status, alpha, fa, end, levels, pairs, coefficients, lo, hi):
+def save_case(scratch, status, alpha, fa, end, levels, pairs, coefficients, lo, hi, transition_model):
     raw = np.memmap(scratch / "trajectory.bin", dtype=np.float64, mode="r").reshape(-1, len(levels)+3)
     tau, logs, q, spin = raw[:, 0], raw[:, 1:-2].T, raw[:, -2], raw[:, -1]
     unit = MASS * sim.M_SUN_PLANCK * sim.T_PL_S / (alpha * sim.YEAR_S)
@@ -62,7 +63,7 @@ def save_case(scratch, status, alpha, fa, end, levels, pairs, coefficients, lo, 
     scale = MASS * sim.M_SUN_PLANCK / sim.KPC_PLANCK
     mu_eV = alpha / (MASS * sim.M_SUN_PLANCK) * sim.HBAR_EV_S / sim.T_PL_S
     log_min = np.log(seed) + np.log1p(-1e-12)
-    result = dict(LEVELS=levels, t_years=t, tau=tau, ln_eps_all=logs, Mtil=q, astar=spin,
+    result = dict(transition_model=transition_model, LEVELS=levels, t_years=t, tau=tau, ln_eps_all=logs, Mtil=q, astar=spin,
                   alpha=alpha*q, alpha_0=alpha, fa_GeV=fa, mass_solar=MASS, initial_spin=SPIN,
                   mu_eV=mu_eV, epsilon_seed=seed, time_unit_years=unit, distance_kpc=1.,
                   requested_end_years=end, actual_end_years=float(t[-1]), actual_status=status["status"])
@@ -197,6 +198,7 @@ def main():
                                 self_interactions_enabled=bool(np.isfinite(fa)), solver_status=status,
                                 requested_end_years=args.end_years, actual_end_years=status["end_years"],
                                 status=status["status"], archive_filename=archive.name)
+                metadata["transition_model"] = parameters[-1]
                 metadata["burst_policy"] = args.burst_policy
                 metadata["input_sha256"] = hashlib.sha256(bundle.read_bytes()).hexdigest()
                 metadata["solver_sha256"] = hashlib.sha256(args.solver.read_bytes()).hexdigest()

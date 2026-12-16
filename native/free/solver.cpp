@@ -10,6 +10,7 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+#include "../common/transitions.hpp"
 #include <cvode/cvode.h>
 #include <cvode/cvode_ls.h>
 #include <nvector/nvector_serial.h>
@@ -36,15 +37,14 @@ struct Rates {
         for(int i=0;i<5+N;i++)in>>ignore;
         int count,nc;
         in>>count>>nt>>nc>>degree>>qlo>>qhi;
-        if(!in||count!=N||nt!=56||nc!=2934||degree<1||qlo>=1||qhi<1)throw std::runtime_error("invalid rate table");
+        if(!in||count!=N||nc!=2934||qlo>=1||qhi<1)throw std::runtime_error("invalid rate table");
         seed=-2*std::log(mass*mass_unit);
         unit=mass*mass_unit*5.391e-44/(alpha*3.156e7);
         for(int i=0;i<N;i++) {
             in>>n[i]>>l[i]>>m[i]>>sr_c[i];
             limit[i]=std::log(spin0/m[i]);
         }
-        pairs.resize(nt);for(auto& t:pairs)in>>t[0]>>t[1];
-        polys.resize(N+nt);for(auto& c:polys){c.resize(degree+1);for(auto& v:c)in>>v;}
+        read_gw_table(in, n, nt, degree, pairs, polys);
     }
     double gw(int i,double q)const{
         double x=2*(q-qlo)/(qhi-qlo)-1,y=0,z=0;
@@ -82,10 +82,7 @@ struct Rates {
             double M=-alpha0*srD,S=srD*(2*al*a-m[i])/(q*q);dq+=M;dspin+=S;
             add(N,i,M);add(N+1,i,sfactor*S+qfactor*M);
         }
-        for(int p=0;p<nt;p++){
-            int i=pairs[p][0],j=pairs[p][1];
-            double c=gw(N+p,q),vi=c*pop[i],vj=c*pop[j];f[i]-=vj;f[j]+=vi;add(i,j,-vj);add(j,i,vi);
-        }
+        add_transitions(pairs, [&](int p){ return gw(N+p,q); }, pop, f, add);
         f[N]=dq;f[N+1]=sfactor*dspin+qfactor*dq;
         for(int i=0;i<N;i++){
             if(raw)raw[i]=f[i];
@@ -180,7 +177,18 @@ int main(int argc,char**argv){
         for(double x:knots){
             if(x<=last_time)continue;
             if(x>=end)write(end,state.data());
-            else if(CVodeGetDky(cv,x-epoch,0,interp)==CV_SUCCESS)write(x,work.data());
+            else {
+                // After a late restart, one ulp of the absolute time can
+                // exceed a local step. Do not extrapolate a dense polynomial
+                // into the preceding step if x - epoch loses precision.
+                double current = 0., accepted = 0.;
+                CVodeGetCurrentTime(cv, &current);
+                CVodeGetLastStep(cv, &accepted);
+                const double local = x-epoch;
+                if (local >= current-accepted && local <= current &&
+                    CVodeGetDky(cv,local,0,interp)==CV_SUCCESS)
+                    write(x,work.data());
+            }
         }
     };
     unsigned same=0;double failed=-1;

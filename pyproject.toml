@@ -31,5 +31,5 @@ include-package-data = false
 
 [tool.setuptools.package-data]
 "pbh_sr.data" = ["detectors/**/*", "pbh/**/*", "reference/**/*"]
-"pbh_sr.rates_data" = ["self_interactions/*.json", "self_interactions/rates/*.dat", "superradiance/Data/*.dat", "superradiance/Convergence/*.csv", "gw/*.txt", "gw/*.wl", "native/*.json"]
+"pbh_sr.rates_data" = ["self_interactions/*.json", "self_interactions/rates/*.dat", "superradiance/Data/*.dat", "superradiance/Convergence/*.csv", "gw/*.txt", "gw/*.wl", "gw/*.csv", "native/*.json"]
 "string_axiverse.mass_distributions" = ["data/*.csv", "data/*.json"]

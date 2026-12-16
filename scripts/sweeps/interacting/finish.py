@@ -7,7 +7,7 @@ from pathlib import Path
 from collections import Counter
 
 import numpy as np
-from pbh_sr.evolution.native_grid import ALPHAS, EXPONENTS, paths
+from pbh_sr.evolution.native_grid import ALPHAS, EXPONENTS, bundle_model, paths
 
 parser = ArgumentParser(description=__doc__)
 parser.add_argument('root', type=Path, help="Run root containing fixed_fa_1e18GeV")
@@ -17,11 +17,17 @@ root=args.root.resolve()
 name='fa_1e18GeV_alpha_0.1_to_1.5_M_1e-11_to_100Msun_n8_spin0.69_end1e9yr'
 out=root/'fixed_fa_1e18GeV'
 inputs=json.loads(args.manifest.read_text())
+model=bundle_model(inputs)
+if model != 'legacy':
+    name += '_tr_' + model
 rows=[];mass_summary=[];file_bytes=0
 for power in EXPONENTS:
     group=[]
     for i,alpha in enumerate(ALPHAS):
-        f,p=paths(root,i,power);m=json.loads(p.read_text())
+        f,p=paths(root,i,power,transition_model=model);m=json.loads(p.read_text())
+        assert m.get('transition_model','legacy')==model
+        if 'input_sha256' in m:
+            assert m['input_sha256']==inputs['alpha_inputs'][i]['input_sha256']
         assert hashlib.sha256(f.read_bytes()).hexdigest()==m['archive_sha256']
         with np.load(f,allow_pickle=False) as a:
             tau=a['tau'];y=a['ln_eps_all'];q=a['Mtil'];spin=a['astar'];labels=a['LEVELS']

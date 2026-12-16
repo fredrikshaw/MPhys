@@ -9,3 +9,4 @@ string_axiverse/mass_distributions/data/** -text
 *.patch text eol=lf -whitespace
 configs/reach/** text eol=lf
 data/reference/peaks/*.dat whitespace=cr-at-eol
+data/reference/reach/**/*.csv whitespace=cr-at-eol

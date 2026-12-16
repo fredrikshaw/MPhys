@@ -60,6 +60,8 @@ def load_cases(directory, *, alpha=0.1, mass_solar=1e-6, spin=0.69, target_years
         if hashlib.sha256(archive.read_bytes()).hexdigest() != settings["archive_sha256"]:
             raise ValueError(f"Archive changed since integration: {archive}")
         result = sim.load_dimensionless(archive)
+        if settings.setdefault("transition_model", "legacy") != result.transition_model:
+            raise ValueError(f"Saved transition model disagrees with settings in {archive}")
         years = result.tau * settings["mass_solar"] * sim.M_SUN_PLANCK * sim.T_PL_S / (result.alpha_0 * sim.YEAR_S)
         physical = sim.to_physical(result, settings["mass_solar"])
         if not np.allclose(years, physical.t_yr, rtol=1e-12, atol=0):
@@ -67,7 +69,7 @@ def load_cases(directory, *, alpha=0.1, mass_solar=1e-6, spin=0.69, target_years
         runs.append((result, settings, years, sim.automatic_plot_start_years(physical)))
     common_keys = ["mass_solar", "alpha_0", "initial_spin", "max_n", "levels",
                    "include_truncation_levels", "initial_axions_per_level", "epsilon_seed",
-                   "include_absorption", "include_GW_losses", "requested_end_years", "simulation_sha256",
+                   "include_absorption", "include_GW_losses", "transition_model", "requested_end_years", "simulation_sha256",
                    "numerics_sha256", "late_tau", "late_rtol", "late_atol"]
     for key in common_keys:
         if any(r[1][key] != runs[0][1][key] for r in runs[1:]):

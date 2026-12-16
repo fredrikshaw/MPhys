@@ -14,6 +14,7 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+#include "../common/transitions.hpp"
 #include <cvode/cvode.h>
 #include <cvode/cvode_ls.h>
 #include <nvector/nvector_serial.h>
@@ -46,7 +47,7 @@ struct Rates {
         for(int i=0;i<5+N;i++)in>>ignore;
         int count,nc;
         in>>count>>nt>>nc>>degree>>qlo>>qhi;
-        if(!in||count!=N||nt!=56||nc!=2934||degree<1||qlo>=1||qhi<1)throw std::runtime_error("invalid rate table");
+        if(!in||count!=N||nc!=2934||qlo>=1||qhi<1)throw std::runtime_error("invalid rate table");
         seed=-2*std::log(mass*mass_unit);
         unit=mass*mass_unit*5.391e-44/(alpha*3.156e7);
         for(int i=0;i<N;i++) {
@@ -54,8 +55,7 @@ struct Rates {
             bounds[i]=std::log(1024*M_PI*std::pow(fa/1.22e19,2)*std::pow(n[i]/2.,4)/(9*std::pow(alpha0,3)));
             limit[i]=std::log(spin0/m[i]);
         }
-        pairs.resize(nt);for(auto& t:pairs)in>>t[0]>>t[1];
-        polys.resize(N+nt);for(auto& c:polys){c.resize(degree+1);for(auto& v:c)in>>v;}
+        read_gw_table(in, n, nt, degree, pairs, polys);
         channels.resize(nc);
         for(auto& c:channels){
             int w;in>>c.i>>c.j>>c.k>>c.horizon>>w;
@@ -115,10 +115,7 @@ struct Rates {
             double M=-alpha0*srD,S=srD*(2*al*a-m[i])/(q*q);dq+=M;dspin+=S;
             add(N,i,M);add(N+1,i,sfactor*S+qfactor*M);
         }
-        for(int p=0;p<nt;p++){
-            int i=pairs[p][0],j=pairs[p][1];
-            double c=gw(N+p,q),vi=c*pop[i],vj=c*pop[j];f[i]-=vj;f[j]+=vi;add(i,j,-vj);add(j,i,vi);
-        }
+        add_transitions(pairs, [&](int p){ return gw(N+p,q); }, pop, f, add);
         double logq=std::log1p((q-baseq)/baseq),hrad=rp/(1+std::sqrt(1-.95*.95));
         for(const auto* ptr:active){
             const auto& c=*ptr;

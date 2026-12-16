@@ -53,7 +53,18 @@ def main():
     parser.add_argument("--output", type=Path, help="Use a new directory for each run")
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--limit", type=int, help="Optional short run with the first N cells")
+    parser.add_argument("--stop-repeated", action="store_true",
+                        help="Free field only. Use peaks-repeated to stop at recurring bursts.")
+    parser.add_argument("--stop-oscillations", action="store_true",
+                        help="Also stop at multi-level rebounds or sustained smaller oscillations")
+    parser.add_argument("--seconds", type=float, help="Override the wall time in seconds per cell")
     args = parser.parse_args()
+    if args.stop_oscillations and not args.stop_repeated:
+        parser.error("--stop-oscillations also requires --stop-repeated")
+    if args.seconds is not None and not 0 < args.seconds < float("inf"):
+        parser.error("--seconds must be finite and positive")
+    if args.stop_repeated and args.case != "free":
+        parser.error("--stop-repeated is for the free solver")
     config = json.loads((CONFIG / (args.case + ".json")).read_text())
     jobs = list(grid(config))
     if len(jobs) != config["cells"] or len({job[1:4] for job in jobs}) != len(jobs):
@@ -61,8 +72,14 @@ def main():
     if args.workers < 1 or (args.limit is not None and args.limit < 1):
         parser.error("workers and limit must be positive")
     jobs = jobs[:args.limit]
+    if args.stop_repeated:
+        binary = "oscillations" if args.stop_oscillations else "repeated"
+        jobs = [(binary, *job[1:4], 12) for job in jobs]
+    if args.seconds:
+        jobs = [(*job[:4], args.seconds) for job in jobs]
     inputs = args.inputs.resolve()
-    files = json.loads((inputs / "manifest.json").read_text())["alpha_inputs"]
+    manifest = json.loads((inputs / "manifest.json").read_text())
+    files = manifest["alpha_inputs"]
     for ia in sorted({job[1] for job in jobs}):
         name = f"input{ia-1}"
         if (len(files) != 120 or files[ia-1]["input_file"] != name
@@ -79,6 +96,14 @@ def main():
         for i in range(min(args.workers, len(subset))):
             tasks.append((solver, inputs, output / f"{method}_{i:03}", subset[i::args.workers]))
     output.mkdir(parents=True, exist_ok=False)
+    settings = dict(case=args.case, transition_model=manifest.get("transition_model", "legacy"),
+                    n_transitions=len(manifest["transition_pairs"]),
+                    stop_repeated=args.stop_repeated, stop_oscillations=args.stop_oscillations,
+                    wall_seconds_override=args.seconds, cells=len(jobs),
+                    input_manifest_sha256=hashlib.sha256((inputs / "manifest.json").read_bytes()).hexdigest(),
+                    executable_sha256={f.name: hashlib.sha256(f.read_bytes()).hexdigest()
+                                       for f in set(t[0] for t in tasks)})
+    (output / "scan.json").write_text(json.dumps(settings, indent=2) + "\n")
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         total = sum(pool.map(run_worker, tasks))
     print(f"Processed {total} cells in {output}. Review the status logs before ranking.")

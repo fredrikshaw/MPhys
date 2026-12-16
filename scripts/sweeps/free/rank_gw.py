@@ -6,10 +6,13 @@ from pathlib import Path
 
 import numpy as np
 from pbh_sr.evolution import self_interacting_superradiance as sim
+from pbh_sr.evolution.native_grid import bundle_model, sweep_tag
+from pbh_sr.storage.run_storage import number
 
 
 def rank_all(root, out_path, inputs):
     meta = json.loads((inputs/'manifest.json').read_text())
+    model = bundle_model(meta)
     best = {}
     checked = set()
     for config in meta['alpha_inputs']:
@@ -24,10 +27,12 @@ def rank_all(root, out_path, inputs):
             levels = [tuple(map(int, next(stream).split()[:3])) for _ in range(n)]
             pairs = [tuple(map(int, next(stream).split())) for _ in range(p)]
             coefs = np.array([list(map(float, next(stream).split())) for _ in range(n+p)])
-        assert len(meta['annihilation_indices']) == 28 and len(pairs) == 56
+        assert len(meta['annihilation_indices']) == 28 and len(pairs) == p
         assert [list(pair) for pair in pairs] == meta['transition_pairs']
-        for archive in sorted(root.glob(f'M_*/alpha_{alpha}_*_sweep_end1e9yr_populations.npz')):
+        for archive in sorted(root.glob(f'M_*/alpha_{number(alpha)}_*_{sweep_tag(model)}_populations.npz')):
             with np.load(archive, allow_pickle=False) as arr:
+                assert str(arr.get('transition_model', 'legacy')) == model
+                assert str(arr.get('input_sha256', config['input_sha256'])) == config['input_sha256']
                 assert float(arr['alpha_0']) == alpha and np.isinf(arr['fa_GeV'])
                 assert np.array_equal(arr['LEVELS'], levels)
                 logs, q, t = arr['ln_eps_all'], arr['Mtil'], arr['t_years']
@@ -53,7 +58,7 @@ def rank_all(root, out_path, inputs):
                 key = mass,tr
                 if key in best and best[key]['h_peak']>=h[z]:
                     continue
-                direct = (sim.dimensionless_transition_rate(ni,li,nj,lj,alpha,q[z]) if tr
+                direct = (sim.dimensionless_transition_rate(ni,li,nj,lj,alpha,q[z],model=model) if tr
                           else sim.dimensionless_annihilation_rate(ni,li,alpha,q[z]))
                 h_direct = scale*np.exp(.5*(logs[i,z]+logs[j,z]))*np.sqrt(8*direct/w[z])
                 chan = ''.join(map(str,levels[i]))

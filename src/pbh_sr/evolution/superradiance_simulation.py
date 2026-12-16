@@ -29,8 +29,10 @@ from typing import Dict, List, Tuple, Optional
 
 from pbh_sr.paths import RUNS_DIR
 from pbh_sr.rates.leaver_superradiance import hydrogen_gamma
+from pbh_sr.evolution.transition_terms import (
+    TransitionNetwork, _check_tr_available, dimensionless_transition_rate, transition_fluxes,
+)
 from pbh_sr.rates.ParamCalculator import (
-    calc_transition_rate,
     calc_annihilation_rate,
     calc_omega_ann
 )
@@ -117,23 +119,6 @@ def _check_ann_available(n, l):
     except Exception:
         return False
 
-def _check_tr_available(n_i, l_i, n_j, l_j):
-    """
-    Test whether calc_transition_rate has a formula for (n_i,l_i)→(n_j,l_j).
-    """
-    key = f"{n_i}{_L_TO_SPEC.get(l_i)} {n_j}{_L_TO_SPEC.get(l_j)}"
-    try:
-        alpha_test = 0.1
-        omega_test = (alpha_test**3 / 2.0) * (1.0 / n_j**2 - 1.0 / n_i**2)
-        if omega_test <= 0.0:
-            return False
-        with np.errstate(over='ignore', invalid='ignore'):
-            val = calc_transition_rate(key, alpha_test, omega_test,
-                                       G_N=1.0, r_g=1.0)
-        return (val is not None and np.isfinite(float(val)) and float(val) >= 0.0)
-    except Exception:
-        return False
-
 # ══════════════════════════════════════════════════════════════════════
 # Data class to hold all simulation results
 # ══════════════════════════════════════════════════════════════════════
@@ -171,6 +156,12 @@ class DimensionlessResults:
     astar_f: float
     active_levels_t0: int
     dominant_level: Tuple[int, int, int]
+
+    transition_model: str = "legacy"  # default for archives predating the multipole tables
+
+    def transition_fluxes(self):
+        """Radiated energy and signed angular momentum per dimensionless time."""
+        return transition_fluxes(self)
 
     @property
     def alpha(self):
@@ -236,7 +227,7 @@ class SimulationResults:
     h_all: np.ndarray           # (N_LEVELS, n_time)   physical h at r_kpc
     h_dimless_all: np.ndarray   # (N_LEVELS, n_time)   h * r / M0  (mass-independent)
     f_gw_hz: np.ndarray         # (N_LEVELS,)
-    P_GW_total: np.ndarray      # (n_time,)
+    P_GW_total: np.ndarray      # inherited annihilation proxy, see dimensionless.transition_fluxes()
 
     # GW strain from transitions
     g_tr_matrix: np.ndarray     # (n_tr_pairs, n_time)
@@ -282,21 +273,9 @@ def dimensionless_annihilation_rate(n, l, alpha_0, Mtil):
     return rate
 
 
-def dimensionless_transition_rate(n_i, l_i, n_j, l_j, alpha_0, Mtil):
-    """T = G*M_initial**2*Gamma_t/mu, with no physical mass conversion."""
-    alpha = alpha_0 * Mtil
-    omega = alpha_0 * alpha**2 / 2.0 * (1.0/n_j**2 - 1.0/n_i**2)
-    key = f"{n_i}{_L_TO_SPEC[l_i]} {n_j}{_L_TO_SPEC[l_j]}"
-    rate = calc_transition_rate(key, alpha, omega, G_N=1.0, r_g=Mtil)
-    rate = float(rate) / alpha_0
-    if not np.isfinite(rate) or rate < 0:
-        raise ValueError(f"Invalid transition coefficient for {key}")
-    return rate
-
-
 def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
                       epsilon_seed=1e-60, tau_end_factor=None, tau_end=None,
-                      decay_decades=3.0):
+                      decay_decades=3.0, transition_model="multipole"):
     """Integrate once without specifying a PBH mass.
 
     epsilon_seed is the same initial normalized occupation in every level;
@@ -334,12 +313,8 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
     count = len(levels)
     m_arr = np.array([m for n, l, m in levels])
     ann_available = {(n, l): _check_ann_available(n, l) for n, l, m in levels}
-    lookup = {level: k for k, level in enumerate(levels)}
-    pairs = [
-        (lookup[(ni, li, mi)], lookup[(nj, lj, mj)], ni, li, nj, lj)
-        for ni, li, mi in levels for nj, lj, mj in levels
-        if ni > nj and _check_tr_available(ni, li, nj, lj)
-    ]
+    transitions = TransitionNetwork(levels, transition_model)
+    pairs = transitions.pairs
 
     @lru_cache(maxsize=128)
     def ann_rates(q):
@@ -349,17 +324,15 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
 
     @lru_cache(maxsize=128)
     def tr_rates(q):
-        return np.array([
-            dimensionless_transition_rate(ni, li, nj, lj, alpha_0, q)
-            for i, j, ni, li, nj, lj in pairs])
+        return transitions.rates(alpha_0, q)
 
     def sr_rates(q, spin):
         return np.array([gamma_tilde_sr(alpha_0*q, spin, n, l, m)
                          for n, l, m in levels])
 
-    # Each level carries positive angular momentum. Its occupation cannot
-    # exceed the initial total angular momentum divided by m. This extension
-    # of the RHS only bounds temporary solver guesses, not accepted states.
+    # Retain the original numerical ceiling for temporary solver guesses.
+    # With signed GW angular-momentum flux this is a numerical safeguard,
+    # not an exact bound derived from the angular momentum of the hole.
     ln_eps_cap = np.log((a_star_0 + epsilon_seed*np.sum(m_arr))/m_arr)
 
     def odes(tau, y):
@@ -369,9 +342,7 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
         spin = float(np.clip(y[count+1], 0.0, 0.99999))
         sr = sr_rates(q, spin)
         dlogeps = sr - ann_rates(q)*eps
-        for coefficient, (i, j, *_rest) in zip(tr_rates(q), pairs):
-            dlogeps[i] -= coefficient*eps[j]
-            dlogeps[j] += coefficient*eps[i]
+        transitions.add_log_drift(dlogeps, eps, tr_rates(q))
         dq = -alpha_0*np.dot(sr, eps)
         dspin = np.dot(sr*eps, 2.0*alpha_0*q*spin-m_arr)/q**2
         derivative = np.r_[dlogeps, dq, dspin]
@@ -413,9 +384,7 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
 
         jac = np.zeros((count+2, count+2))
         jac[np.arange(count), np.arange(count)] = -ann_rates(q)*deps
-        for coefficient, (i, j, *_rest) in zip(tr_rates(q), pairs):
-            jac[i, j] -= coefficient*deps[j]
-            jac[j, i] += coefficient*deps[i]
+        transitions.add_log_jacobian(jac, deps, tr_rates(q))
         spin_factor = 2.0*alpha*spin-m_arr
         jac[count, :count] = -alpha_0*sr*deps
         jac[count+1, :count] = sr*deps*spin_factor/q**2
@@ -426,9 +395,7 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
         ann_q = (ann_rates(right)-ann_rates(left))/(right-left)
         tr_q = (tr_rates(right)-tr_rates(left))/(right-left)
         jac[:count, count] = sr_q-ann_q*eps
-        for coefficient, (i, j, *_rest) in zip(tr_q, pairs):
-            jac[i, count] -= coefficient*eps[j]
-            jac[j, count] += coefficient*eps[i]
+        transitions.add_log_drift(jac[:count, count], eps, tr_q)
         jac[:count, count+1] = sr_spin
         jac[count, count] = -alpha_0*np.dot(sr_q, eps)
         jac[count, count+1] = -alpha_0*np.dot(sr_spin, eps)
@@ -471,7 +438,7 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
 
     print(f"Dimensionless BHSR: alpha_0={alpha_0:g}, a_star_0={a_star_0:g}, "
           f"n<={max_n}, epsilon_seed={epsilon_seed:g}")
-    print(f"Tracking {count} levels, {len(pairs)} transitions; tau_end={tau_end:.4e}")
+    print(f"Tracking {count} levels, {len(pairs)} {transition_model} transitions; tau_end={tau_end:.4e}")
     y0 = [np.log(epsilon_seed)]*count + [1.0, a_star_0]
     # Growth, transitions and late annihilation span many orders of magnitude.
     # An implicit solver can reject large trial steps without overflowing the
@@ -591,7 +558,7 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
     return DimensionlessResults(
         a_star_0=a_star_0, alpha_0=alpha_0, max_n=max_n,
         epsilon_seed=epsilon_seed, LEVELS=levels, ann_available=ann_available,
-        tr_pairs_idx=pairs, tau=tau, ln_eps_all=state[:count], eps_all=eps,
+        transition_model=transition_model, tr_pairs_idx=pairs, tau=tau, ln_eps_all=state[:count], eps_all=eps,
         Mtil=q, astar=spin, g_sr_all=sr, ann_coeff_all=ann,
         tr_coeff_matrix=tr, h_dimless_all=h_ann, h_dimless_tr=h_tr,
         omega_ann_over_mu=w_ann, omega_tr_over_mu=w_tr,
@@ -656,7 +623,7 @@ def to_physical(results: DimensionlessResults, M_BH_solar: float,
 
 def run_simulation(M_BH_solar=None, a_star_0=0.65, alpha_0=0.6,
                    max_n=6, tau_end_factor=None, epsilon_seed=1e-60,
-                   tau_end=None, decay_decades=3.0):
+                   tau_end=None, decay_decades=3.0, transition_model="multipole"):
     """Run without a mass, or optionally convert to the old physical result.
 
     Omit M_BH_solar to receive DimensionlessResults. Supplying it retains the
@@ -667,7 +634,7 @@ def run_simulation(M_BH_solar=None, a_star_0=0.65, alpha_0=0.6,
     results = run_dimensionless(a_star_0=a_star_0, alpha_0=alpha_0,
                                 max_n=max_n, epsilon_seed=epsilon_seed,
                                 tau_end_factor=tau_end_factor, tau_end=tau_end,
-                                decay_decades=decay_decades)
+                                decay_decades=decay_decades, transition_model=transition_model)
     if results is None or M_BH_solar is None:
         return results
     return to_physical(results, M_BH_solar)
@@ -675,8 +642,9 @@ def run_simulation(M_BH_solar=None, a_star_0=0.65, alpha_0=0.6,
 
 def _dimensionless_filename(results):
     # Round-trip precision avoids overwriting nearby points in a dense grid.
+    suffix = "" if results.transition_model == "legacy" else "_tr_" + results.transition_model
     return (f"dimless_alpha{float(results.alpha_0)!r}_a{float(results.a_star_0)!r}"
-            f"_n{results.max_n}_seed{float(results.epsilon_seed)!r}.npz")
+            f"_n{results.max_n}_seed{float(results.epsilon_seed)!r}{suffix}.npz")
 
 
 def save_dimensionless(results, filepath=None):
@@ -712,6 +680,7 @@ def save_dimensionless(results, filepath=None):
         'Mass-independent BHSR solution (schema 2)\n'
         f'alpha_0={results.alpha_0!r}, a_star_0={results.a_star_0!r}, '
         f'max_n={results.max_n}, epsilon_seed={results.epsilon_seed!r}\n'
+        f'transition_model={results.transition_model}\n'
         'epsilon_seed is a fixed dimensionless seed, not N_initial=1.\n'
         'tau=mu*t; q=M/M_initial; epsilon=N/(G*M_initial**2).\n'
         'Load with load_dimensionless(path), then to_physical(solution, M_solar).\n'
@@ -730,7 +699,8 @@ def load_dimensionless(filepath):
                              'Regenerate it with run_dimensionless(), or use '
                              'rescale_to_mass() for legacy approximate rescaling.')
         fields = {name: data[name].copy()
-                  for name in DimensionlessResults.__dataclass_fields__}
+                  for name in DimensionlessResults.__dataclass_fields__ if name in data}
+    fields['transition_model'] = str(fields.get('transition_model', 'legacy'))
     for name in ('a_star_0', 'alpha_0', 'epsilon_seed', 'astar_f'):
         fields[name] = float(fields[name])
     for name in ('max_n', 'active_levels_t0'):
@@ -1348,7 +1318,8 @@ def plot_diagnostics(results: SimulationResults, save_path=None):
 def run_alpha_sweep(M_BH_solar=None, a_star_0=0.69, max_n=8,
                     alpha_min=0.001, alpha_max=1.5, n_alpha_points=10,
                     output_dir=None, epsilon_seed=1e-60,
-                    tau_end_factor=None, tau_end=None, decay_decades=3.0):
+                    tau_end_factor=None, tau_end=None, decay_decades=3.0,
+                    transition_model="multipole"):
     """Save mass-independent solutions on the existing linear alpha grid.
 
     Specify only spin, coupling grid, max_n and epsilon_seed for reusable NPZ
@@ -1380,7 +1351,7 @@ def run_alpha_sweep(M_BH_solar=None, a_star_0=0.69, max_n=8,
         dim = run_dimensionless(a_star_0=a_star_0, alpha_0=float(alpha),
                                 max_n=max_n, epsilon_seed=epsilon_seed,
                                 tau_end_factor=tau_end_factor, tau_end=tau_end,
-                                decay_decades=decay_decades)
+                                decay_decades=decay_decades, transition_model=transition_model)
         if dim is None:
             all_results.append(None)
             continue

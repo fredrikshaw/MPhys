@@ -109,12 +109,29 @@ positive-growth-only SR prescription. The base SR growth formula is still
 the original hydrogenic approximation. The log-population Jacobian includes
 scattering derivatives. Numerical occupations are bounded below by 1e-150.
 
-The original GW coefficient tables and strain conventions are retained.
-No new mixed-level annihilation or same-n transition formulas are invented:
-the exact supported GW levels/pairs are saved in run_settings.json. In
-particular, the original GW formulas do not include 322 -> 211. The inherited
-P_GW_total field retains the original code's convention and channel coverage;
-the exported GW strain figures and peak tables use the original strain model.
+The default --transition-model multipole uses all nonzero hydrogenic mass
+quadrupoles through n=8 plus 322 -> 211 (mass octupole and current quadrupole).
+Both contributions to one spectral line enter a single rate. For n=8 this
+gives 127 lines. With a lower max-n, transitions are enabled between any
+included states with tabulated rates, including closure states within n=8.
+See rates/gw/DERIVATION.md for assumptions and sources.
+
+Available comparisons include --transition-model legacy (the original
+same-l formulas), same-l (new coefficients on the same 56 pairs), quadrupole
+(126 lines), paper (add 433 -> 322 to the default) and all-leading (extend
+to all available odd-parity lines). For old saved files without a model
+field the recorded evolution is interpreted as legacy. For comparisons
+use distinct output directories, especially when resuming checkpoints.
+
+Each line contributes -T epsilon_i epsilon_j to the upper state and the
+opposite flux to the lower state. A change of m carries signed angular
+momentum away in gravitational waves. Transitions have no direct horizon
+term. For a DimensionlessResults object, .transition_fluxes() returns the
+energy and signed angular momentum carried by all these lines per unit
+tau, in units of M0 and G M0^2 respectively. The old P_GW_total field
+remains an annihilation proxy. The waveform convention is unchanged,
+including h_tr^2 = 8 (G M0/r)^2 epsilon_i epsilon_j T / (omega_tr/mu).
+Only the rates and population evolution change in these comparisons.
 
 Not included: SI 3->1 relativistic emission, occupation-dependent frequency
 shifts, cloud self-gravity, accretion, or nonlinear bosenova collapse. A run

@@ -122,6 +122,32 @@ retaining the boundary only once. A restart rebuilds the BDF integration
 history and can use tighter tolerances. The physical bosenova stop remains
 in force. No cycle averaging is used.
 
+## Transition input and conservation checks
+
+The generated table specifies the number of downward edges, their ordered
+upper and lower level indices, and one Chebyshev series for each edge.
+Both native evolution models read the same format through
+`native/common/transitions.hpp`. The older 56-edge bundles remain usable.
+The default multipole bundle has 127 distinct pairs, including the
+change in azimuthal number for quadrupole and octupole emission. When
+more than one multipole contributes to one pair, sum powers before
+constructing its single rate coefficient.
+
+For an edge i → j, the dimensionless event flux is
+`T_ij * epsilon_i * epsilon_j`. The cloud loses one particle in i and
+gains one in j per event. The gravitational wave carries their energy
+difference and angular momentum difference. Only the cloud occupations
+receive direct transition terms. The mass and spin respond through the
+occupation-dependent terms in the existing horizon dynamics.
+
+Run these C++17 checks without linking SUNDIALS.
+
+```sh
+mkdir -p runs/native-work
+c++ -O2 -std=c++17 native/tests/transitions.cpp -o runs/native-work/test-transitions
+runs/native-work/test-transitions
+```
+
 ## Peak-only detector scans
 
 The separate `peaks.cpp` programs retain each trajectory in memory and write a
@@ -140,6 +166,9 @@ build_peaks native/interacting/peaks.cpp -o "$WORK/peaks-interacting"
 build_peaks native/free/peaks.cpp -o "$WORK/peaks-free"
 build_peaks -DPBH_SR_ROBUST native/free/peaks.cpp -o "$WORK/peaks-robust"
 build_peaks -DPBH_SR_TIGHT native/free/peaks.cpp -o "$WORK/peaks-tight"
+build_peaks -DPBH_SR_ROBUST -DPBH_SR_REPEATED_BURSTS native/free/peaks.cpp -o "$WORK/peaks-repeated"
+build_peaks -DPBH_SR_ROBUST -DPBH_SR_REPEATED_BURSTS -DPBH_SR_OSCILLATIONS native/free/peaks.cpp -o "$WORK/peaks-oscillations"
+build_peaks -DPBH_SR_ROBUST -DPBH_SR_UNGUARDED native/free/peaks.cpp -o "$WORK/peaks-unguarded"
 ```
 
 The robust free-field build permits 30 error-test failures and caps the
@@ -148,6 +177,29 @@ uses 0.01 dex population changes and 0.001 dex time spacing for the saved
 samples, compared with 0.05 and 0.005 dex in the other free-field builds.
 The interacting peak solver uses the same burst monitor as its population
 solver.
+
+### Resolved windows in the free-field scan
+
+With any change in m enabled, the default free peak builds apply the
+persistent-train test in `native/common/burst_monitor.hpp` and a sample
+budget of 500,000 per source. They finish the current accepted step before
+stopping. The older same-m bundle bypasses these guards. The separate
+`solver.cpp` programs that write full populations retain their own controls.
+
+* `peaks-repeated` can stop earlier with status `repeated_bursts`.
+  Six rebounds in one level must span five periods within a factor of 1.4,
+  with at least 32 of the longest observed periods left before the target.
+  Each rebound requires a drop and recovery of at least half a decade,
+  with the previous crest and recovered occupation at least 100 times
+  the seed. This earlier test permits secular spin evolution.
+* `peaks-unguarded` disables the train and sample guards. Keep a finite
+  wall-time limit when testing individual long runs because the entire
+  trajectory is kept in memory.
+
+Treat all statuses other than `complete` as partial histories. A measured
+peak can have two resolved half-maximum crossings even in a partial
+history. Unresolved later activity could produce a larger peak. No cycle
+averaging or extrapolation is applied by the native peak programs.
 
 ### Direct executable check
 
@@ -183,3 +235,12 @@ are in years. `lc` and `rc` indicate a missing half-maximum crossing on
 either side of the peak. `last` identifies a peak at the final sample and
 `count` is the number of saved samples inside the half-maximum interval.
 Inspect `status` even when the executable returns successfully.
+
+
+The optional `peaks-oscillations` build adds two safeguards for the larger network.
+A multi-level stop requires three drops of a decade with recovery in each
+of three modes within 0.01% of the elapsed time. A smaller-oscillation stop
+requires 17 rebounds of at least 0.1 dex in one mode, with the longest of
+the last 16 intervals less than 1.4 times the shortest and at least 32 such
+intervals remaining. These stops only describe the observed interval.
+See [the scan notes](../configs/reach/MULTIPOLES.md) for detector selection.

@@ -22,9 +22,9 @@ static void emit(const Rates &r, double mass, int ia, const std::string &strengt
     std::string prefix=strength+","+std::to_string(ia)+","+std::to_string(k)+",";
     for(int c=0;c<N+r.nt;c++) {
         int i=c<N?c:r.pairs[c-N][0], j=c<N?c:r.pairs[c-N][1];
-        int n=r.n[i],l=r.n[j];
-        if(!full && !(n==4 && l==3 && r.l[i]==2))continue;
-        if(n>8 || l>8 || strongest[i]<=r.seed+1.e-12 || strongest[j]<=r.seed+1.e-12) continue;
+        int ni=r.n[i],nj=r.n[j];
+        if(!full && !(ni==4 && nj==3 && r.l[i]==2 && r.l[j]==2))continue;
+        if(ni>8 || nj>8 || strongest[i]<=r.seed+1.e-12 || strongest[j]<=r.seed+1.e-12) continue;
         auto eligible=[&](int p){return std::min(trajectory[p][i+1],trajectory[p][j+1])>=r.seed-1.e-12;};
         double best=-1,freq=0;
         int peak=-1;
@@ -35,7 +35,7 @@ static void emit(const Rates &r, double mass, int ia, const std::string &strengt
             double logpop=row[i+1]+row[j+1];
             if(logpop<maxpop-60 || !eligible(p)){ h[p]=0; continue; }
             double q=row[N+1],a=r.alpha0*q;
-            double omega=i==j?2-a*a/(n*n):.5*a*a*(1./(l*l)-1./(n*n));
+            double omega=i==j?2-a*a/(ni*ni):.5*a*a*(1./(nj*nj)-1./(ni*ni));
             h[p]=unit*std::exp(0.5*logpop)*std::sqrt(8*r.gw(c,q)/omega);
             if(h[p]>best){best=h[p];peak=p;freq=f0*omega;}
         }

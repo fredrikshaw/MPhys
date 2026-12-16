@@ -4,8 +4,9 @@ The simulation inputs are versioned separately in [rates_data](../rates_data/REA
 
 | Generator | Destination | Purpose |
 | --- | --- | --- |
+| [Hydrogenic multipoles](gw/DERIVATION.md) | `rates_data/gw/transitions_n8.csv` | Run `python rates/gw/generate_multipoles.py` to compute mass and current moments |
 | [Wolfram GW notebooks and runner](wolfram/gw/README.md) | `rates_data/gw/differential_power.wl` | Cache symbolic differential power by process |
-| [MathematicaToPythonConverter.py](wolfram/gw/MathematicaToPythonConverter.py) | `src/pbh_sr/rates/ConvertedFunctions.py` | Compile the reviewed `rates_data/gw/MathematicaFunctions.txt` expressions into functions used by the solver |
+| [MathematicaToPythonConverter.py](wolfram/gw/MathematicaToPythonConverter.py) | `src/pbh_sr/rates/ConvertedFunctions.py` | Compile the reviewed `rates_data/gw/MathematicaFunctions.txt` expressions into annihilation and legacy transition functions |
 | [Leaver notebooks](wolfram/superradiance) | `rates_data/superradiance/{Data,Convergence,optimised}/` | Compute continued-fraction tables and diagnostics. Run the notebooks from their saved location |
 | [extract_rates.py](self_interactions/extract_rates.py) | `rates_data/self_interactions/rates/` | Verify and restore selected upstream scattering rates from the pinned Rates.zip |
 | [prepare_figure5.py](julia/prepare_figure5.py) | `rates_data/julia/figure5/` | Prepare the pinned external Julia checkout and verify 15 mode tables from Eigs.zip |

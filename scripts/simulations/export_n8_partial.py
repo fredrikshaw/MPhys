@@ -85,6 +85,7 @@ def main():
                 a_star_0=tag["spin"], alpha_0=tag["alpha"], max_n=8,
                 M_BH_solar=tag["mass"], initial_axions=1,
                 tau_end=tag["end"]/unit, fa_GeV=1e10,
+                transition_model=tag.get("transition_model", "legacy"),
                 include_absorption=True, include_truncation_levels=True,
                 solver_method="BDF", rate_bounds="julia", samples_per_decade=200,
                 max_log10_change=.05, max_spin_change=1e-3, early_step_efolds=.25)
@@ -109,7 +110,7 @@ def main():
         "channels":list(map(str,result.si_channel_labels)),
         "GW_annihilation_levels":[s for s in result.LEVELS if result.ann_available[s[:2]]],
         "GW_annihilation_unavailable_levels":[s for s in result.LEVELS if not result.ann_available[s[:2]]],
-        "GW_transition_pairs":result.tr_pairs_idx,
+        "GW_transition_pairs":result.tr_pairs_idx, "transition_model":result.transition_model,
         "accepted_steps":result.solver_accepted_steps,
         "rhs_evaluations":result.solver_function_evaluations,
         "saved_samples":len(result.tau), "samples_per_decade":200,

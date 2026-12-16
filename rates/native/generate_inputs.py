@@ -10,6 +10,7 @@ from io import StringIO
 import hashlib
 import json
 from pbh_sr.paths import RATES_DATA
+from pbh_sr.rates import multipoles
 
 import numpy as np
 from numpy.polynomial.chebyshev import chebfit, chebval
@@ -17,6 +18,7 @@ from numpy.polynomial.chebyshev import chebfit, chebval
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('outdir', type=Path, nargs='?', default=RATES_DATA / 'native' / 'inputs')
+    parser.add_argument('--transition-model', choices=multipoles.MODELS, default='multipole')
     grid = parser.add_mutually_exclusive_group()
     grid.add_argument('--reach-grid', action='store_true',
                       help='Prepare input0 to input119 for the publication reach scans')
@@ -64,17 +66,19 @@ def main():
     with use_compressed_gw_quadrature(pc):
         pairs = [(i,j) for i,(n,l,_) in enumerate(levels)
                  for j,(n2,l2,_) in enumerate(levels)
-                 if n>n2 and sim._check_tr_available(n,l,n2,l2)]
+                 if n>n2 and multipoles.available(n,l,n2,l2,args.transition_model)]
         active = [sim._check_ann_available(n,l) for n,l,_ in levels]
-        if sum(active)!=28 or len(pairs)!=56 or len(levels)!=32:
+        if sum(active)!=28 or not pairs or len(levels)!=32:
             raise RuntimeError('Unsupported level and rate basis')
         meta.update(annihilation_indices=np.flatnonzero(active).tolist(),
-                    transition_pairs=pairs)
+                    transition_pairs=pairs, transition_model=args.transition_model,
+                    transition_table_sha256=hashlib.sha256(multipoles.TABLE.read_bytes()).hexdigest())
+        print(f"Transition model {args.transition_model}, {len(pairs)} pairs", flush=True)
         for i,alpha in enumerate(alphas):
             def gw(q):
                 ann = [sim.dimensionless_annihilation_rate(n,l,alpha,q) if yes else 0.
                        for (n,l,_),yes in zip(levels,active)]
-                tr = [sim.dimensionless_transition_rate(*levels[a][:2], *levels[b][:2], alpha, q)
+                tr = [multipoles.dimensionless_rate(*levels[a][:2], *levels[b][:2], alpha, q, args.transition_model)
                       for a,b in pairs]
                 return np.array(ann+tr)
 

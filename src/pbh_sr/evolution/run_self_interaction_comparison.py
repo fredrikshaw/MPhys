@@ -55,6 +55,7 @@ def run_case(case, args):
             M_BH_solar=args.mass_solar, initial_axions=1,
             tau_end=args.end_years / conversion, fa_GeV=CASES[case],
             include_absorption=True, include_truncation_levels=True,
+            transition_model=args.transition_model,
             solver_method=args.solver, rate_bounds="julia",
             samples_per_decade=200, max_log10_change=0.05,
             max_spin_change=1e-3, early_step_efolds=0.25,
@@ -78,6 +79,7 @@ def run_case(case, args):
         "initial_axions_per_level": 1, "epsilon_seed": result.epsilon_seed,
         "occupation_normalization": "epsilon_i=N_i/(G*M_initial**2), hbar=c=1",
         "include_absorption": True, "include_GW_losses": True,
+        "GW_transition_pairs": result.tr_pairs_idx,
         "solver": args.solver, "rtol": 1e-9, "atol": 1e-12,
         "late_tau": args.late_tau, "late_rtol": args.late_rtol, "late_atol": args.late_atol,
         "late_coordinate_scaling": "affine state scaling and local time; same RHS/Jacobian",
@@ -97,7 +99,8 @@ def run_case(case, args):
         "final_mass_ratio": float(result.Mtil[-1]),
         "peak_epsilon": dict(zip(("211", "311", "322", "544"), map(float, result.eps_all.max(axis=1)))),
         "elapsed_seconds": time.monotonic() - started,
-        "model": "hydrogenic SR; tabulated quartic SI from Rates.zip; inherited GW coefficients",
+        "transition_model": result.transition_model,
+        "model": "hydrogenic SR; tabulated quartic SI from Rates.zip; inherited GW strain conventions",
         "rate_bounds": result.rate_bounds, "SI_radial_table_reference_spin": 0.95,
         "simulation_source": str(Path(sim.__file__).resolve()),
         "simulation_sha256": hashlib.sha256(Path(sim.__file__).read_bytes()).hexdigest(),
@@ -109,6 +112,7 @@ def run_case(case, args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--transition-model", choices=sim.MODELS, default="multipole")
     parser.add_argument("--case", choices=["all", *CASES], default="all")
     parser.add_argument("--alpha", type=float, default=0.1)
     parser.add_argument("--spin", type=float, default=0.69)

@@ -30,9 +30,10 @@ def load_runs(directory, *, alpha=0.1, mass_solar=1e-6, spin=0.69, target_years=
             data={key:a[key].copy() for key in ("tau","ln_eps_all","astar","LEVELS","epsilon_seed")}
         data["years"]=data["tau"]*settings["mass_solar"]*sim.M_SUN_PLANCK*sim.T_PL_S/(settings["alpha_0"]*sim.YEAR_S)
         data["levels"]=[tuple(map(int,row)) for row in data["LEVELS"]]
+        settings.setdefault("transition_model", "legacy")
         data["settings"]=settings
         runs.append(data)
-    for key in ("mass_solar","alpha_0","initial_spin","max_n","levels","epsilon_seed","include_absorption","include_GW_losses","requested_end_years","simulation_sha256"):
+    for key in ("mass_solar","alpha_0","initial_spin","max_n","levels","epsilon_seed","include_absorption","include_GW_losses","transition_model","requested_end_years","simulation_sha256"):
         if any(r["settings"][key]!=runs[0]["settings"][key] for r in runs):
             raise ValueError(f"Inconsistent physical comparison parameter: {key}")
     return runs

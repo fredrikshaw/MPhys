@@ -1,4 +1,5 @@
 """Reach comparison uses the best eligible source independently in each scan."""
+import csv
 from pathlib import Path
 import tempfile
 import unittest
@@ -52,3 +53,50 @@ class CompareMultipoles(unittest.TestCase):
         self.assertEqual(len(envelope), 113)
         self.assertTrue(all(row["reach_ratio"] == 1 for row in envelope))
         self.assertEqual(summarise(envelope)["channel_changes"], 0)
+
+    def test_interacting_reference_against_itself(self):
+        directory = REFERENCE / "interacting"
+        cells = read_edges(directory / "band_edges.csv", case="interacting")
+        per_detector, envelope = compare(cells, cells, ([1e-14, 1.], [1., 1.], "test"))
+        self.assertEqual(len(per_detector), 1130)
+        with (directory / "best_reach_by_mass.csv").open(newline="") as f:
+            for expected, observed in zip(csv.DictReader(f), envelope, strict=True):
+                self.assertEqual(observed["mass_solar"], float(expected["mass_solar"]))
+                self.assertEqual(observed["new_fa_GeV"], float(expected["fa_GeV"]))
+                self.assertEqual(observed["new_run_status"], expected["run_status"])
+                self.assertEqual(observed["new_kpc"], float(expected["max_kpc"]))
+                self.assertEqual(observed["reach_ratio"], 1.)
+        self.assertEqual(summarise(envelope)["coupling_changes"], 0)
+        with self.assertRaisesRegex(ValueError, "Expected a free"):
+            read_edges(directory / "band_edges.csv", case="free")
+
+    def test_status_matches_selected_coupling(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            edges = root / "band_edges.csv"
+            header = "mass_solar,detector,channel,max_alpha,max_kpc,max_fa_GeV\n"
+            (root / "edge_sources.csv").write_text(
+                "mass_solar,channel,alpha,coupling,run_status,end_yr\n"
+                ".1,422->322,.3,1e13,complete,1e9\n"
+                ".1,422->322,.3,1e16,wall_time_limit,100\n")
+            edges.write_text(header + ".1,dali_ii,422->322,.3,2,1e13\n")
+            old = read_edges(edges)
+            edges.write_text(header + ".1,dali_ii,422->322,.3,4,1e16\n")
+            new = read_edges(edges)
+            _, envelope = compare(old, new, self.curve)
+            self.assertEqual(envelope[0]["old_run_status"], "complete")
+            self.assertEqual(envelope[0]["new_run_status"], "wall_time_limit")
+            self.assertEqual(envelope[0]["new_end_yr"], 100.)
+            self.assertEqual(summarise(envelope)["coupling_changes"], 1)
+            self.assertEqual(envelope[0]["reach_ratio"], 2.)
+
+    def test_standalone_interacting_status(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "band_edges.csv"
+            path.write_text("mass_solar,detector,channel,max_alpha,max_kpc,max_fa_GeV,max_status,max_end_yr\n"
+                            ".01,dali_ii,,,,,,\n.1,dali_ii,322,.3,2,1e14,sample_budget,25\n")
+            cells = read_edges(path)
+            _, envelope = compare(cells, cells, self.curve)
+            self.assertIsNone(envelope[0]["new_fa_GeV"])
+            self.assertEqual(envelope[1]["new_run_status"], "sample_budget")
+            self.assertEqual(envelope[1]["new_fa_GeV"], 1e14)

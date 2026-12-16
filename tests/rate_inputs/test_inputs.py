@@ -35,7 +35,7 @@ class TestInputs(unittest.TestCase):
             self.assertEqual(output.read_text(), (ROOT / "src/pbh_sr/rates/ConvertedFunctions.py").read_text())
 
     def test_reach_inputs(self):
-        for case in ("free", "interacting"):
+        for case in ("free", "interacting", "multipoles", "interacting_multipoles"):
             config = json.loads((ROOT / f"configs/reach/{case}.json").read_text())
             for name, checksum in config["sha256"].items():
                 with self.subTest(case=case, name=name):

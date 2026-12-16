@@ -36,8 +36,14 @@ def load_bands(path):
 
 
 def main():
+    stems = {"free": "free_field_channel_reach", "interacting": "channel_optimised_reach",
+             "fixed_channel": "joint_detector_reach",
+             "multipole": "multipoles/free_field_channel_reach",
+             "all-leading": "multipoles/all_leading/free_field_channel_reach",
+             "interacting-multipole": "interacting_multipoles/channel_optimised_reach",
+             "interacting-all-leading": "interacting_multipoles/all_leading/channel_optimised_reach"}
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--case", choices=("both", "free", "interacting", "fixed_channel", "multipole", "all-leading"),
+    parser.add_argument("--case", choices=("both", *stems),
                         default="both", help="Both channel-optimised plots, one of them, or the fixed-channel comparison.")
     parser.add_argument("--input-dir", type=Path, default=DATA_DIR / "reference" / "reach",
                         help="Directory of saved band tables.")
@@ -48,17 +54,15 @@ def main():
     parser.add_argument("--no-tex", action="store_true", help="Use built-in Matplotlib fonts without LaTeX.")
     args = parser.parse_args()
     radii = args.radii
-    stems = {"free": "free_field_channel_reach", "interacting": "channel_optimised_reach",
-             "fixed_channel": "joint_detector_reach",
-             "multipole": "multipoles/free_field_channel_reach",
-             "all-leading": "multipoles/all_leading/free_field_channel_reach"}
     cases = ("free", "interacting") if args.case == "both" else (args.case,)
     for case in cases:
         masses, bands = load_bands(args.input_dir / case / "band_edges.csv")
         options = {"coupling_label": r"$f_a=\infty$"} if case == "free" else {}
-        if case in ("multipole", "all-leading"):
-            count = 127 if case == "multipole" else 267
-            options["coupling_label"] = rf"$f_a=\infty\quad ({count}\ \mathrm{{transition\ lines}})$"
+        model = case.removeprefix("interacting-")
+        if model in ("multipole", "all-leading"):
+            count = 127 if model == "multipole" else 267
+            label = r"10^{13}\leq f_a/\mathrm{GeV}\leq10^{16}" if model != case else r"f_a=\infty"
+            options["coupling_label"] = "$" + label + rf"\quad ({count}\ \mathrm{{transition\ lines}})$"
         dest = args.output_dir / stems[case]
         dest.parent.mkdir(parents=True, exist_ok=True)
         plot_bands(masses, bands, radii, dest, use_tex=not args.no_tex, **options)

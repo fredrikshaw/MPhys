@@ -163,6 +163,8 @@ build_peaks() {
         -lsundials_sunmatrixdense -lsundials_sunlinsoldense
 }
 build_peaks native/interacting/peaks.cpp -o "$WORK/peaks-interacting"
+build_peaks -DPBH_SR_REPEATED_BURSTS native/interacting/peaks.cpp -o "$WORK/peaks-interacting-repeated"
+build_peaks -DPBH_SR_REPEATED_BURSTS -DPBH_SR_OSCILLATIONS native/interacting/peaks.cpp -o "$WORK/peaks-interacting-oscillations"
 build_peaks native/free/peaks.cpp -o "$WORK/peaks-free"
 build_peaks -DPBH_SR_ROBUST native/free/peaks.cpp -o "$WORK/peaks-robust"
 build_peaks -DPBH_SR_TIGHT native/free/peaks.cpp -o "$WORK/peaks-tight"
@@ -244,3 +246,5 @@ requires 17 rebounds of at least 0.1 dex in one mode, with the longest of
 the last 16 intervals less than 1.4 times the shortest and at least 32 such
 intervals remaining. These stops only describe the observed interval.
 See [the scan notes](../configs/reach/MULTIPOLES.md) for detector selection.
+
+For [the self-interacting comparison](../configs/reach/INTERACTING_MULTIPOLES.md), the interacting peak solver accepts optional relative and absolute tolerances after the CSV path. Defining `PBH_SR_TIGHT` also refines both time and population output intervals by a factor of five. The repeated-burst and smaller-oscillation checks use the same thresholds as the free-field builds. They leave the original horizon and bosenova events enabled.

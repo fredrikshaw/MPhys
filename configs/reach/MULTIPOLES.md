@@ -16,7 +16,7 @@ python scripts/figures/reach/compare_multipoles.py \
     --output-dir figures/reach/multipoles/all_leading
 ```
 
-The implicit reference is `data/reference/reach/free/band_edges.csv`. Both figures use the original remnant event radii and the original electronic response and ring-up filtering. Add `--no-tex` if TeX is unavailable. The run status in a comparison is obtained from the sibling `edge_sources.csv`. The band figures use the original lower limit of $10^{-20}$ kpc. The comparison figures display all eligible maxima, including weaker ones.
+The implicit reference is `data/reference/reach/free/band_edges.csv`. Both figures use the original remnant event radii and the original electronic response and ring-up filtering. Add `--no-tex` if TeX is unavailable. The run status in a comparison is obtained from the sibling `edge_sources.csv`. The band figures use the original lower limit of $10^{-20}$ kpc. Comparison distance panels use the same lower limit. The ratio panels and numerical tables retain every eligible maximum.
 
 ## Regenerate the scans
 

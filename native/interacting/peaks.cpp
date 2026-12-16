@@ -204,6 +204,9 @@ int solve(int argc,char**argv, Rates &r,int iAlpha, int exponent,int power,bool 
     double initv=spin0/(2*(1+std::sqrt(1-spin0*spin0))*alpha);r.refm=r.best_ref(initv);state[N+1]=initv-1./r.refm;
     double start_tau=0, start_step=0, last_ratio=0;
     BurstMonitor monitor;
+#ifdef PBH_SR_OSCILLATIONS
+    BurstMonitor small;
+#endif
     abstol.fill(at);abstol[N]=1e-12;abstol[N+1]=1e-36;
     auto nv=N_VMake_Serial(K,state.data()),tol=N_VMake_Serial(K,abstol.data());
     auto cv=CVodeCreate(CV_BDF);auto matrix=SUNDenseMatrix(K,K);auto linear=SUNLinSol_Dense(nv,matrix);
@@ -228,7 +231,12 @@ int solve(int argc,char**argv, Rates &r,int iAlpha, int exponent,int power,bool 
     auto status=[](){};
     write(start_tau,state.data());status();
     State work;auto interp=N_VMake_Serial(K,work.data());
-    double grid=std::pow(10.,guard?.005:.01), lognext=resume?start_tau*grid:0;
+#ifdef PBH_SR_TIGHT
+    constexpr double spacing=.2;
+#else
+    constexpr double spacing=1.;
+#endif
+    double grid=std::pow(10.,spacing*(guard?.005:.01)), lognext=resume?start_tau*grid:0;
     auto emit_step=[&](double start,double end){
         // Direct BDF dense output on a logarithmic grid. Also subdivide steep
         // population changes on accepted steps and retain their accepted endpoint.
@@ -239,7 +247,7 @@ int solve(int argc,char**argv, Rates &r,int iAlpha, int exponent,int power,bool 
         while(lognext<=end){if(lognext>start)knots.push_back(lognext);lognext*=grid;}
         // Tighter population spacing during formation and for the first few rebounds.
         // All 32 modes are retained. CVODE still resolves the equations at its requested tolerance.
-        double change=(guard?(monitor.count<8?.025:.05):.1)*std::log(10.);
+        double change=spacing*(guard?(monitor.count<8?.025:.05):.1)*std::log(10.);
         double ratio=0;
         for(int i=0;i<N;i++)ratio=std::max(ratio,std::abs(std::max(state[i],relevant)-std::max(last[i],relevant))/change);
         ratio=std::max({ratio,std::abs(r.spin(state.data())-last[N+1])/.001,std::abs(state[N]-last[N])/.001});
@@ -251,7 +259,15 @@ int solve(int argc,char**argv, Rates &r,int iAlpha, int exponent,int power,bool 
         for(double x:knots){
             if(x<=last_time)continue;
             if(x>=end)write(end,state.data());
-            else if(CVodeGetDky(cv,x-epoch,0,interp)==CV_SUCCESS)write(x,work.data());
+            else {
+                // Reject times rounded outside the current step after an epoch restart.
+                double current=0., accepted=0.;
+                CVodeGetCurrentTime(cv, &current);
+                CVodeGetLastStep(cv, &accepted);
+                double local=x-epoch;
+                if(local >= current-accepted && local <= current &&
+                   CVodeGetDky(cv,local,0,interp)==CV_SUCCESS)write(x,work.data());
+            }
         }
     };
     unsigned same=0;double failed=-1;
@@ -272,6 +288,7 @@ int solve(int argc,char**argv, Rates &r,int iAlpha, int exponent,int power,bool 
             if(now>=target||code==CV_TSTOP_RETURN){write(now,state.data());reason="complete";break;}
         }
         bool first_here=false,train=false;
+        const char* stop_reason="persistent_burst_train";
         if(guard && code>=0 && !(code==CV_ROOT_RETURN && last_ratio>=1-1e-9)) {
             const double wall=std::chrono::duration<double>(std::chrono::steady_clock::now()-started).count();
             for(int i=0;i<N;i++) {
@@ -279,9 +296,28 @@ int solve(int argc,char**argv, Rates &r,int iAlpha, int exponent,int power,bool 
                 if(!monitor.next(i,now,state,r.seed,r.spin(state.data()),e))continue;
                 if(!monitor.seen)first_here=true;
                 train=monitor.record(e,wall,target)||train;
-                if(train && policy=="continue")break;
+#ifdef PBH_SR_OSCILLATIONS
+                if (!train && monitor.multilevel(now,target)) {
+                    stop_reason="multilevel_rebounds"; train=true;
+                }
+#endif
+#ifdef PBH_SR_REPEATED_BURSTS
+                if (!train && monitor.repeated(i,target)) {
+                    stop_reason="repeated_bursts"; train=true;
+                }
+#endif
                 if(train && policy=="continue")break;
             }
+#ifdef PBH_SR_OSCILLATIONS
+            for(int i=0;!train && i<N;i++){
+                Rebound e{};
+                if (!small.next(i,now,state,r.seed,r.spin(state.data()),e,0.1))continue;
+                small.record(e,wall,target);
+                if(small.repeated(i,target,17)){
+                    stop_reason="resolved_oscillations";train=true;
+                }
+            }
+#endif
         }
         bool reset=(code<0);
         if(code==CV_ROOT_RETURN){
@@ -303,7 +339,7 @@ int solve(int argc,char**argv, Rates &r,int iAlpha, int exponent,int power,bool 
             CVodeGetLastStep(cv,&h);
             if(policy=="stop"){reason="burst_onset";break;}
         }
-        if(policy=="continue" && train){write(now,state.data());reason="persistent_burst_train";break;}
+        if(policy=="continue" && train){write(now,state.data());reason=stop_reason;break;}
         if(guard && steps>0 && code>=0 && steps%8000==0){
             if(step_window_start>0 && now<1.002*step_window_start && (policy=="stop" || !monitor.seen || steps>=160000)){
                 write(now,state.data());reason="stiff_progress_limit";break;
@@ -329,7 +365,7 @@ int solve(int argc,char**argv, Rates &r,int iAlpha, int exponent,int power,bool 
 }
 int main(int argc,char**argv){
     try {
-        if(argc<2 || argc>2)throw std::runtime_error("usage: peaks OUTPUT.csv < jobs");
+        if(argc<2 || argc>4)throw std::runtime_error("usage: peaks OUTPUT.csv [rtol atol] < jobs");
         report_file.exceptions(std::ios::failbit | std::ios::badbit);
         report_file.open(argv[1]);
         report_file<<std::setprecision(17);
@@ -344,7 +380,7 @@ int main(int argc,char**argv){
             last_ia=ia;
             std::ostringstream aa,mm,ff;
             aa<<std::setprecision(17)<<a;mm<<std::setprecision(17)<<m;ff<<std::setprecision(17)<<f;
-            std::string params[]={"band",path,".",aa.str(),mm.str(),"1e9",std::to_string(seconds),"3e-9","3e-8",ff.str(),"continue"};
+            std::string params[]={"band",path,".",aa.str(),mm.str(),"1e9",std::to_string(seconds),argc>2?argv[2]:"3e-9",argc>3?argv[3]:"3e-8",ff.str(),"continue"};
             char* args[11];for(int j=0;j<11;j++)args[j]=params[j].data();
             solve(11,args,*r,ia,fa,k,full);
         }

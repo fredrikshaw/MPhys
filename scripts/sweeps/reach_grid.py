@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 import csv
 import hashlib
 import json
+import math
 from pathlib import Path
 import subprocess
 
@@ -32,6 +33,31 @@ def grid(config):
             yield ("interacting", int(r["ia"]), int(r["fa"]), int(r["k"]), float(r["seconds"]))
 
 
+def neighbour_grid(jobs, tables):
+    """Evaluate winning parameter choices one mass step to either side.
+
+    Only request new cells. This check never rescales the signal or
+    substitutes for the historical grid in the primary comparison.
+    """
+    original = {row[1:4] for row in jobs}
+    masses = {k for _, _, k in original}
+    points = set()
+    for path in tables:
+        with path.open(newline="") as stream:
+            for row in csv.DictReader(stream):
+                if not row["max_kpc"]:
+                    continue
+                ia = round(float(row["alpha"])*100)
+                fa = round(math.log10(float(row["fa_GeV"])))
+                k = round(8*math.log10(float(row["mass_solar"])))
+                if (ia, fa, k) not in original:
+                    raise ValueError(f"Winner missing from configured scan in {path}")
+                for other in (k-1, k+1):
+                    if other in masses:
+                        points.add((ia, fa, other))
+    return [("interacting", *key, 5.) for key in sorted(points - original)]
+
+
 def run_worker(task):
     solver, inputs, stem, cells = task
     jobs = "".join(f"{ia} {fa} {k} 1 {seconds}\n" for ia, fa, k, seconds in cells)
@@ -54,27 +80,36 @@ def main():
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--limit", type=int, help="Optional short run with the first N cells")
     parser.add_argument("--stop-repeated", action="store_true",
-                        help="Free field only. Use peaks-repeated to stop at recurring bursts.")
+                        help="Use the early recurring-burst guard for the selected solver.")
     parser.add_argument("--stop-oscillations", action="store_true",
                         help="Also stop at multi-level rebounds or sustained smaller oscillations")
     parser.add_argument("--seconds", type=float, help="Override the wall time in seconds per cell")
+    parser.add_argument("--neighbour-of", type=Path, nargs="+", metavar="BEST_CSV",
+                        help="Only test unsampled neighbours of winners from these interacting grids")
     args = parser.parse_args()
     if args.stop_oscillations and not args.stop_repeated:
         parser.error("--stop-oscillations also requires --stop-repeated")
     if args.seconds is not None and not 0 < args.seconds < float("inf"):
         parser.error("--seconds must be finite and positive")
-    if args.stop_repeated and args.case != "free":
-        parser.error("--stop-repeated is for the free solver")
     config = json.loads((CONFIG / (args.case + ".json")).read_text())
     jobs = list(grid(config))
     if len(jobs) != config["cells"] or len({job[1:4] for job in jobs}) != len(jobs):
         parser.error("Unexpected grid size or duplicate cells")
     if args.workers < 1 or (args.limit is not None and args.limit < 1):
         parser.error("workers and limit must be positive")
+    if args.neighbour_of:
+        if args.case != "interacting":
+            parser.error("The free-field grid already includes every alpha and mass")
+        jobs = neighbour_grid(jobs, args.neighbour_of)
+        if not jobs:
+            parser.error("All neighbouring points already belong to the comparison grid")
     jobs = jobs[:args.limit]
     if args.stop_repeated:
         binary = "oscillations" if args.stop_oscillations else "repeated"
-        jobs = [(binary, *job[1:4], 12) for job in jobs]
+        if args.case == "interacting":
+            jobs = [("interacting-" + binary, *job[1:]) for job in jobs]
+        else:
+            jobs = [(binary, *job[1:4], 12) for job in jobs]
     if args.seconds:
         jobs = [(*job[:4], args.seconds) for job in jobs]
     inputs = args.inputs.resolve()
@@ -100,6 +135,7 @@ def main():
                     n_transitions=len(manifest["transition_pairs"]),
                     stop_repeated=args.stop_repeated, stop_oscillations=args.stop_oscillations,
                     wall_seconds_override=args.seconds, cells=len(jobs),
+                    grid="neighbours" if args.neighbour_of else config["grid"],
                     input_manifest_sha256=hashlib.sha256((inputs / "manifest.json").read_bytes()).hexdigest(),
                     executable_sha256={f.name: hashlib.sha256(f.read_bytes()).hexdigest()
                                        for f in set(t[0] for t in tasks)})

@@ -1,0 +1,100 @@
+{
+  "cells": 3217,
+  "statuses": {
+    "complete": 1797,
+    "repeated_bursts": 1161,
+    "wall_time_limit": 132,
+    "resolved_oscillations": 25,
+    "multilevel_rebounds": 54,
+    "stiff_progress_limit": 48
+  },
+  "common_complete": 1793,
+  "peak_bosenova": {
+    "mass_solar": 1e-11,
+    "fa_GeV": 1e+16,
+    "alpha": 1.2,
+    "old_status": "complete",
+    "old_end_yr": 1000000000.0000001,
+    "status": "complete",
+    "end_yr_rounded": 1000000000.0,
+    "samples": 24734,
+    "max_bosenova_ratio": 0.395769,
+    "both_complete": 1
+  },
+  "measured": {
+    "paired_masses": 113,
+    "improved": 0,
+    "old_peak": {
+      "mass_solar": 1.0,
+      "selected_fa_GeV": "all",
+      "old_kpc": 12.80668375458163,
+      "old_detector": "ligo_o4a",
+      "old_channel": "422->322",
+      "old_alpha": 0.37,
+      "old_fa_GeV": 1e+16,
+      "old_status": "complete",
+      "new_kpc": 6.414982627055317,
+      "new_detector": "ligo_o4a",
+      "new_channel": "422->322",
+      "new_alpha": 0.37,
+      "new_fa_GeV": 1e+16,
+      "new_status": "complete",
+      "ratio": 0.5009089589457799
+    },
+    "new_peak": {
+      "mass_solar": 1.0,
+      "selected_fa_GeV": "all",
+      "old_kpc": 12.80668375458163,
+      "old_detector": "ligo_o4a",
+      "old_channel": "422->322",
+      "old_alpha": 0.37,
+      "old_fa_GeV": 1e+16,
+      "old_status": "complete",
+      "new_kpc": 6.414982627055317,
+      "new_detector": "ligo_o4a",
+      "new_channel": "422->322",
+      "new_alpha": 0.37,
+      "new_fa_GeV": 1e+16,
+      "new_status": "complete",
+      "ratio": 0.5009089589457799
+    }
+  },
+  "matched_complete": {
+    "paired_masses": 113,
+    "improved": 0,
+    "old_peak": {
+      "mass_solar": 1.0,
+      "selected_fa_GeV": "all",
+      "old_kpc": 12.80668375458163,
+      "old_detector": "ligo_o4a",
+      "old_channel": "422->322",
+      "old_alpha": 0.37,
+      "old_fa_GeV": 1e+16,
+      "old_status": "complete",
+      "new_kpc": 6.414982627055317,
+      "new_detector": "ligo_o4a",
+      "new_channel": "422->322",
+      "new_alpha": 0.37,
+      "new_fa_GeV": 1e+16,
+      "new_status": "complete",
+      "ratio": 0.5009089589457799
+    },
+    "new_peak": {
+      "mass_solar": 1.0,
+      "selected_fa_GeV": "all",
+      "old_kpc": 12.80668375458163,
+      "old_detector": "ligo_o4a",
+      "old_channel": "422->322",
+      "old_alpha": 0.37,
+      "old_fa_GeV": 1e+16,
+      "old_status": "complete",
+      "new_kpc": 6.414982627055317,
+      "new_detector": "ligo_o4a",
+      "new_channel": "422->322",
+      "new_alpha": 0.37,
+      "new_fa_GeV": 1e+16,
+      "new_status": "complete",
+      "ratio": 0.5009089589457799
+    }
+  }
+}

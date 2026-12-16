@@ -25,7 +25,8 @@ The default `--transition-model multipole` uses 126 mass quadrupoles and
 the two leading contributions to the 322 → 211 line. Use `legacy` for the
 previous same-ℓ formulas or `all-leading` for 267 distinct downward pairs.
 See the [rate derivation and sources](rates/gw/DERIVATION.md),
-[free-field comparison](figures/reach/multipoles/RESULTS.md) and
+[free-field comparison](figures/reach/multipoles/RESULTS.md),
+[self-interacting comparison](figures/reach/interacting_multipoles/RESULTS.md) and
 [reproduction instructions](configs/reach/MULTIPOLES.md).
 
 ## Find a workflow

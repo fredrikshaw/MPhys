@@ -1,0 +1,118 @@
+{
+  "cells": 3217,
+  "statuses": {
+    "complete": 1153,
+    "repeated_bursts": 1776,
+    "wall_time_limit": 133,
+    "resolved_oscillations": 38,
+    "multilevel_rebounds": 78,
+    "stiff_progress_limit": 39
+  },
+  "common_complete": 1145,
+  "peak_bosenova": {
+    "mass_solar": 1.0,
+    "fa_GeV": 1000000000000000.0,
+    "alpha": 0.29,
+    "old_status": "complete",
+    "old_end_yr": 1000000000.0,
+    "status": "complete",
+    "end_yr_rounded": 1000000000.0,
+    "samples": 47553,
+    "max_bosenova_ratio": 0.245016,
+    "both_complete": 1
+  },
+  "measured": {
+    "paired_masses": 113,
+    "improved": 98,
+    "old_peak": {
+      "mass_solar": 1.0,
+      "selected_fa_GeV": "all",
+      "old_kpc": 12.80668375458163,
+      "old_detector": "ligo_o4a",
+      "old_channel": "422->322",
+      "old_alpha": 0.37,
+      "old_fa_GeV": 1e+16,
+      "old_status": "complete",
+      "new_kpc": 96.75641136638593,
+      "new_detector": "ligo_o4a",
+      "new_channel": "544->322",
+      "new_alpha": 0.34,
+      "new_fa_GeV": 1e+16,
+      "new_status": "complete",
+      "ratio": 7.555149578185768
+    },
+    "new_peak": {
+      "mass_solar": 1.0,
+      "selected_fa_GeV": "all",
+      "old_kpc": 12.80668375458163,
+      "old_detector": "ligo_o4a",
+      "old_channel": "422->322",
+      "old_alpha": 0.37,
+      "old_fa_GeV": 1e+16,
+      "old_status": "complete",
+      "new_kpc": 96.75641136638593,
+      "new_detector": "ligo_o4a",
+      "new_channel": "544->322",
+      "new_alpha": 0.34,
+      "new_fa_GeV": 1e+16,
+      "new_status": "complete",
+      "ratio": 7.555149578185768
+    }
+  },
+  "matched_complete": {
+    "paired_masses": 113,
+    "improved": 106,
+    "old_peak": {
+      "mass_solar": 1.0,
+      "selected_fa_GeV": "all",
+      "old_kpc": 12.80668375458163,
+      "old_detector": "ligo_o4a",
+      "old_channel": "422->322",
+      "old_alpha": 0.37,
+      "old_fa_GeV": 1e+16,
+      "old_status": "complete",
+      "new_kpc": 96.75641136638593,
+      "new_detector": "ligo_o4a",
+      "new_channel": "544->322",
+      "new_alpha": 0.34,
+      "new_fa_GeV": 1e+16,
+      "new_status": "complete",
+      "ratio": 7.555149578185768
+    },
+    "new_peak": {
+      "mass_solar": 1.0,
+      "selected_fa_GeV": "all",
+      "old_kpc": 12.80668375458163,
+      "old_detector": "ligo_o4a",
+      "old_channel": "422->322",
+      "old_alpha": 0.37,
+      "old_fa_GeV": 1e+16,
+      "old_status": "complete",
+      "new_kpc": 96.75641136638593,
+      "new_detector": "ligo_o4a",
+      "new_channel": "544->322",
+      "new_alpha": 0.34,
+      "new_fa_GeV": 1e+16,
+      "new_status": "complete",
+      "ratio": 7.555149578185768
+    }
+  },
+  "neighbours": {
+    "masses_tested": 35,
+    "improved": 10,
+    "largest": {
+      "mass_solar": 0.0001333521432163324,
+      "prior_kpc": 8.63117526935506e-05,
+      "prior_channel": "766->644",
+      "prior_alpha": "0.3",
+      "extra_kpc": 0.018206540260383743,
+      "extra_detector": "ligo_o4a",
+      "extra_channel": "433->211",
+      "extra_alpha": 0.02,
+      "extra_fa_GeV": 1e+16,
+      "extra_status": "repeated_bursts",
+      "expanded_kpc": 0.018206540260383743,
+      "gain": 210.93929496514758
+    }
+  }
+}

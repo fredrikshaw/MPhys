@@ -1,5 +1,6 @@
 """Generate the fixed-coupling archives used by the 1 kpc comparison plots."""
 import argparse
+import csv
 import hashlib
 import json
 import subprocess
@@ -37,7 +38,7 @@ def input_bundle(folder, alpha):
     return bundle, levels, pairs, coefficients, float(lo), float(hi)
 
 
-def save_case(scratch, archive, status, alpha, fa, end, levels, pairs, coefficients, lo, hi):
+def save_case(scratch, status, alpha, fa, end, levels, pairs, coefficients, lo, hi):
     raw = np.memmap(scratch / "trajectory.bin", dtype=np.float64, mode="r").reshape(-1, len(levels)+3)
     tau, logs, q, spin = raw[:, 0], raw[:, 1:-2].T, raw[:, -2], raw[:, -1]
     unit = MASS * sim.M_SUN_PLANCK * sim.T_PL_S / (alpha * sim.YEAR_S)
@@ -86,7 +87,73 @@ def save_case(scratch, archive, status, alpha, fa, end, levels, pairs, coefficie
         np.exp(logs[row], out=eps[row])
     np.savez_compressed(scratch / "case.npz", eps_all=eps, **result)
     del eps
-    (scratch / "case.npz").replace(archive)
+
+
+def native_segment(args, bundle, folder, alpha, fa, seconds, restart=None):
+    cmd = [str(args.solver.resolve()), str(bundle.resolve()), str(folder),
+           str(alpha), str(MASS), str(args.end_years), str(seconds), "3e-10", "3e-9",
+           str(fa), args.burst_policy]
+    if restart is not None:
+        cmd.extend([str(restart), "2"])
+    code = subprocess.run(cmd).returncode
+    if code not in (0, 2):
+        raise RuntimeError(f"Solver failed for alpha={alpha}, fa={fa}, exit code {code}")
+    status = json.loads((folder / "status.json").read_text())
+    reported_fa = status["fa_GeV"]
+    if (np.inf if reported_fa is None else reported_fa) != fa:
+        raise ValueError("The solver reported a different coupling; rebuild the fixed-coupling solver")
+    if status.get("burst_policy", "off") != args.burst_policy:
+        raise RuntimeError("Rebuild the native solver to enable the selected burst policy")
+    if restart is not None and status.get("bdf_max_order") != 2:
+        raise RuntimeError("Rebuild the solver with checkpoint and BDF order support")
+    allowed = {"complete", "bosenova_threshold", "wall_time_limit", "interrupted", "disk_reserve",
+               "burst_onset", "persistent_burst_train", "stiff_progress_limit", "step_budget", "sample_budget"}
+    if status["status"] not in allowed:
+        raise RuntimeError(f"Solver failed for alpha={alpha}, fa={fa}: {status}")
+    return status
+
+
+def recover_budget(args, bundle, scratch, alpha, fa, first, level_count):
+    """Try one order-two BDF segment after a burst hits a step/output budget."""
+    remaining = args.seconds - first.get("segment_elapsed_s", 0.)
+    budget_stop = first["status"] in {"step_budget", "sample_budget"}
+    if (args.burst_policy != "continue" or not budget_stop or "first_rebound_yr" not in first
+            or (args.seconds > 0 and remaining <= 0)):
+        return first
+    restart = scratch / "latest_checkpoint.bin"
+    resumed = scratch / "continuation"
+    resumed.mkdir()
+    second = native_segment(args, bundle, resumed, alpha, fa, max(remaining, 0.), restart)
+    # Both segments contain the same accepted checkpoint. Verify all coordinates
+    # and their reported sizes before appending, retaining the boundary only once.
+    row_size = (level_count + 3) * np.dtype(np.float64).itemsize
+    prefix, suffix = scratch / "trajectory.bin", resumed / "trajectory.bin"
+    for path, report in ((prefix,first),(suffix,second)):
+        if path.stat().st_size != row_size * report["samples"]:
+            raise ValueError(f"Incomplete native segment: {path}")
+    with prefix.open("rb") as a, suffix.open("rb") as b:
+        a.seek(-row_size, 2)
+        if a.read(row_size) != b.read(row_size):
+            raise ValueError("The two native segments disagree at their common checkpoint")
+        with prefix.open("ab") as joined:
+            shutil.copyfileobj(b,joined)
+    restart.rename(scratch / "intermediate_checkpoint.bin")
+    for name in ("checkpoint.bin", "latest_checkpoint.bin"):
+        if (resumed / name).exists():
+            if (scratch / name).exists():
+                raise ValueError(f"Restart would overwrite {name}")
+            (resumed / name).rename(scratch / name)
+    with (resumed/"burst_events.csv").open(newline="") as source, (scratch/"burst_events.csv").open("a",newline="") as dst:
+        reader = csv.DictReader(source)
+        writer = csv.DictWriter(dst,fieldnames=reader.fieldnames)
+        for row in reader:
+            row["elapsed_s"] = first["segment_elapsed_s"] + float(row["elapsed_s"])
+            writer.writerow(row)
+    combined = dict(second, samples=first["samples"] + second["samples"] - 1,
+                    segment_start_years=0., segments=[first,second])
+    for field in ("accepted_steps", "segment_elapsed_s", "segment_rebound_events", "restarts"):
+        combined[field] = first[field] + second[field]
+    return combined
 
 
 def main():
@@ -99,6 +166,8 @@ def main():
     parser.add_argument("--output", type=Path, default=SIM/"data")
     parser.add_argument("--end-years", type=float, default=1e9)
     parser.add_argument("--seconds", type=float, default=0., help="Wall limit per case, 0 for unlimited")
+    parser.add_argument("--burst-policy", choices=("continue","stop","off"), default="continue",
+                        help="Checkpoint and continue directly through rebounds, stop at onset, or disable burst monitoring")
     args = parser.parse_args()
     if not np.isfinite(args.end_years) or args.end_years <= 0:
         parser.error("--end-years must be finite and positive")
@@ -121,26 +190,39 @@ def main():
             try:
                 if archive.exists() or settings.exists():
                     raise FileExistsError(f"Output appeared while claiming {prefix}")
-                cmd = [str(args.solver.resolve()), str(bundle.resolve()), str(scratch), str(alpha),
-                       str(MASS), str(args.end_years), str(args.seconds), "3e-10", "3e-9", str(fa)]
-                code = subprocess.run(cmd).returncode
-                if code not in (0,2):
-                    raise RuntimeError(f"Solver failed for alpha={alpha}, fa={fa}, exit code {code}")
-                status = json.loads((scratch/"status.json").read_text())
-                reported_fa = status["fa_GeV"]
-                if (np.inf if reported_fa is None else reported_fa) != fa:
-                    raise ValueError("The solver reported a different coupling; rebuild the fixed-coupling solver")
-                if status["status"] not in ("complete","bosenova_threshold","wall_time_limit","interrupted","disk_reserve"):
-                    raise RuntimeError(f"Solver failed for alpha={alpha}, fa={fa}: {status}")
-                save_case(scratch,archive,status,alpha,fa,args.end_years,*parameters)
+                first = native_segment(args,bundle,scratch,alpha,fa,args.seconds)
+                status = recover_budget(args,bundle,scratch,alpha,fa,first,len(parameters[0]))
+                save_case(scratch,status,alpha,fa,args.end_years,*parameters)
                 metadata = dict(alpha_0=alpha, fa_GeV=None if np.isinf(fa) else fa, mass_solar=MASS,
                                 initial_spin=SPIN, initial_axions_per_level=1, max_n=8, closure=True,
                                 self_interactions_enabled=bool(np.isfinite(fa)), solver_status=status,
                                 requested_end_years=args.end_years, actual_end_years=status["end_years"],
                                 status=status["status"], archive_filename=archive.name)
+                metadata["burst_policy"] = args.burst_policy
+                metadata["input_sha256"] = hashlib.sha256(bundle.read_bytes()).hexdigest()
+                metadata["solver_sha256"] = hashlib.sha256(args.solver.read_bytes()).hexdigest()
+                sidecars = {}
+                for basename in ("checkpoint.bin","latest_checkpoint.bin","intermediate_checkpoint.bin","burst_events.csv"):
+                    source = scratch / basename
+                    if source.is_file():
+                        sidecars[basename] = artifact(prefix, basename)
+                metadata["burst_files"] = {k: v.name for k, v in sidecars.items()}
                 temp = scratch / "settings.json"
                 temp.write_text(json.dumps(metadata, indent=2, allow_nan=False) + "\n")
-                temp.replace(settings)
+                # The settings file is the completion marker for the archive and its sidecars.
+                outputs = [(scratch / k, v) for k,v in sidecars.items()]
+                outputs.extend([(scratch / "case.npz", archive), (temp, settings)])
+                if any(destination.exists() for _,destination in outputs):
+                    raise FileExistsError(f"Another output already exists for {prefix}")
+                published = []
+                try:
+                    for source, destination in outputs:
+                        source.replace(destination)
+                        published.append((source,destination))
+                except BaseException:
+                    for source, destination in reversed(published):
+                        destination.replace(source)
+                    raise
                 print(f"{status['status']}: {archive}",flush=True)
             except BaseException:
                 print(f"Retained work files in {scratch}", file=sys.stderr)

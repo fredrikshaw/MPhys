@@ -95,12 +95,14 @@ def _mass_density(log_masses, edges, smooth_dex):
     density = counts / (total * np.diff(edges))
     if smooth_dex:
         spacing = edges[1] - edges[0]
-        density = gaussian_filter1d(density, smooth_dex / spacing, mode="reflect")
+        # Use zero padding at the display boundaries so no mass is reflected
+        # back into the plotted range. Normalize over the displayed bins.
+        density = gaussian_filter1d(density, smooth_dex / spacing, mode="constant")
         density /= np.dot(density, np.diff(edges))
     return edges, density
 
 
-def _plot_spectra(samples, edges, scale, path, smooth_dex, xlim):
+def _plot_spectra(samples, edges, scale, path, smooth_dex, xlim, cone="individual stretched toric cone"):
     import matplotlib
 
     matplotlib.use("Agg")
@@ -127,7 +129,7 @@ def _plot_spectra(samples, edges, scale, path, smooth_dex, xlim):
         ylabel="Probability density per decade",
         xlim=xlim,
         ylim=(0, 0.08),
-        title=f"Axion mass spectra at the toric cone tip (stretch {scale:g})",
+        title=f"Axion mass spectra at the {cone} tip (stretch {scale:g})",
     )
     ax.legend(title=r"$h^{1,1}$ and sample size", frameon=False)
     ax.grid(axis="y", alpha=0.22)
@@ -137,10 +139,10 @@ def _plot_spectra(samples, edges, scale, path, smooth_dex, xlim):
     return True
 
 
-def _save_plot(samples, edges, scale, output, smooth_dex, xlim):
+def _save_plot(samples, edges, scale, output, smooth_dex, xlim, cone="individual stretched toric cone"):
     suffix = f"_smooth_{smooth_dex:g}dex" if smooth_dex else ""
     image = output / f"mass_spectra{suffix}.png"
-    if _plot_spectra(samples, edges, scale, image, smooth_dex, xlim):
+    if _plot_spectra(samples, edges, scale, image, smooth_dex, xlim, cone):
         print(f"Saved mass spectra to {image}", flush=True)
         return True
     print("No positive masses inside the plot range.", file=sys.stderr, flush=True)
@@ -157,7 +159,10 @@ def main(argv=None):
             for run in summary["runs"] if run["status"] == "completed"
         ]
         edges = np.asarray(summary["log10_mass_bin_edges"])
-        return int(not _save_plot(samples, edges, summary["cone_scale"], output, args.smooth_dex, args.xlim))
+        return int(not _save_plot(
+            samples, edges, summary["cone_scale"], output, args.smooth_dex, args.xlim,
+            summary.get("cone", "individual stretched toric cone"),
+        ))
 
     from MassDist import main as run_mass_distribution
 

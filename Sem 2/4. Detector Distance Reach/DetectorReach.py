@@ -29,8 +29,7 @@ import numpy as np
 import sys
 from pathlib import Path
 import matplotlib.pyplot as plt
-from scipy.integrate import quad
-from scipy.optimize import brentq
+from GalacticMergerRate import rate_density_to_distance_kpc as _rate_density_to_distance_kpc
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Import all detector machinery from GWDetectors.py
@@ -45,7 +44,8 @@ from GWDetectors import (
     # IFO
     IFOConfig, IFO_DETECTORS,
     ifo_noise_psd,
-    TabulatedDetector, ALL_DETECTORS, detector_noise_psd, detector_response,
+    TabulatedDetector, ALL_DETECTORS, SHARK_FIN_DETECTORS,
+    detector_noise_psd, detector_response,
 )
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -566,7 +566,8 @@ def run_sweep(freq_func, h_func, tau_func,
         Each value is the dict returned by _single_det_sweep, plus 'name'.
 
         MWB detectors : 'ADMX-EFR', 'DMRadio-GUT'
-        IFO detectors : 'LIGO HF'   (if include_ligo=True)
+        IFO detectors : 'LIGO HF' and tabulated LIGO O4a (if include_ligo=True)
+        Broadband catalogue detectors use their native sensitivity bands.
     """
     results = {}
 
@@ -598,6 +599,18 @@ def run_sweep(freq_func, h_func, tau_func,
             data['name'] = ifo.name
             results[ifo.name] = data
 
+    for key, det in SHARK_FIN_DETECTORS.items():
+        if key == 'ligo_o4a' and not include_ligo:
+            continue
+        print(f"  Sweeping {det.name}...")
+        data = _single_det_sweep(
+            freq_func, h_func, tau_func, det, det.frequency_band,
+            M_range, n_coarse, n_dense, rho_star,
+            strict_response=strict_response,
+        )
+        data['name'] = det.name
+        results[det.name] = data
+
     return results
 
 
@@ -607,10 +620,12 @@ def run_sweep(freq_func, h_func, tau_func,
 
 # Colour and style assigned per detector name
 _DET_STYLE = {
-    'ADMX-EFR'   : {'color': 'steelblue', 'ls': '-'},
-    'DMRadio-GUT': {'color': 'teal',       'ls': '-'},
+    'MWB-EFR'    : {'color': 'steelblue', 'ls': '-'},
+    'MWB-DMR'    : {'color': 'teal',      'ls': '-'},
     'LIGO HF'    : {'color': 'black',     'ls': '--'},
     'LIGO'       : {'color': 'black',      'ls': '-'},
+    **{det.name: {'color': det.color, 'ls': '-'}
+       for det in SHARK_FIN_DETECTORS.values()},
 }
 
 def plot_reach(results, alpha, process_label,
@@ -654,7 +669,7 @@ def plot_reach(results, alpha, process_label,
         "text.latex.preamble": r"\usepackage{amsmath}",
     })
 
-    fig, ax1 = plt.subplots(figsize=(5, 4))
+    fig, ax1 = plt.subplots(figsize=(6.5, 5.4))
     fig.subplots_adjust(top=0.82)
 
     # ── Distance reach curves ─────────────────────────────────────────────────
@@ -802,9 +817,11 @@ def plot_reach(results, alpha, process_label,
                 ax1.legend(seen.values(), seen.keys(),
                            fontsize=7, loc='upper left', frameon=False)
         else:
-            ax1.legend(fontsize=9, loc='upper left', frameon=False)
+            ax1.legend(fontsize=8, loc='upper center', bbox_to_anchor=(0.5, -0.16),
+                   ncol=3, frameon=False)
     else:
-        ax1.legend(fontsize=9, loc='upper left', frameon=False)
+        ax1.legend(fontsize=8, loc='upper center', bbox_to_anchor=(0.5, -0.16),
+                   ncol=3, frameon=False)
 
     # ── Axis labels, limits, title ────────────────────────────────────────────
     ax1.set_xlabel(r'$M_\mathrm{BH}\ [M_\odot]$', fontsize=13)
@@ -815,21 +832,6 @@ def plot_reach(results, alpha, process_label,
     if ylim is not None:
         ax1.set_ylim(*ylim)
 
-    if show_merger_reach and merger_fill is not None:
-        y_bottom, y_top_lim = ax1.get_ylim()
-        x_mid = np.sqrt(np.nanmin(merger_masses) * np.nanmax(merger_masses))
-        y_mid = np.sqrt(y_bottom * merger_fill)
-        ax1.text(
-            x_mid,
-            y_mid,
-            merger_label,
-            fontsize=8,
-            color='firebrick',
-            ha='center',
-            va='center',
-            bbox=dict(boxstyle='round,pad=0.25', facecolor='white', edgecolor='none', alpha=0.7),
-        )
-
     """title = (
         process_label + '\n'
         + fr'$\alpha = {alpha}$'
@@ -839,46 +841,41 @@ def plot_reach(results, alpha, process_label,
 
     plt.tight_layout()
 
+    if merger_fill is not None:
+        x_min, x_max = sorted(ax1.get_xlim())
+        visible = finite_spin & (base_masses >= x_min) & (base_masses <= x_max)
+        masses = base_masses[visible]
+        boundary = base_reach_spin[visible]
+        if masses.size >= 2:
+            center = (masses.size - 1) // 2
+            segment = slice(center, center + 2)
+            points = ax1.transData.transform(
+                np.column_stack((masses[segment], boundary[segment]))
+            )
+            dx, dy = points[1] - points[0]
+            angle = np.degrees(np.arctan2(dy, dx))
+            log_mass = np.mean(np.log10(masses[segment]))
+            log_boundary = np.mean(np.log10(boundary[segment]))
+            upper = min(merger_fill, max(ax1.get_ylim()))
+            lower = max(10**log_boundary, min(ax1.get_ylim()))
+            if lower < upper:
+                log_label_height = (0.65 * np.log10(lower) +
+                                    0.35 * np.log10(upper))
+                ax1.text(
+                    10**log_mass, 10**log_label_height, merger_label,
+                    fontsize=8, color='firebrick', ha='center', va='center',
+                    rotation=angle, rotation_mode='anchor',
+                    bbox=dict(boxstyle='round,pad=0.25', facecolor='white',
+                              edgecolor='none', alpha=0.7),
+                )
+
+
     if savepath is not None:
         plt.savefig(savepath, dpi=150, bbox_inches='tight')
         print(f'[saved] {savepath}')
 
     plt.show()
     return fig, ax1
-
-
-def _rate_density_to_distance_kpc(rate_density_kpc):
-    """Integrate the uniform merger-rate model over a sphere for one year."""
-    rates = np.asarray(rate_density_kpc, dtype=float)
-    distances = np.full_like(rates, np.nan)
-    exposure_years = 1.0
-
-    for index, rate in np.ndenumerate(rates):
-        if not np.isfinite(rate) or rate <= 0:
-            continue
-
-        def count_residual(radius):
-            # Integrate in fractional radius to keep the quadrature
-            # well-scaled for both small and large distances.
-            def shell_count(fraction):
-                return rate * radius * radius * radius * (4.0 * np.pi * fraction**2)
-
-            expected_count, _ = quad(shell_count, 0.0, 1.0)
-            return exposure_years * expected_count - 1.0
-
-        lower, upper = 0.0, 1.0
-        while count_residual(upper) < 0.0:
-            lower, upper = upper, 2.0 * upper
-        while count_residual(upper / 2.0) >= 0.0:
-            upper *= 0.5
-        lower = max(lower, upper / 2.0)
-        distances[index] = brentq(
-            count_residual, lower, upper, xtol=np.finfo(float).tiny
-        )
-
-    if distances.ndim == 0:
-        return float(distances)
-    return distances
 
 
 def compute_merger_reach_curve(
@@ -895,6 +892,7 @@ def compute_merger_reach_curve(
 
     The plotted x-axis is the post-merger mass M_post, so the merger-rate
     calculation is performed using component masses centered at M_post / 2.
+    Distances invert the Galactic density-weighted volume in GalacticMergerRate.
     """
     post_merger_masses = np.logspace(
         np.log10(post_merger_mass_range[0]),

@@ -1,5 +1,6 @@
 import re
 import os
+import tempfile
 
 def mathematica_to_python(expr):
     """
@@ -16,10 +17,11 @@ def mathematica_to_python(expr):
     expr = expr.replace(r'\[Theta]k', 'theta')
     expr = expr.replace(r'\[Pi]', 'np.pi')
     
-    # Remove line continuation backslashes (backslash followed by newline)
-    # This handles cases like: 12345\<newline>67890
-    expr = re.sub(r'\\\s*\n\s*', '', expr)
-    
+    # Join a long integer split across lines, but preserve whitespace
+    # between distinct factors such as an integer and alpha or Pi.
+    expr = re.sub(r'(?<=\d)\\[ \t]*\r?\n[ \t]*(?=\d)', '', expr)
+    expr = re.sub(r'\\[ \t]*\r?\n[ \t]*', ' ', expr)
+
     # Remove any remaining backslashes (from Mathematica line continuations)
     expr = expr.replace('\\', '')
     
@@ -180,6 +182,24 @@ def create_transition_function(name, expr):
     
     return function_str
 
+def write_converted_file(output_file, output_text):
+    """Validate before atomically replacing the generated module."""
+    compile(output_text, output_file, 'exec')
+    temporary_file = None
+    try:
+        with tempfile.NamedTemporaryFile(
+                mode='w', encoding='utf-8', dir=os.path.dirname(output_file),
+                prefix='.ConvertedFunctions.', suffix='.tmp', delete=False) as f:
+            temporary_file = f.name
+            f.write(output_text)
+        if os.path.exists(output_file):
+            os.chmod(temporary_file, os.stat(output_file).st_mode & 0o777)
+        os.replace(temporary_file, output_file)
+    finally:
+        if temporary_file is not None and os.path.exists(temporary_file):
+            os.unlink(temporary_file)
+
+
 def main():
     """Main converter."""
     script_dir = os.path.dirname(os.path.abspath(__file__))
@@ -197,6 +217,8 @@ def main():
             content = f.read()
         
         annihilations, transitions = extract_functions(content)
+        if not annihilations and not transitions:
+            raise ValueError("No power expressions found; existing output was not changed.")
         
         print(f"Found {len(annihilations)} annihilation(s)")
         print(f"Found {len(transitions)} transition(s)\n")
@@ -215,6 +237,7 @@ def main():
             output_lines.append("# Annihilation functions")
             for name, expr in annihilations:
                 python_func = create_annihilation_function(name, expr)
+                compile(python_func, f"{text_file}: {name}", "exec")
                 output_lines.append(python_func)
                 output_lines.append("\n")
         
@@ -223,6 +246,7 @@ def main():
             output_lines.append("\n# Transition functions")
             for name, expr in transitions:
                 python_func = create_transition_function(name, expr)
+                compile(python_func, f"{text_file}: {name}", "exec")
                 output_lines.append(python_func)
                 output_lines.append("\n")
         
@@ -246,17 +270,9 @@ def main():
                 output_lines.append(f'    "{display_name}": trans_{func_name}{comma}')
             output_lines.append("}\n")
         
-        # Write to file
         output_text = '\n'.join(output_lines)
-        with open(output_file, 'w', encoding='utf-8') as f:
-            f.write(output_text)
-        
-        # Also print to console
-        print("=" * 80)
-        print("PYTHON CODE")
-        print("=" * 80)
-        print(output_text)
-        
+        write_converted_file(output_file, output_text)
+
         print("\n" + "=" * 80)
         print(f"DONE - Functions saved to: {output_file}")
         print("=" * 80)
@@ -268,11 +284,9 @@ def main():
         print("  - N**2 terms removed (occupation number)")
         
     except FileNotFoundError:
-        print(f"ERROR: File not found at {text_file}")
+        raise SystemExit(f"ERROR: File not found at {text_file}")
     except Exception as e:
-        print(f"ERROR: {str(e)}")
-        import traceback
-        traceback.print_exc()
+        raise SystemExit(f"Conversion failed; existing output was not replaced: {e}") from e
 
 if __name__ == "__main__":
     main()

@@ -872,8 +872,8 @@ def plot_shark_fin_horizons(savepath=None, show=True):
     """Plot the ten imported binary-distance curves in their original units.
 
     These horizons describe binary inspirals, not superradiance signals.
-    Event-rate boundaries are copied from the supplied notebook, including its
-    conversion from kpc to pc. Display limits match the supplied shark-fin plot.
+    The supplied event-rate tables already include the Galactic dark-matter
+    enhancement. The factor of 1000 below converts their kpc distances to pc. Display limits match the supplied shark-fin plot.
     """
     with plt.rc_context({'text.usetex': False, 'font.family': 'DejaVu Sans'}):
         fig, ax = plt.subplots(figsize=(5.5, 4), layout='constrained')

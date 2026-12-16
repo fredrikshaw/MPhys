@@ -58,6 +58,10 @@ from pathlib import Path
 # Import all detector machinery from GWDetectors.py
 # ─────────────────────────────────────────────────────────────────────────────
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "4. Detector Distance Reach"))
+from GalacticMergerRate import (
+    rate_density_to_distance_kpc as _rate_density_to_distance_kpc,
+    effective_volume_kpc3, homogeneous_radius_to_galactic_kpc,
+)
 from GWDetectors import (
     G_N_NAT, EV_TO_SI, INV_EV_TO_M, KPC_TO_M,
     MagneticWeberBar, ADMX_EFR, DMRADIO_GUT, MWB_DETECTORS,
@@ -580,12 +584,24 @@ def run_alpha_reach_sweep(sweep_data, rho_star=1.0, include_ligo=True,
 # Merger rate reach for a fixed BH mass  (horizontal line on the plot)
 # ═════════════════════════════════════════════════════════════════════════════
 
-def _rate_density_to_distance_kpc(rate_density_kpc):
-    """Convert rate density [yr^-1 kpc^-3] to 1-event/year radius [kpc]."""
-    rate = float(rate_density_kpc)
-    if rate > 0:
-        return (3.0 / (4.0 * np.pi * rate)) ** (1.0 / 3.0)
-    return np.nan
+def _event_axis_transforms(reference_kpc):
+    """Distance and event-count axes for one event per year at reference_kpc."""
+    reference_volume = effective_volume_kpc3(reference_kpc)
+
+    def distance_to_count(distance):
+        data = np.ma.asarray(distance, dtype=float)
+        valid = np.where(data.filled(np.nan) >= 0., data.filled(np.nan), np.nan)
+        values = effective_volume_kpc3(valid) / reference_volume
+        return np.ma.array(values, mask=np.ma.getmaskarray(data)) if np.ma.isMaskedArray(distance) else values
+
+    def count_to_distance(count):
+        data = np.ma.asarray(count, dtype=float)
+        valid = np.where(data.filled(np.nan) >= 0., data.filled(np.nan), np.nan)
+        uniform_radius = np.cbrt(3. * reference_volume / (4. * np.pi)) * np.cbrt(valid)
+        values = homogeneous_radius_to_galactic_kpc(uniform_radius)
+        return np.ma.array(values, mask=np.ma.getmaskarray(data)) if np.ma.isMaskedArray(count) else values
+
+    return distance_to_count, count_to_distance
 
 
 def compute_merger_reach_fixed_mass(
@@ -942,27 +958,9 @@ def plot_alpha_reach(
                 ha='center', va='top')
 
     # ── Right-hand axis: events per year ──────────────────────────────────────
-    # The merger rate density R [yr^-1 kpc^-3] is related to the 1-event/yr
-    # horizon d_ref by  R = 3 / (4 pi d_ref^3).
-    # The number of events per year within distance d is then:
-    #     N_yr(d) = R * (4/3) pi d^3 = (d / d_ref)^3
-    # We use this purely geometric scaling as the secondary-axis transform so
-    # the right-hand ticks are always consistent with the left-hand distances.
+    # For this mass, the spin-selected cosmological rate is 1 / V_eff(R_1yr).
     if np.isfinite(event_rate_d) and event_rate_d > 0:
-        _d_ref = event_rate_d          # d at which N_yr = 1
-
-        def _d_to_Nyr(d):
-            """kpc -> events yr^-1"""
-            d = np.asarray(d, dtype=float)
-            with np.errstate(invalid='ignore', divide='ignore'):
-                return (d / _d_ref) ** 3
-
-        def _Nyr_to_d(N):
-            """events yr^-1 -> kpc"""
-            N = np.asarray(N, dtype=float)
-            with np.errstate(invalid='ignore', divide='ignore'):
-                return _d_ref * np.cbrt(N)
-
+        _d_to_Nyr, _Nyr_to_d = _event_axis_transforms(event_rate_d)
         ax_right = ax.secondary_yaxis('right', functions=(_d_to_Nyr, _Nyr_to_d))
         ax_right.set_ylabel(r'Events per year $[\mathrm{yr}^{-1}]$', fontsize=13)
 

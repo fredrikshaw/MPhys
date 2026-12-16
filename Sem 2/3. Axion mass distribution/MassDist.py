@@ -4,7 +4,7 @@ import argparse
 from functools import partial
 import hashlib
 from importlib.metadata import version
-from itertools import permutations
+from itertools import islice, permutations
 import json
 import multiprocessing as mp
 import os
@@ -26,7 +26,10 @@ import numpy as np
 
 from MassDistBatch import run_mass_jobs
 from MassDistInputs import load_polytope_vertices
-from MassDistMath import AxionPotential, instanton_charges, multiprecision_masses
+from MassDistMath import (
+    KINETIC_MASS_FACTOR, REDUCED_PLANCK_MASS_EV,
+    AxionPotential, instanton_charges, multiprecision_masses,
+)
 
 # Install the filter in the main process and in spawned workers.
 warnings.filterwarnings(
@@ -41,7 +44,7 @@ n_polys = 100000
 max_workers = 8  # Maximum number of polytopes to process concurrently
 scaling_of_cone = 1
 
-M_pl_in_ev = 1.22e28
+M_pl_in_ev = REDUCED_PLANCK_MASS_EV
 W0 = 1.0
 
 def axion_potential(theta: Sequence[float],
@@ -211,9 +214,24 @@ def _precise_geometry(q, point, intersections):
                     np.asarray(inverse_metric.tolist(), dtype=float), float(volume), divisor_volumes)
 
 
-def _geometry_at_tip(triangulation):
+def _geometry_at_tip(triangulation, *, cone_kind="toric", cone_solver=None):
     cy = triangulation.get_cy()
-    point = cy.toric_kahler_cone().tip_of_stretched_cone(1)
+    if cone_kind == "union":
+        cone = cy.mori_cone_cap(in_basis=True).dual()
+    else:
+        cone = cy.toric_kahler_cone()
+    point = cone.tip_of_stretched_cone(1, backend=cone_solver)
+    if point is None and cone_solver in ("cvxopt", "osqp", "mosek"):
+        # A common stretch rescales the feasible region and the norm-minimizer.
+        # Retry the same quadratic program at a smaller numerical scale.
+        for stretch in (0.1, 0.01):
+            scaled = cone.tip_of_stretched_cone(
+                stretch, backend=cone_solver, constraint_error_tol=stretch * 1e-4, show_hints=False,
+            )
+            if scaled is not None:
+                point = scaled / stretch
+                print(f"Recovered the unit cone tip by rescaling from stretch {stretch:g}.", flush=True)
+                break
     if point is None:
         raise ValueError("CYTools did not find a stretched Kähler-cone tip.")
     # Contract CYTools' checked Calabi–Yau intersection numbers in the cone's
@@ -313,25 +331,41 @@ def _write_atomic(path, write):
             temporary.unlink(missing_ok=True)
 
 
-def _compute_geometry_batch(vertices, task_seed, backend, triangulations):
+def _compute_geometry_batch(
+    vertices, task_seed, backend, triangulations, *,
+    cone_kind="toric", cone_solver=None, triangulation_sampler="default",
+):
     polytope = Polytope(vertices)
-    if triangulations == 1:
-        return [_geometry_at_tip(polytope.triangulate(backend=backend))]
-    # A small polytope may have fewer than the requested number of distinct FRSTs.
-    sample = polytope.random_triangulations_fast(
-        N=triangulations, backend=backend, seed=task_seed, progress_bar=False,
-    )
-    geometries = [_geometry_at_tip(triangulation) for triangulation in sample]
+    if triangulation_sampler == "default" and triangulations == 1:
+        sample = [polytope.triangulate(backend=backend)]
+    elif triangulation_sampler == "fair":
+        sample = polytope.random_triangulations_fair(
+            N=triangulations, backend=backend, seed=task_seed, progress_bar=False,
+            max_steps_to_wall=100,
+        )
+    else:
+        sample = polytope.random_triangulations_fast(
+            N=triangulations, backend=backend, seed=task_seed, progress_bar=False,
+        )
+    geometries = [
+        _geometry_at_tip(triangulation, cone_kind=cone_kind, cone_solver=cone_solver)
+        for triangulation in islice(sample, triangulations)
+    ]
     if not geometries:
         raise ValueError("CYTools did not find any fine, regular, star triangulations.")
+    if len(geometries) < triangulations:
+        warnings.warn(f"Only {len(geometries)} of {triangulations} requested triangulations were found.")
     return geometries
 
 
-def _load_geometry_batch(vertices, task_seed, backend, triangulations, geometry_cache, geometry_version):
+def _load_geometry_batch(
+    vertices, task_seed, backend, triangulations, geometry_cache, geometry_version, **geometry_options,
+):
     if geometry_cache is None:
-        return _compute_geometry_batch(vertices, task_seed, backend, triangulations)
+        return _compute_geometry_batch(vertices, task_seed, backend, triangulations, **geometry_options)
 
-    sample_seed = task_seed if triangulations > 1 else None
+    randomized = triangulations > 1 or geometry_options.get("triangulation_sampler", "default") != "default"
+    sample_seed = task_seed if randomized else None
     key = _signature(geometry_version, vertices, sample_seed, backend, triangulations)
     path = geometry_cache / key[:2] / f"{key}.npz"
     base_fields = Geometry._fields[:-1]
@@ -343,7 +377,7 @@ def _load_geometry_batch(vertices, task_seed, backend, triangulations, geometry_
                 for index, values in enumerate(zip(*arrays))
             ]
 
-    geometries = _compute_geometry_batch(vertices, task_seed, backend, triangulations)
+    geometries = _compute_geometry_batch(vertices, task_seed, backend, triangulations, **geometry_options)
     arrays = {field: np.stack([getattr(geometry, field) for geometry in geometries])
               for field in base_fields}
     arrays.update({
@@ -357,10 +391,11 @@ def _load_geometry_batch(vertices, task_seed, backend, triangulations, geometry_
 
 def _find_masses_worker(
     job, *, scale, backend, triangulations, geometry_cache, geometry_version, precision_dps=None,
+    **geometry_options,
 ):
     vertices, task_seed = job
     geometries = _load_geometry_batch(
-        vertices, task_seed, backend, triangulations, geometry_cache, geometry_version,
+        vertices, task_seed, backend, triangulations, geometry_cache, geometry_version, **geometry_options,
     )
     scaled = [geometry.scaled(scale) for geometry in geometries]
     if precision_dps is None:
@@ -399,9 +434,12 @@ def _arguments(argv):
         help="Draw from the full online catalog or reproduce the legacy prefix sampling.",
     )
     parser.add_argument("--backend", choices=("topcom", "cgal", "qhull"), default="topcom")
+    parser.add_argument("--cone", choices=("toric", "union"), default="toric")
+    parser.add_argument("--cone-solver", choices=("osqp", "cvxopt", "mosek", "highs", "glop"))
+    parser.add_argument("--triangulation-sampler", choices=("default", "fast", "fair"), default="default")
     parser.add_argument(
         "--triangulations-per-polytope", type=int, default=1,
-        help="Request up to this many distinct FRSTs using CYTools fast sampling with CGAL or QHull.",
+        help="Request up to this many distinct FRSTs with the selected CYTools sampler.",
     )
     parser.add_argument(
         "--cache-dir", type=Path, default=Path.home() / ".cache" / "massdist",
@@ -412,7 +450,7 @@ def _arguments(argv):
     )
     parser.add_argument(
         "--cache-geometry", action="store_true",
-        help="Save reusable geometry at the unit-stretched toric cone tip (adds disk usage).",
+        help="Save reusable geometry at the selected unit-stretched cone tip (adds disk usage).",
     )
     parser.add_argument(
         "--output-dir", type=Path, default=Path(__file__).resolve().parent / "mass_dist_pickles",
@@ -433,8 +471,10 @@ def _arguments(argv):
         parser.error("--seed must be between 0 and 4294967295.")
     if not np.isfinite(args.scale) or args.scale <= 0:
         parser.error("--scale must be finite and positive.")
-    if args.triangulations_per_polytope > 1 and args.backend == "topcom":
-        parser.error("Multiple triangulations require --backend cgal or --backend qhull.")
+    if args.backend == "topcom" and (
+        args.triangulations_per_polytope > 1 or args.triangulation_sampler != "default"
+    ):
+        parser.error("Random triangulations require --backend cgal or --backend qhull.")
     return args
 
 
@@ -460,6 +500,13 @@ def main(argv=None):
     vertices = vertices[start:stop]
     # Keep geometry caches independent of cone scale and mass checkpoints.
     geometry_version = _signature("unit-cone-tip-checked-intersections-v2", version("cytools"), version("numpy"))
+    geometry_options = {
+        "cone_kind": args.cone,
+        "cone_solver": args.cone_solver,
+        "triangulation_sampler": args.triangulation_sampler,
+    }
+    if (args.cone, args.cone_solver, args.triangulation_sampler) != ("toric", None, "default"):
+        geometry_version = _signature(geometry_version, "reproduction-geometry-v1", geometry_options)
     geometry_cache = args.cache_dir / "geometry" if args.cache_geometry else None
     rng = np.random.default_rng(args.seed)
     # Advance the same seed stream for slices as for the unsliced sample.
@@ -477,18 +524,21 @@ def main(argv=None):
         precision_label = f"{args.precision_dps} decimal digits"
         precision_suffix = f"_dps{args.precision_dps}"
     signature = _signature(
-        "analytic-masses-v1", geometry_version, version("scipy"), M_pl_in_ev, W0,
+        "analytic-masses-v2", geometry_version, version("scipy"), M_pl_in_ev, KINETIC_MASS_FACTOR, W0,
         args.h11, args.scale, args.backend, args.triangulations_per_polytope, jobs,
         *precision_key,
     )
     workers = min(len(jobs), mp.cpu_count(), args.workers)
     print(f"Using {len(jobs):,} favorable polytopes (requested up to {args.n_polys:,})")
     print(f"Using {workers} worker(s), {args.backend} backend, cone scale {args.scale:g}")
+    print(f"Geometry: {args.cone} cone, solver {args.cone_solver or 'CYTools default'}, "
+          f"triangulation sampler {args.triangulation_sampler}")
+    print(f"Mass normalization: reduced Planck mass {M_pl_in_ev:g} eV, kinetic mass factor {KINETIC_MASS_FACTOR:g}")
     print(f"Hessian and eigensolver precision: {precision_label}")
     worker = partial(
         _find_masses_worker, scale=args.scale, backend=args.backend,
         triangulations=args.triangulations_per_polytope, geometry_cache=geometry_cache,
-        geometry_version=geometry_version, precision_dps=args.precision_dps,
+        geometry_version=geometry_version, precision_dps=args.precision_dps, **geometry_options,
     )
     mass_list = run_mass_jobs(
         jobs, worker, workers=workers, chunksize=args.chunksize,
@@ -527,7 +577,7 @@ def main(argv=None):
         ax.hist(logs, bins=50, density=True, color="steelblue", edgecolor="black")
         ax.set(xlabel=r"$\log_{10}(m_a/\mathrm{eV})$", ylabel="Density",
                xlim=(-33, 30),
-               title=f"{n_geometries:,} geometries, h11={args.h11}, cone scale={args.scale:g}"
+               title=f"{n_geometries:,} geometries, h11={args.h11}, {args.cone} cone scale={args.scale:g}"
                      f" ({precision_label})")
         plt.show()
     return result

@@ -2,6 +2,7 @@
 #include <array>
 #include <chrono>
 #include <cmath>
+#include <cstdint>
 #include <csignal>
 #include <filesystem>
 #include <fstream>
@@ -165,10 +166,12 @@ int rootfn(realtype,N_Vector y,realtype*root,void*obj){
     }
     root[N]=threshold;return 0;
 }
+#include "burst_policy.hpp"
+
 static volatile std::sig_atomic_t interrupted=0;
 void stop_handler(int){interrupted=1;}
-int main(int argc,char**argv){
-    if(argc<6){std::cerr<<"usage: solver INPUT OUTDIR ALPHA MASS_SOLAR TARGET_YEARS [wall_seconds] [rtol] [atol] [fa_GeV]\n";return 1;}
+int solve(int argc,char**argv){
+    if(argc<6){std::cerr<<"usage: solver INPUT OUTDIR ALPHA MASS_SOLAR TARGET_YEARS [wall_seconds] [rtol] [atol] [fa_GeV] [off|stop|continue] [checkpoint_path|-] [bdf_max_order]\n";return 1;}
     std::signal(SIGTERM,stop_handler);std::signal(SIGINT,stop_handler);
     const double alpha=std::stod(argv[3]),mass=std::stod(argv[4]),years=std::stod(argv[5]);
     const double maxsec=argc>6?std::stod(argv[6]):0,rt=argc>7?std::stod(argv[7]):3e-9,at=argc>8?std::stod(argv[8]):3e-8;
@@ -178,24 +181,37 @@ int main(int argc,char**argv){
         std::cerr << "fa, alpha, mass and target must be positive\n";
         return 1;
     }
+    const std::string policy=argc>10?argv[10]:"off";
+    if(argc>13 || (policy!="off"&&policy!="stop"&&policy!="continue"))
+        throw std::runtime_error("invalid burst policy or command line");
+    const bool guard=policy!="off", resume=argc>=12 && std::string(argv[11])!="-";
+    int order=argc>=13 ? std::stoi(argv[12]) : 5;
+    if(order<1||order>5)throw std::runtime_error("BDF order must be 1 through 5");
+    auto fingerprint=(guard||resume)?input_fingerprint(argv[1]):0;
     Rates r(argv[1],alpha,mass,fa); double target=years/r.unit;
     fs::path out=argv[2];fs::create_directories(out);
     if(fs::exists(out/"trajectory.bin"))throw std::runtime_error("output exists");
-    std::ofstream traj(out/"trajectory.bin",std::ios::binary);
+    std::ofstream traj;
     State state,abstol;
     state.fill(r.seed);state[N]=1.;
     double initv=spin0/(2*(1+std::sqrt(1-spin0*spin0))*alpha);r.refm=r.best_ref(initv);state[N+1]=initv-1./r.refm;
+    double start_tau=0, start_step=0, last_ratio=0;
+    BurstMonitor monitor;
+    if(resume)load_checkpoint(argv[11],fingerprint,alpha,mass,fa,target,start_tau,start_step,r,state,monitor,last_ratio);
+    traj.open(out/"trajectory.bin",std::ios::binary);
+    if(!traj)throw std::runtime_error("unable to open trajectory");
     abstol.fill(at);abstol[N]=1e-12;abstol[N+1]=1e-36;
     auto nv=N_VMake_Serial(K,state.data()),tol=N_VMake_Serial(K,abstol.data());
     auto cv=CVodeCreate(CV_BDF);auto matrix=SUNDenseMatrix(K,K);auto linear=SUNLinSol_Dense(nv,matrix);
-    CVodeInit(cv,rhs,0,nv);CVodeSVtolerances(cv,rt,tol);CVodeSetUserData(cv,&r);CVodeSetLinearSolver(cv,linear,matrix);CVodeSetJacFn(cv,jac);CVodeSetMaxOrd(cv,5);CVodeSetStabLimDet(cv,SUNTRUE);CVodeSetMaxHnilWarns(cv,0);
+    CVodeInit(cv,rhs,0,nv);CVodeSVtolerances(cv,rt,tol);CVodeSetUserData(cv,&r);CVodeSetLinearSolver(cv,linear,matrix);CVodeSetJacFn(cv,jac);CVodeSetMaxErrTestFails(cv,30);CVodeSetMaxOrd(cv,order);CVodeSetStabLimDet(cv,SUNTRUE);CVodeSetMaxHnilWarns(cv,0);
     CVodeRootInit(cv,N+1,rootfn);
     auto setroots=[&](){std::array<int,N+1> dirs;dirs.fill(-1);for(int i=0;i<N;i++)if(r.parked[i])dirs[i]=1;CVodeSetRootDirection(cv,dirs.data());CVodeSetNoInactiveRootWarn(cv);};
-    setroots();CVodeSetStopTime(cv,target);
+    setroots();CVodeSetStopTime(cv,target-start_tau);
+    if(resume && start_step>0) CVodeSetInitStep(cv,std::min({start_step*.1,1.,(target-start_tau)*.1}));
     std::string reason="running";unsigned long steps=0,samples=0,restarts=0;
-    double t=0,epoch=0,last_time=-1,report=0,h=0,last_ratio=0;
+    double t=0,epoch=start_tau,last_time=-1,report=0,h=0;
     State last;last.fill(0);auto started=std::chrono::steady_clock::now();
-    const double change=.1*std::log(10.), relevant=r.seed-6*std::log(10.);
+    const double relevant=r.seed-6*std::log(10.);
     auto write=[&](double time,const double* y){
         if(time<=last_time)return;
         Row data;data[0]=time;
@@ -204,16 +220,41 @@ int main(int argc,char**argv){
         traj.write(reinterpret_cast<const char*>(data.data()),sizeof(data));if(!traj)throw std::runtime_error("trajectory write failed");
         std::copy(data.begin()+1,data.end(),last.begin());last_time=time;samples++;
     };
+    double step_window_start=0;
+    std::ofstream events;
+    if(guard) {
+        events.open(out/"burst_events.csv");
+        events<<"level,crest_yr,trough_yr,rebound_yr,crest_log_N,trough_log_N,rebound_log_N,spin,elapsed_s\n";
+    }
     auto status=[&](){
         traj.flush();std::ofstream f(out/"status.json.tmp");
         f<<std::setprecision(17)<<"{\"fa_GeV\":";
         if (std::isinf(r.fa)) f<<"null"; else f<<r.fa;
-        f<<",\"status\":\""<<reason<<"\",\"end_years\":"<<last_time*r.unit<<",\"end_tau\":"<<last_time<<",\"accepted_steps\":"<<steps<<",\"samples\":"<<samples<<",\"time_unit_years\":"<<r.unit<<",\"mass_ratio\":"<<last[N]<<",\"spin\":"<<last[N+1]<<",\"max_bosenova_ratio\":"<<last_ratio<<",\"restarts\":"<<restarts<<"}\n";
+        f<<",\"status\":\""<<reason<<"\",\"end_years\":"<<last_time*r.unit<<",\"end_tau\":"<<last_time<<",\"accepted_steps\":"<<steps<<",\"samples\":"<<samples<<",\"time_unit_years\":"<<r.unit<<",\"mass_ratio\":"<<last[N]<<",\"spin\":"<<last[N+1]<<",\"max_bosenova_ratio\":"<<last_ratio<<",\"restarts\":"<<restarts;
+        f<<",\"burst_policy\":\""<<policy<<"\",\"segment_start_years\":"<<start_tau*r.unit
+         <<",\"bdf_max_order\":"<<order<<",\"segment_elapsed_s\":"<<std::chrono::duration<double>(std::chrono::steady_clock::now()-started).count()
+         <<",\"segment_rebound_events\":"<<monitor.count;
+        if(monitor.seen) {
+            const auto& e=monitor.first;
+            f<<",\"burst_level\":["<<r.n[e.level]<<","<<r.l[e.level]<<","<<r.m[e.level]<<"]"
+             <<",\"crest_yr\":"<<e.top_time*r.unit<<",\"trough_yr\":"<<e.low_time*r.unit
+             <<",\"first_rebound_yr\":"<<e.time*r.unit<<",\"crest_log_N\":"<<e.crest<<",\"trough_log_N\":"<<e.trough
+             <<",\"rebound_log_N\":"<<e.recovered;
+        }
+        if(monitor.last_period>0)f<<",\"recent_period_years\":"<<monitor.last_period*r.unit;
+        if(reason!="complete" && std::isfinite(monitor.estimated_seconds)&&monitor.estimated_seconds>0)
+            f<<",\"projected_remaining_wall_seconds\":"<<monitor.estimated_seconds;
+        if(reason=="persistent_burst_train") {
+            const int i=monitor.last.level;
+            f<<",\"persistent_level\":["<<r.n[i]<<","<<r.l[i]<<","<<r.m[i]<<"]"
+             <<",\"late_to_early_excursion_ratio\":"<<monitor.excursion_ratio;
+        }
+        f<<"}\n";
         f.close();fs::rename(out/"status.json.tmp",out/"status.json");
     };
-    write(0,state.data());status();
+    write(start_tau,state.data());status();
     State work;auto interp=N_VMake_Serial(K,work.data());
-    double lognext=0, grid=std::pow(10.,.01);
+    double grid=std::pow(10.,guard?.005:.01), lognext=resume?start_tau*grid:0;
     auto emit_step=[&](double start,double end){
         // Direct BDF dense output on a logarithmic grid. Also subdivide steep
         // population changes on accepted steps and retain their accepted endpoint.
@@ -222,6 +263,9 @@ int main(int argc,char**argv){
         if(lognext==0)lognext=std::min(1.,end);
         std::vector<double> knots;
         while(lognext<=end){if(lognext>start)knots.push_back(lognext);lognext*=grid;}
+        // Tighter population spacing during formation and for the first few rebounds.
+        // All 32 modes are retained. CVODE still resolves the equations at its requested tolerance.
+        double change=(guard?(monitor.count<8?.025:.05):.1)*std::log(10.);
         double ratio=0;
         for(int i=0;i<N;i++)ratio=std::max(ratio,std::abs(std::max(state[i],relevant)-std::max(last[i],relevant))/change);
         ratio=std::max({ratio,std::abs(r.spin(state.data())-last[N+1])/.001,std::abs(state[N]-last[N])/.001});
@@ -253,6 +297,22 @@ int main(int argc,char**argv){
             for(int i=0;i<N;i++)last_ratio=std::max(last_ratio,std::exp(state[i]-r.bounds[i]));
             if(now>=target||code==CV_TSTOP_RETURN){write(now,state.data());reason="complete";break;}
         }
+        bool first_here=false,train=false;
+        if(guard && code>=0 && !(code==CV_ROOT_RETURN && last_ratio>=1-1e-9)) {
+            const double wall=std::chrono::duration<double>(std::chrono::steady_clock::now()-started).count();
+            for(int i=0;i<N;i++) {
+                Rebound e{};
+                if(!monitor.next(i,now,state,r.seed,r.spin(state.data()),e))continue;
+                if(!monitor.seen)first_here=true;
+                train=monitor.record(e,wall,target)||train;
+                events<<std::setprecision(17)<<r.n[i]<<"-"<<r.l[i]<<"-"<<r.m[i]<<","<<e.top_time*r.unit<<","
+                      <<e.low_time*r.unit<<","<<now*r.unit<<","<<e.crest<<","<<e.trough<<","<<e.recovered
+                      <<","<<e.spin<<","<<wall<<"\n";
+                // Keep the triggering level and period together in the terminal record.
+                if(train && policy=="continue")break;
+                if(train && policy=="continue")break;
+            }
+        }
         bool reset=(code<0);
         if(code==CV_ROOT_RETURN){
             std::array<int,N+1> hits;CVodeGetRootInfo(cv,hits.data());
@@ -266,8 +326,24 @@ int main(int argc,char**argv){
             CVodeGetLastStep(cv,&h);
             epoch=now;t=0;restarts++;
             CVodeReInit(cv,0,nv);setroots();CVodeSetStopTime(cv,target-epoch);
-            if(h>0)CVodeSetInitStep(cv,std::min(h*.1,(target-epoch)*.1));
+            CVodeSetInitStep(cv,std::min({h>0?h*.1:1.,1.,(target-epoch)*.1}));
         }
+        if(first_here) {
+            write(now,state.data());
+            CVodeGetLastStep(cv,&h);
+            write_checkpoint(out/"checkpoint.bin",fingerprint,alpha,mass,fa,now,std::max(0.,h),r,state,monitor,last_ratio,"first_rebound");
+            events.flush();
+            if(policy=="stop"){reason="burst_onset";break;}
+        }
+        if(policy=="continue" && train){write(now,state.data());reason="persistent_burst_train";break;}
+        if(guard && steps>0 && code>=0 && steps%8000==0){
+            if(step_window_start>0 && now<1.002*step_window_start && (policy=="stop" || !monitor.seen || steps>=160000)){
+                write(now,state.data());reason="stiff_progress_limit";break;
+            }
+            step_window_start=now;
+        }
+        if(guard && steps>=(policy=="continue"?300000UL:100000UL)){write(now,state.data());reason="step_budget";break;}
+        if(guard && samples>=(policy=="continue"?450000UL:300000UL)){write(now,state.data());reason="sample_budget";break;}
         double sec=std::chrono::duration<double>(std::chrono::steady_clock::now()-started).count();
         if(sec>=report || (maxsec>0 && sec>=maxsec)){
             write(now,state.data());status();report=sec+5;
@@ -278,7 +354,17 @@ int main(int argc,char**argv){
     if(interrupted)reason="interrupted";
     if(reason!="outside_physical_bounds")write(epoch+t,state.data());
     status();
+    if(guard && reason!="outside_physical_bounds" && reason!="complete" && reason!="bosenova_threshold"){
+        double last_h=0;CVodeGetLastStep(cv,&last_h);
+        write_checkpoint(out/"latest_checkpoint.bin",fingerprint,alpha,mass,fa,epoch+t,
+                         std::max(0.,last_h),r,state,monitor,last_ratio,reason);
+    }
     CVodeFree(&cv);SUNLinSolFree(linear);SUNMatDestroy(matrix);N_VDestroy(nv);N_VDestroy(tol);N_VDestroy(interp);
     std::cout<<reason<<" "<<last_time*r.unit<<" "<<samples<<"\n";
     return reason=="complete"||reason=="bosenova_threshold"?0:2;
+}
+
+int main(int argc,char**argv) {
+    try { return solve(argc,argv); }
+    catch(const std::exception& ex) { std::cerr << ex.what() << "\n"; return 1; }
 }

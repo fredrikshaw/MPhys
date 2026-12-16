@@ -1,0 +1,60 @@
+{
+  "repository": "https://github.com/bradkav/PBHbounds",
+  "commit": "96bc0911292ca637a6c6a61029afe98a311595ad",
+  "citation_doi": "10.5281/zenodo.3538999",
+  "selection": [
+    "Evaporation",
+    "Microlensing",
+    "Accretion",
+    "GWs",
+    "Dynamical"
+  ],
+  "interpretation": "Pointwise lower envelope of the repository review-category tables, capped at f_PBH=1; not a probability density or a combined statistical likelihood. Inherits category modelling assumptions, including EDGES and a narrow-lognormal GW constraint.",
+  "files": [
+    {
+      "path": "bounds/Evaporation.txt",
+      "sha256": "3892d51ac79bf1f7eb2d5c67e6a1f7840af0bd1bbde146d7e98bd884f194997e",
+      "url": "https://github.com/bradkav/PBHbounds/blob/96bc0911292ca637a6c6a61029afe98a311595ad/bounds/Evaporation.txt"
+    },
+    {
+      "path": "bounds/Microlensing.txt",
+      "sha256": "b625d1a958521847c20bd1135c519dca53734a05369593ce671f129538f88b4e",
+      "url": "https://github.com/bradkav/PBHbounds/blob/96bc0911292ca637a6c6a61029afe98a311595ad/bounds/Microlensing.txt"
+    },
+    {
+      "path": "bounds/Accretion.txt",
+      "sha256": "459af92a9b3a328e00107b013d49a5ac3cc0dfacde377dc0259ae937eb9b837a",
+      "url": "https://github.com/bradkav/PBHbounds/blob/96bc0911292ca637a6c6a61029afe98a311595ad/bounds/Accretion.txt"
+    },
+    {
+      "path": "bounds/GWs.txt",
+      "sha256": "e2649cac17cae0d12a695a905ce05c6268ea5cb1cae9949204c2337e010a3982",
+      "url": "https://github.com/bradkav/PBHbounds/blob/96bc0911292ca637a6c6a61029afe98a311595ad/bounds/GWs.txt"
+    },
+    {
+      "path": "bounds/Dynamical.txt",
+      "sha256": "aa89782d8d2cce8f3b4904e8c1c46d12a910f2f756f8c6e4cda34f00d5906ca7",
+      "url": "https://github.com/bradkav/PBHbounds/blob/96bc0911292ca637a6c6a61029afe98a311595ad/bounds/Dynamical.txt"
+    },
+    {
+      "path": "bounds/README.md",
+      "sha256": "23eb76ec7d48303ef051735330ab31ecc11b889f92fba808be696a6836da2df7",
+      "url": "https://github.com/bradkav/PBHbounds/blob/96bc0911292ca637a6c6a61029afe98a311595ad/bounds/README.md"
+    },
+    {
+      "path": "README.md",
+      "sha256": "73d3d864e28d4858606b35c5f7c072a458d199574017e9fc7b626f0b1c524de1",
+      "url": "https://github.com/bradkav/PBHbounds/blob/96bc0911292ca637a6c6a61029afe98a311595ad/README.md"
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "b84122bafe1db4faf284a084f70348f015085b6f5a34c1668dbc0646eeec1e76",
+      "url": "https://github.com/bradkav/PBHbounds/blob/96bc0911292ca637a6c6a61029afe98a311595ad/LICENSE"
+    },
+    {
+      "path": "listfiles/bounds_review.txt",
+      "sha256": "262a1e42ccfb6e7fda3cfac21d425bb58f478a3e6e23c4cd61b7235117981a46",
+      "url": "https://github.com/bradkav/PBHbounds/blob/96bc0911292ca637a6c6a61029afe98a311595ad/listfiles/bounds_review.txt"
+    }
+  ]
+}

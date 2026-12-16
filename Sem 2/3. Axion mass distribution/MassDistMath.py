@@ -4,6 +4,10 @@ import numpy as np
 from scipy.linalg import eigvalsh
 
 
+REDUCED_PLANCK_MASS_EV = 2.435e27
+# For period-one axions the real kinetic metric is four times the complex
+# metric used in the potential. It divides m² by four at fixed potential.
+KINETIC_MASS_FACTOR = 0.5
 FREQUENCY = 2 * np.pi
 PAIR_BLOCK_SIZE = 2048
 
@@ -132,9 +136,10 @@ class AxionPotential:
         squared_masses = eigvalsh(hessian)
         masses = np.full_like(squared_masses, np.nan)
         physical = squared_masses >= 0
-        # This preserves M_pl * sqrt(eigenvalue of the dimensionless
-        # canonically normalized Hessian) used by MassDist.py.
-        log_scale = self._log_planck + 0.5 * (self._log_prefactor + 2 * np.log(FREQUENCY) + reference)
+        log_scale = (
+            self._log_planck + np.log(KINETIC_MASS_FACTOR)
+            + 0.5 * (self._log_prefactor + 2 * np.log(FREQUENCY) + reference)
+        )
         with np.errstate(divide="ignore", under="ignore"):
             masses[physical] = np.exp(0.5 * np.log(squared_masses[physical]) + log_scale)
         return masses
@@ -190,7 +195,10 @@ def multiprecision_masses(q, tau, g_inv, volume, planck_mass_ev, *, W0, dps, div
     n_charges = len(charge_rows)
     term_count = n_charges * (n_charges + 1) // 2
     floor = 64 * (term_count + n_axions) * ctx.eps * scale_bound
-    mass_scale = ctx.mpf(str(planck_mass_ev)) * frequency * ctx.sqrt(8 * ctx.pi) / ctx.mpf(float(volume))
+    mass_scale = (
+        ctx.mpf(str(planck_mass_ev)) * ctx.mpf(KINETIC_MASS_FACTOR)
+        * frequency * ctx.sqrt(8 * ctx.pi) / ctx.mpf(float(volume))
+    )
     return np.array([
         float(mass_scale * ctx.sqrt(value)) if value > floor else np.nan
         for value in eigenvalues

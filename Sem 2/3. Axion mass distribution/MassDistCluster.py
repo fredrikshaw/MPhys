@@ -49,8 +49,10 @@ def _plan(args):
         raise ValueError("--scale must be finite and positive.")
     if args.precision_dps is not None and args.precision_dps < 16:
         raise ValueError("--precision-dps must be at least 16.")
-    if args.backend == "topcom" and args.triangulations_per_polytope > 1:
-        raise ValueError("Multiple triangulations require the CGAL or QHull backend.")
+    if args.backend == "topcom" and (
+        args.triangulations_per_polytope > 1 or args.triangulation_sampler != "default"
+    ):
+        raise ValueError("Random triangulations require the CGAL or QHull backend.")
 
     counts = _read_json(args.counts)
     if args.h11 and any(not 1 <= h <= 491 for h in args.h11):
@@ -76,6 +78,12 @@ def _plan(args):
         "no_favorable_polytopes": [h for h in requested if available[h] == 0],
         "tasks": tasks,
     }
+    if args.cone != "toric":
+        plan["cone"] = args.cone
+    if args.cone_solver:
+        plan["cone_solver"] = args.cone_solver
+    if args.triangulation_sampler != "default":
+        plan["triangulation_sampler"] = args.triangulation_sampler
     _write_json(args.output, plan)
     print(f"Saved {len(tasks):,} tasks with {sum(t['n_polys'] for t in tasks):,} sampled polytopes to {args.output}")
     print(f"Task indices range from 0 to {len(tasks) - 1}.")
@@ -170,6 +178,9 @@ def _run_task(args, plan, task, workers):
         command.extend(("--start-polytope", str(task["start"]), "--take-polys", str(count)))
     if precision is not None:
         command.extend(("--precision-dps", str(precision)))
+    for key in ("cone", "cone_solver", "triangulation_sampler"):
+        if key in plan:
+            command.extend(("--" + key.replace("_", "-"), str(plan[key])))
     run = run_mass_distribution(command)
     if run.n_polytopes != count:
         raise ValueError(f"h11={h11} returned {run.n_polytopes} polytopes, expected {count}.")
@@ -269,7 +280,9 @@ def _collect(args, plan, tasks):
     records = [_collect_h11(output, h11, by_h11[h11], _plan_id(plan)) for h11 in sorted(wanted)]
     start, stop = -33, math.log10(2.435e27)
     summary = {
-        "cone": "individual stretched toric cone",
+        "cone": "stretched union cone" if plan.get("cone") == "union" else "individual stretched toric cone",
+        "cone_solver": plan.get("cone_solver"),
+        "triangulation_sampler": plan.get("triangulation_sampler", "default"),
         "cone_scale": plan["cone_scale"],
         "precision_dps": plan["precision_dps"],
         "triangulation_backend": plan["triangulation_backend"],
@@ -296,6 +309,9 @@ def _parser():
     plan.add_argument("--seed", type=int, default=0)
     plan.add_argument("--scale", type=float, default=1)
     plan.add_argument("--backend", choices=("topcom", "cgal", "qhull"), default="topcom")
+    plan.add_argument("--cone", choices=("toric", "union"), default="toric")
+    plan.add_argument("--cone-solver", choices=("osqp", "cvxopt", "mosek", "highs", "glop"))
+    plan.add_argument("--triangulation-sampler", choices=("default", "fast", "fair"), default="default")
     plan.add_argument("--triangulations-per-polytope", type=_positive_int, default=1)
     plan.add_argument("--precision-dps", type=_positive_int)
 

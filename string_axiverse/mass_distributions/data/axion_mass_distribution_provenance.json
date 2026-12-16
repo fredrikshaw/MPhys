@@ -1,0 +1,28 @@
+{
+  "paper": "https://arxiv.org/pdf/2103.06812",
+  "figure": "4, bottom panel (K_cup_1)",
+  "source_file": "Axion mass dist.pdf",
+  "source_sha256": "b02cd64245eae8577863c80f0acb7a5b90dc1f746084f8331ed0904d6760bd7b",
+  "interpretation": "Representative high-h11 density versus log10 mass; not a cosmological mass density or original numerical dataset.",
+  "method": "Extract plotted vector paths; calibrate axes with x ticks -30,+30 and y ticks 0,0.08; select ten darkest curves; median on shared log-mass grid; Gaussian smoothing sigma=0.3 dex; retain original density scale.",
+  "number_of_curves_combined": 10,
+  "smoothing_sigma_dex": 0.3,
+  "normalisation": "Source amplitude preserved; no unit-area renormalisation.",
+  "source_coordinate_calibration": {
+    "x_at_minus30": 111.576628,
+    "x_at_plus30": 430.528922,
+    "y_at_0": -251.889526,
+    "y_at_0p08": -131.870931
+  },
+  "display_axis": {
+    "quantity": "Ordinary axion Compton wavelength",
+    "definition": "lambda_C=h/(m_a*c)",
+    "unit": "metre",
+    "coordinate": "log10(lambda_C/metre)",
+    "transformation": "log10(lambda_C/metre)=log10(hc/[eV metre])-log10(m_a*c^2/eV)",
+    "hc_eV_metres": 1.2398419843320026e-06,
+    "absolute_logarithmic_jacobian": 1.0,
+    "density_transformation": "Density per log10 wavelength equals the original density per log10 mass at the corresponding mass.",
+    "orientation": "Increasing Compton wavelength; original mass curve reversed."
+  }
+}

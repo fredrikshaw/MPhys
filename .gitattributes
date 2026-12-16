@@ -1,0 +1,11 @@
+# Byte-sensitive data include CRLF tables from the original rates archive.
+rates_data/** -text
+data/** -text
+string_axiverse/mass_distributions/data/** -text
+*.py text eol=lf
+*.cpp text eol=lf
+*.hpp text eol=lf
+*.jl text eol=lf
+*.patch text eol=lf -whitespace
+configs/reach/** text eol=lf
+data/reference/peaks/*.dat whitespace=cr-at-eol

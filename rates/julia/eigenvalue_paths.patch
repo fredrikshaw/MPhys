@@ -1,0 +1,60 @@
+--- a/src/solve_sr_rates.jl
++++ b/src/solve_sr_rates.jl
+@@ -2377,9 +2377,9 @@
+ function pre_computed_sr_rates(n, l, m, alph, M; n_high=20, n_low=20, delt_a=0.001, cheby=true)
+     state_str = format_state_for_filename(n, l, m)
+     if !cheby
+-        fn = joinpath(@__DIR__, "rate_sve/Imag_zero_$(state_str).dat")
++        fn = joinpath(get(ENV, "MPHYS_FIGURE5_RATES", joinpath(@__DIR__, "rate_sve")), "Imag_zero_$(state_str).dat")
+     else
+-        fn = joinpath(@__DIR__, "rate_sve/Imag_zeroC_$(state_str).dat")
++        fn = joinpath(get(ENV, "MPHYS_FIGURE5_RATES", joinpath(@__DIR__, "rate_sve")), "Imag_zeroC_$(state_str).dat")
+     end
+     if isfile(fn)
+         zerolist= readdlm(fn)
+@@ -2407,9 +2407,9 @@
+     if run_high
+         a_list_high = LinRange(a_mid + delt_a, maxSpin, n_high)
+         if !cheby
+-            fn = joinpath(@__DIR__, "rate_sve/Imag_erg_pos_$(state_str).npz")
++            fn = joinpath(get(ENV, "MPHYS_FIGURE5_RATES", joinpath(@__DIR__, "rate_sve")), "Imag_erg_pos_$(state_str).npz")
+         else
+-            fn = joinpath(@__DIR__, "rate_sve/Imag_ergC_pos_$(state_str).npz")
++            fn = joinpath(get(ENV, "MPHYS_FIGURE5_RATES", joinpath(@__DIR__, "rate_sve")), "Imag_ergC_pos_$(state_str).npz")
+         end
+         if isfile(fn)
+             file_in = npzread(fn)
+@@ -2433,9 +2433,9 @@
+     if run_low
+         a_list_low = LinRange(minSpin, a_mid - delt_a, n_low)
+         if !cheby
+-            fn = joinpath(@__DIR__, "rate_sve/Imag_erg_neg_$(state_str).npz")
++            fn = joinpath(get(ENV, "MPHYS_FIGURE5_RATES", joinpath(@__DIR__, "rate_sve")), "Imag_erg_neg_$(state_str).npz")
+         else
+-            fn = joinpath(@__DIR__, "rate_sve/Imag_ergC_neg_$(state_str).npz")
++            fn = joinpath(get(ENV, "MPHYS_FIGURE5_RATES", joinpath(@__DIR__, "rate_sve")), "Imag_ergC_neg_$(state_str).npz")
+         end
+         if isfile(fn)
+             file_in = npzread(fn)
+--- a/src/Numerics/rate_computation.jl
++++ b/src/Numerics/rate_computation.jl
+@@ -35,7 +35,7 @@
+ # This is a local implementation that the compute_sr_rates function depends on
+ function pre_computed_sr_rates(n, l, m, alph, M; n_high=20, n_low=20, delt_a=0.001, cheby=true)
+     state_str = format_state_for_filename(n, l, m)
+-    rate_sve_dir = joinpath(@__DIR__, "..", "rate_sve")
++    rate_sve_dir = get(ENV, "MPHYS_FIGURE5_RATES", joinpath(@__DIR__, "..", "rate_sve"))
+     if !cheby
+         fn = joinpath(rate_sve_dir, "Imag_zero_$(state_str).dat")
+     else
+--- a/src/Numerics/rate_interpolation.jl
++++ b/src/Numerics/rate_interpolation.jl
+@@ -103,7 +103,7 @@
+ """
+ function pre_computed_sr_rates_unified(n, l, m, alph, M; cheby::Bool=true)
+     state_str = format_state_for_filename(n, l, m)
+-    rate_sve_dir = joinpath(@__DIR__, "..", "rate_sve")
++    rate_sve_dir = get(ENV, "MPHYS_FIGURE5_RATES", joinpath(@__DIR__, "..", "rate_sve"))
+ 
+     # Get zero-crossing point (for reference, but we won't force it)
+     zero_itp = load_zero_crossing(state_str, rate_sve_dir; cheby=cheby)

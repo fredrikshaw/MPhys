@@ -1,0 +1,39 @@
+{
+  "case": "interacting",
+  "initial_spin": 0.69,
+  "n_max": 8,
+  "closure": true,
+  "initial_axions_per_level": 1,
+  "signed_absorption": true,
+  "distance_kpc": 1,
+  "end_years": 1000000000,
+  "signal_to_noise": 8,
+  "observation_years": 1,
+  "ring_up_veto": true,
+  "alpha_index_divisor": 100,
+  "mass_log10_divisor": 8,
+  "alpha_index_range": [
+    1,
+    120
+  ],
+  "mass_index_range": [
+    -112,
+    0
+  ],
+  "cells": 3217,
+  "grid": "interacting.csv",
+  "reference_commit_before_migration": "1f55b17c548b1eeb35f8e13649e15a7ca0b488f5",
+  "method": "Direct cells from the adaptive search, including partial runs. Stop on a persistent burst train or solver limit.",
+  "sha256": {
+    "data/reference/reach/interacting/band_edges.csv": "346168e0d733a6fa9fe52c94c00c3f3f891ea0cf30d4881d936ead57153d0868",
+    "data/reference/reach/interacting/best_reach_by_mass.csv": "a432366bb913485a8f42ea68ba3d5ca6a7c284db649f374c6766d6a1e13ecbd9",
+    "data/reference/reach/interacting/edge_sources.csv": "686fece35e432ca30a76675a3f11f482005cd68bfb1dc430b77a3f79947a2cff",
+    "configs/reach/interacting.csv": "635b4153786ddac884bb76c6d0aec8159a8f5c936a9e123ae4470a08d20ea497",
+    "rates_data/self_interactions/provenance.json": "0e1edffa9c6cf9a9be22b67ab132952ddc21846df6d07eb8f29cfb0c96c103bc",
+    "rates_data/self_interactions/channels_nmax_8.json": "8b7c434c8ba2a6feaa8501b65fc856a8ff10af794dfc926c950976627b648032",
+    "src/pbh_sr/rates/ConvertedFunctions.py": "ce889535bd2656cfc3d2467a53f0b3e429fe0599356f40a738c9ac98541e688a",
+    "data/reference/reach/pbhbounds_remnant_event_radius.csv": "8a14856d4a1bd1f491f4d4f0b272062e92368801c0acee095bf5d6993dab3aed",
+    "native/interacting/peaks.cpp": "71b7aedd870ec7698b0234e1608b0bd60af2372a50e5ac20ff6d5ea64d44e8fc",
+    "native/common/peaks.hpp": "46fc95218e4d4b079778a69e0aba373fa724de038b1f8b0775d648d358d86bb6"
+  }
+}

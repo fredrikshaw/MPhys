@@ -1,0 +1,39 @@
+{
+  "case": "free",
+  "initial_spin": 0.69,
+  "n_max": 8,
+  "closure": true,
+  "initial_axions_per_level": 1,
+  "signed_absorption": true,
+  "distance_kpc": 1,
+  "end_years": 1000000000,
+  "signal_to_noise": 8,
+  "observation_years": 1,
+  "ring_up_veto": true,
+  "alpha_index_divisor": 100,
+  "mass_log10_divisor": 8,
+  "alpha_index_range": [
+    1,
+    120
+  ],
+  "mass_index_range": [
+    -112,
+    0
+  ],
+  "cells": 13560,
+  "grid": "free_restarts.csv",
+  "reference_commit_before_migration": "1f55b17c548b1eeb35f8e13649e15a7ca0b488f5",
+  "method": "Use the full free grid with short restarts for the listed cells.",
+  "sha256": {
+    "data/reference/reach/free/band_edges.csv": "9141323715b660adc1e7f6cf6ec91ec8993e312f474b3caa5b57ae48ce9c1d49",
+    "data/reference/reach/free/best_reach_by_mass.csv": "2eae4151b4f60bfdd5f0d1028d286f17dbf4055721dfd913e95cf87db62ba5e9",
+    "data/reference/reach/free/edge_sources.csv": "6f1396c45b97e7e54f6ffec9c2a4598e7db51f7dbd879c84ef2223db20fbd7a8",
+    "configs/reach/free_restarts.csv": "f283998f7d7997b314bc2bce0176002e80f7c558155645290b9825d5bce6a902",
+    "rates_data/self_interactions/provenance.json": "0e1edffa9c6cf9a9be22b67ab132952ddc21846df6d07eb8f29cfb0c96c103bc",
+    "rates_data/self_interactions/channels_nmax_8.json": "8b7c434c8ba2a6feaa8501b65fc856a8ff10af794dfc926c950976627b648032",
+    "src/pbh_sr/rates/ConvertedFunctions.py": "ce889535bd2656cfc3d2467a53f0b3e429fe0599356f40a738c9ac98541e688a",
+    "data/reference/reach/pbhbounds_remnant_event_radius.csv": "8a14856d4a1bd1f491f4d4f0b272062e92368801c0acee095bf5d6993dab3aed",
+    "native/free/peaks.cpp": "55e1f2a603c12fa255423987f755a822c6b64c793fa0e2c693b7ce2194b70da4",
+    "native/common/peaks.hpp": "46fc95218e4d4b079778a69e0aba373fa724de038b1f8b0775d648d358d86bb6"
+  }
+}

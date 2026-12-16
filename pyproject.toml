@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mphys-pbh-sr"
+version = "0.1.0"
+description = "Axion superradiance around primordial black holes and gravitational-wave detector reach"
+requires-python = ">=3.11"
+dependencies = ["numpy>=2", "scipy>=1.15", "matplotlib>=3.9", "mpmath>=1.3"]
+
+[project.optional-dependencies]
+plots = ["pandas>=2"]
+axiverse = ["cytools>=1.4.12", "pyarrow", "requests", "urllib3", "tqdm"]
+
+[project.scripts]
+massdist = "string_axiverse.mass_distributions:main"
+massdist-sweep = "string_axiverse.mass_distributions:sweep"
+massdist-cluster = "string_axiverse.mass_distributions.MassDistCluster:main"
+massdist-plot = "string_axiverse.mass_distributions.plot_axion_mass_distribution:main"
+
+[tool.setuptools]
+packages = [
+    "pbh_sr", "pbh_sr.rates", "pbh_sr.evolution", "pbh_sr.storage",
+    "pbh_sr.response", "pbh_sr.observables", "pbh_sr.detectors",
+    "pbh_sr.pbh", "pbh_sr.plotting", "pbh_sr.data", "pbh_sr.rates_data",
+    "string_axiverse", "string_axiverse.mass_distributions",
+]
+package-dir = {"pbh_sr" = "src/pbh_sr", "pbh_sr.data" = "data", "pbh_sr.rates_data" = "rates_data", "string_axiverse" = "string_axiverse"}
+include-package-data = false
+
+[tool.setuptools.package-data]
+"pbh_sr.data" = ["detectors/**/*", "pbh/**/*", "reference/**/*"]
+"pbh_sr.rates_data" = ["self_interactions/*.json", "self_interactions/rates/*.dat", "superradiance/Data/*.dat", "superradiance/Convergence/*.csv", "gw/*.txt", "gw/*.wl", "native/*.json"]
+"string_axiverse.mass_distributions" = ["data/*.csv", "data/*.json"]

@@ -1,8 +1,48 @@
-# MPhys at the University of Manchester
-Repo containing all shared code and docs for MPhys project: Computing the Event Rate &amp; Detector Distance Reach for Primordial Black Hole Superradiance. Supervised by Dr. Jamie McDonald
+# Axion superradiance around primordial black holes
 
-## Self-interacting axion simulations
+This repository contains the occupation and spin evolution, gravitational-wave calculations, detector reach and PBH merger model used for the MPhys project. The [string axiverse mass distributions](string_axiverse/mass_distributions/README.md) form a separate workflow with optional dependencies.
 
-The [Python simulation guide](Self%20Interactions/Python%20Simulation/README.txt) includes installation, a short run, and the output layout. Download the entire repository as a ZIP or clone it so the shared superradiance and gravitational-wave modules in `Sem 2` are available. The Python scattering tables are included in the download.
+## Start here
 
-For the Julia occupation-number comparison, follow the [Figure 5 setup](Self%20Interactions/Figure%205/README.md). Its preparation script fetches the pinned upstream solver and eigenvalue tables.
+Use Python 3.11 or later. From a clone or an extracted source archive, run the following in the repository root.
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
+python scripts/simulations/self_interacting_superradiance.py \
+    --mass-solar 1e-6 --alpha 0.1 --spin 0.69 --max-n 3 \
+    --fa 1e16 --solver BDF --end-years 1e-4
+```
+
+This is a short numerical check. The simulation starts with one axion per level. Use `--fa inf` for the free field. Check the saved settings for the basis, closure states and stopping time. See the [simulation guide](scripts/simulations/README.txt) for longer runs and plotting.
+
+The Python solver reads the tables shipped in [rates_data](rates_data). It works offline once Python dependencies are installed. Regenerating a rate, running the Julia comparison and running native scans are separate tasks.
+
+## Find a workflow
+
+| Task | Starting point | Inputs or outputs |
+| --- | --- | --- |
+| Compute or extract rates | [rates](rates/README.md) | [rates_data](rates_data/README.md) |
+| Evolve populations and compute strain | [scripts/simulations](scripts/simulations) | `runs/fixed_fa_*GeV/` and `runs/QCD_axion/` by mass |
+| Run native scans | [native](native/README.md) and [scripts/sweeps](scripts/sweeps) | [reach configurations](configs/reach/README.md) |
+| Recompute reach, event radii and paper figures | [scripts/reach](scripts/reach/README.md) | [reference data](data/reference) and [figures](figures/reach) |
+| Compare the Julia Figure 5 model | [julia/figure5](julia/figure5/README.md) | `rates_data/julia/figure5/` and `runs/julia/figure5/` |
+| Generate spectra or draw the reference distribution | [string_axiverse/mass_distributions](string_axiverse/mass_distributions/README.md) | `runs/string_axiverse/mass_distributions/` |
+| Inspect the physics and file conventions | [src/pbh_sr](src/pbh_sr) | Python modules for rates, evolution, response, observables, detectors, PBHs, plotting and storage |
+| Compare older approaches | [archive](archive/README.md) | Historical reference calculations |
+
+The default runs directory is `runs/` in a source checkout. Set `MPHYS_RUNS_DIR` to an absolute path to store outputs elsewhere. Large trajectories, local builds and external checkouts stay out of Git. The installed wheel includes the Python runtime tables. Use a source checkout for the scripts, notebooks, native builds and Julia environment.
+
+## Check the installation
+
+```sh
+python -m unittest discover -s tests
+python scripts/figures/reach/plot_channel_reach.py --no-tex --output-dir runs/preview
+```
+
+For publication typography, install LaTeX and omit `--no-tex`. For the continued-fraction plotting scripts use `python -m pip install -e '.[plots]'`. For spectra use `python -m pip install -e '.[axiverse]'` in an environment compatible with CYTools.
+
+## Moving from the semester folders
+
+The previous Python Simulation commands now live in `scripts/simulations/`. The independent free-field reference is `python -m pbh_sr.evolution.superradiance_simulation`. Semester 2 detector and PBH modules now live under `pbh_sr.detectors` and `pbh_sr.pbh`. Axion mass spectra use `string_axiverse.mass_distributions`. Old population archives can still be analysed. If a restart checkpoint requires the precise source revision that wrote it, retain that revision for resuming the run.

@@ -18,6 +18,8 @@
 #include <sunmatrix/sunmatrix_dense.h>
 #include <sunlinsol/sunlinsol_dense.h>
 
+#include "../common/kerr_sr.hpp"
+
 namespace fs = std::filesystem;
 constexpr int N=32, K=N+2;
 constexpr double floor_log=-345.38776394910684, spin0=.69;
@@ -25,8 +27,12 @@ constexpr double mass_unit=1.989e30/2.176e-8;
 using State=std::array<double,K>;
 using Matrix=std::array<double,K*K>;
 using Row=std::array<double,K+1>;
-struct Rates : ScalarSpectrum<N> {
+struct Rates : GrowthSpectrum<N> {
     bool curvature_211=false;
+    bool number_rate=false;
+    const char *model() const {
+        return kerr?"kerr":(number_rate?"analytic-number":"analytic");
+    }
     int nt, degree;
     double sr_c[N], limit[N], alpha0, seed, unit, qlo, qhi;
 
@@ -54,6 +60,9 @@ struct Rates : ScalarSpectrum<N> {
         }
         read_gw_table(in, n, nt, degree, pairs, polys);
         read_spectrum(in,pairs);
+        setup_growth(alpha);
+        number_rate = std::getenv("PBH_SR_NUMBER_RATE") != nullptr;
+        if(kerr && number_rate) throw std::runtime_error("Conflicting SR models");
     }
     double gw(int i,double q)const{
         double x=2*(q-qlo)/(qhi-qlo)-1,y=0,z=0;
@@ -76,15 +85,22 @@ struct Rates : ScalarSpectrum<N> {
         double pop[N],E[N],dq=0,dspin=0;
         if(jac)jac->fill(0.);
         auto add=[&](int i,int j,double s){if(jac)(*jac)[i*K+j]+=s;};
+        double kerr_rate[N],kerr_energy[N];
+        if(kerr)growth(al,a,y[N+1],kerr_rate,kerr_energy);
         for(int i=0;i<N;i++){
             pop[i]=std::exp(std::clamp(y[i],floor_log,limit[i]));E[i]=energy(i,al*al);
-            double margin=al*this->margin(i,y[N+1],al*al);
-            double z=2*rp*margin,fact=1.;
-            for(int j=1;j<=l[i];j++)fact*=j*j*(1-a*a)+z*z;
-            double sr=2*rp*sr_c[i]*std::pow(al,4*l[i]+4)*fact*margin;
+            double sr;
+            if(kerr) sr=kerr_rate[i];
+            else {
+                double margin=al*this->margin(i,y[N+1],al*al);
+                double z=2*rp*margin,fact=1.;
+                for(int j=1;j<=l[i];j++)fact*=j*j*(1-a*a)+z*z;
+                sr=(number_rate?4.:2.)*rp*sr_c[i]*std::pow(al,4*l[i]+4)*fact*margin;
+            }
             double ann=gw(i,q)*pop[i], srD=sr*pop[i];
             f[i]=sr-ann;add(i,i,-ann);
-            double M=-alpha0*E[i]*srD,S=srD*(2*al*a*E[i]-m[i])/(q*q);dq+=M;dspin+=S;
+            const double horizon_energy=kerr?kerr_energy[i]:E[i];
+            double M=-alpha0*horizon_energy*srD,S=srD*(2*al*a*horizon_energy-m[i])/(q*q);dq+=M;dspin+=S;
             add(N,i,M);add(N+1,i,sfactor*S+qfactor*M);
         }
         const double one = std::exp(seed);
@@ -159,7 +175,7 @@ int main(int argc,char**argv){
     };
     auto status=[&](){
         traj.flush();std::ofstream f(out/"status.json.tmp");
-        f<<std::setprecision(17)<<"{\"curvature_211\":"<<(r.curvature_211?"true":"false")<<",\"bose_enhancement\":true,\"spectrum_order\":4,\"status\":\""<<reason<<"\",\"end_years\":"<<last_time*r.unit<<",\"end_tau\":"<<last_time<<",\"accepted_steps\":"<<steps<<",\"samples\":"<<samples<<",\"time_unit_years\":"<<r.unit<<",\"mass_ratio\":"<<last[N]<<",\"spin\":"<<last[N+1]<<",\"max_bosenova_ratio\":"<<last_ratio<<",\"restarts\":"<<restarts<<"}\n";
+        f<<std::setprecision(17)<<"{\"sr_model\":\""<<r.model()<<"\",\"curvature_211\":"<<(r.curvature_211?"true":"false")<<",\"bose_enhancement\":true,\"spectrum_order\":4,\"status\":\""<<reason<<"\",\"end_years\":"<<last_time*r.unit<<",\"end_tau\":"<<last_time<<",\"accepted_steps\":"<<steps<<",\"samples\":"<<samples<<",\"time_unit_years\":"<<r.unit<<",\"mass_ratio\":"<<last[N]<<",\"spin\":"<<last[N+1]<<",\"max_bosenova_ratio\":"<<last_ratio<<",\"restarts\":"<<restarts<<"}\n";
         f.close();fs::rename(out/"status.json.tmp",out/"status.json");
     };
     write(0,state.data());status();

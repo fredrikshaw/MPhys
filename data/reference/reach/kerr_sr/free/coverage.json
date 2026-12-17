@@ -1,0 +1,94 @@
+{
+  "case": "free",
+  "curvature_211": true,
+  "bose_enhancement": true,
+  "spectrum_order": 4,
+  "transition_model": "multipole",
+  "n_transitions": 59,
+  "sr_model": "kerr",
+  "sr_sha256": "189233d12f7837d3d671a0057bcbac51b90c7c55b913acc9f1dce4a14686b8d9",
+  "n_levels": 20,
+  "reduced": true,
+  "omitted": [
+    [
+      5,
+      1,
+      1
+    ],
+    [
+      6,
+      1,
+      1
+    ],
+    [
+      6,
+      3,
+      3
+    ],
+    [
+      7,
+      1,
+      1
+    ],
+    [
+      7,
+      3,
+      3
+    ],
+    [
+      8,
+      1,
+      1
+    ],
+    [
+      8,
+      2,
+      2
+    ],
+    [
+      8,
+      4,
+      4
+    ],
+    [
+      9,
+      8,
+      8
+    ],
+    [
+      11,
+      10,
+      10
+    ],
+    [
+      13,
+      12,
+      12
+    ],
+    [
+      15,
+      14,
+      14
+    ]
+  ],
+  "escape_fallback": null,
+  "escape_sha256": null,
+  "stop_repeated": true,
+  "stop_oscillations": false,
+  "wall_seconds_override": 3.0,
+  "cells": 13560,
+  "grid": "free_restarts.csv",
+  "input_manifest_sha256": "0ef7178a74ab0bf4e1f217e52f322396aefd8a300e33339ed86063c8d0e753f3",
+  "executable_sha256": {
+    "peaks-repeated-reduced": "b2e0c2a14f05c285ccdc7ce374efaccf7c6e8288ab57eb9cd911d4af0e288b13"
+  },
+  "retried_cells": 1,
+  "replaced_cells": 1,
+  "retry_rtol": 3e-10,
+  "retry_atol": 3e-09,
+  "statuses": {
+    "repeated_bursts": 9198,
+    "complete": 4362
+  },
+  "max_bosenova_ratio": 0.0
+}

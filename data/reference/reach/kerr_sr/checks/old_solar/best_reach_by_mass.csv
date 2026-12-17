@@ -1,0 +1,2 @@
+mass_solar,detector,channel,max_kpc,alpha,fa_GeV,frequency_hz,h_peak_1kpc,duration_yr
+1.0,ligo_o4a,544->322,187.31075186209398,0.61,inf,307.09791909981067,1.2511904711968336e-24,0.5639543794095516

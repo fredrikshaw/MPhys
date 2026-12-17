@@ -94,6 +94,10 @@ def run_worker(task):
     with stem.with_suffix(".log").open("w") as log:
         subprocess.run([solver, stem.with_suffix(".csv")], cwd=inputs, text=True,
                        input=jobs, stdout=log, check=True, env=env)
+    if "PBH_SR_NUMBER_RATE" in env and not stem.with_suffix(".csv.number").is_file():
+        raise RuntimeError("Rebuild the free-field peak solver with SR model support")
+    if "PBH_KERR_GRID" in env and not stem.with_suffix(".csv.kerr").is_file():
+        raise RuntimeError("Rebuild the peak solver with Kerr SR support")
     if "PBH_ESCAPE_GRID" in env and not stem.with_suffix(".csv.flags").is_file():
         raise RuntimeError("Rebuild the interacting solver with escape grid support")
     statuses = [line.split() for line in stem.with_suffix(".log").read_text().splitlines()]
@@ -118,6 +122,10 @@ def main():
     parser.add_argument("--neighbour-of", type=Path, nargs="+", metavar="BEST_CSV",
                         help="Only test unsampled neighbours of winners from these interacting grids")
     parser.add_argument("--reduced", action="store_true", help="Use the compiled 20-level free or 29-level interacting model")
+    parser.add_argument("--sr-model", choices=("analytic", "analytic-number", "kerr"), default="analytic",
+                        help="Use signed analytic or relativistic scalar superradiance rates")
+    parser.add_argument("--kerr-table", type=Path,
+                        default=RATES_DATA / "superradiance/kerr/growth.bin")
     parser.add_argument("--escape-grid", type=Path, nargs="?",
                         const=RATES_DATA / "self_interactions" / "escape_grid" / "extended.csv",
                         help="Use four spin-dependent SI escape coefficients from escape.csv")
@@ -126,6 +134,8 @@ def main():
     parser.add_argument("--all-pairs", action="store_true", help="Run 120 alpha values and all four decay constants at each mass")
     parser.add_argument("--extra-only", action="store_true", help="Complement the historical interacting grid to the complete Cartesian grid")
     args = parser.parse_args()
+    if args.sr_model != "analytic" and args.case != "free":
+        parser.error("The new SR options are implemented for the free-field grid")
     if args.escape_fallback == "stationary" and not args.escape_grid:
         parser.error("--escape-fallback stationary requires --escape-grid")
     if args.case != "interacting" and (args.escape_grid or args.all_pairs or args.extra_only):
@@ -174,6 +184,12 @@ def main():
     output = (args.output or RUNS_DIR / "reach_peaks" / args.case).resolve()
     keep, omit = project_levels(manifest["levels"], args.case, args.reduced)
     env = os.environ.copy()
+    env.pop("PBH_KERR_GRID", None)
+    env.pop("PBH_SR_NUMBER_RATE", None)
+    if args.sr_model == "analytic-number":
+        env["PBH_SR_NUMBER_RATE"]="1"
+    if args.sr_model == "kerr":
+        env["PBH_KERR_GRID"] = str(args.kerr_table.resolve(strict=True))
     env["PBH_EXPECT_LEVELS"] = str(len(keep))
     env.pop("PBH_ESCAPE_GRID", None)
     env["PBH_ESCAPE_FALLBACK"] = args.escape_fallback
@@ -190,6 +206,8 @@ def main():
     output.mkdir(parents=True, exist_ok=False)
     settings = dict(case=args.case, curvature_211=bool(manifest.get("curvature_211",False)), bose_enhancement=True, spectrum_order=4, transition_model=manifest.get("transition_model", "legacy"),
                     n_transitions=sum(i in keep and j in keep for i,j in manifest["transition_pairs"]),
+                    sr_model=args.sr_model,
+                    sr_sha256=hashlib.sha256(args.kerr_table.read_bytes()).hexdigest() if args.sr_model=="kerr" else None,
                     n_levels=len(keep), reduced=args.reduced, omitted=sorted(omit),
                     escape_fallback=args.escape_fallback if args.escape_grid else None,
                     escape_sha256=hashlib.sha256(args.escape_grid.read_bytes()).hexdigest() if args.escape_grid else None,

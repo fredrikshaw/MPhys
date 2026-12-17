@@ -394,8 +394,6 @@
     "native/common/reach_basis.hpp": "87f3a7e63edc33c72d6606b4ec93b6557cbab4c8489084aa73e585747452e61e",
     "native/common/spectrum.hpp": "03c2ae2e8b35f041f03fbefbcb15cf57c009e4cbfebe51f772885d96b1f9f6cc",
     "native/common/transitions.hpp": "178088e20369cd8ab33f42c48783e0bfcd9472dc4acda911e0006d43a3ba434d",
-    "native/free/peaks.cpp": "434b799126941b6edb967e6d69e752471550569528502ffa601f042108ae6209",
-    "native/free/solver.cpp": "ae24bf12a0446b7e801157b724269820f945d21fa728a376d881a8474bece16f",
     "native/interacting/escape_grid.hpp": "38a18757601594e11fac9e8a18516dacefbaa0cde7609e0d61ef090f48d2b45d",
     "native/interacting/peaks.cpp": "0980fd396155e417ec2c2115ec2c32a6ab297941824063b381d5204d7a724e8d",
     "native/interacting/solver.cpp": "b37ce60ba002a0ffa59a721ce61f6157e6c78611d700227b52e77969c256d43e",
@@ -408,11 +406,16 @@
     "scripts/reach/retry_reduced.py": "8505d7d81de5e731e0f27f8bdb7ec81740f4c62eecdd6be0ac99dded443c1e91",
     "scripts/reach/summarise_physics_update.py": "da5508e55994ac123a032c14ede1a40f801bf26b4d6e807ad764b68b4d195f47",
     "scripts/reach/summarise_reduced.py": "e9904ef3dd673022473007fd1c5d7a83981558a6c8fc81b0711bbab5cbcaf5ee",
-    "scripts/sweeps/reach_grid.py": "1af95d33a679e7d16298a4bb919aad58dd4b22edb7a2dbbac7adc0b0c743b706",
     "src/pbh_sr/detectors/channel_reach.py": "624b09e66b9cdfae45418bf84f895e8a814a205bb3e8dfbf30c220c5d48b8c90",
     "src/pbh_sr/rates/ConvertedFunctions.py": "ce889535bd2656cfc3d2467a53f0b3e429fe0599356f40a738c9ac98541e688a",
     "src/pbh_sr/rates/ParamCalculator.py": "6f617d09228afd3d9fcc36f88a8ba9678e6f8eb387641ca99e7ee1fbfc0ee838",
     "src/pbh_sr/rates/multipoles.py": "bb05368089ded28ba355a18bcefafc57a2f57892cbe56e10bb22475cd8de3b04",
     "src/pbh_sr/rates/spectrum.py": "9ac3025c661a054cc843e8ffc3563e48b6050660d5abde0e2fb782bb6282c9b5"
+  },
+  "solver_commit": "9eb8de64d4ac9405e9a09794b631ca8d15c655e9",
+  "archived_source_sha256": {
+    "native/free/solver.cpp": "ae24bf12a0446b7e801157b724269820f945d21fa728a376d881a8474bece16f",
+    "native/free/peaks.cpp": "434b799126941b6edb967e6d69e752471550569528502ffa601f042108ae6209",
+    "scripts/sweeps/reach_grid.py": "1af95d33a679e7d16298a4bb919aad58dd4b22edb7a2dbbac7adc0b0c743b706"
   }
 }

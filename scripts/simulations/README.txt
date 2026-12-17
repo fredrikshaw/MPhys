@@ -123,14 +123,24 @@ to all available odd-parity lines). For old saved files without a model
 field the recorded evolution is interpreted as legacy. For comparisons
 use distinct output directories, especially when resuming checkpoints.
 
-Each line contributes -T epsilon_i epsilon_j to the upper state and the
+Physical-mass runs use epsilon_1 = 1/(G M0^2), the dimensionless occupation
+of one axion at the initial mass, independently of the number used to seed
+the cloud. GW transitions and scattering into a bound state now use
+epsilon_j + epsilon_1 for a daughter j in the forward process. This applies
+to escape and m_out = 0 horizon scattering. Other horizon rates are signed
+net coefficients, so their existing stimulated factors are retained. This
+prescription represents a mean occupation source. It does not simulate
+quantum fluctuations or introduce a one-particle floor.
+
+Each GW line contributes -T epsilon_i (epsilon_j + epsilon_1) to the upper
+state and the
 opposite flux to the lower state. A change of m carries signed angular
 momentum away in gravitational waves. Transitions have no direct horizon
 term. For a DimensionlessResults object, .transition_fluxes() returns the
 energy and signed angular momentum carried by all these lines per unit
 tau, in units of M0 and G M0^2 respectively. The old P_GW_total field
 remains an annihilation proxy. The waveform convention is unchanged,
-including h_tr^2 = 8 (G M0/r)^2 epsilon_i epsilon_j T / (omega_tr/mu).
+including h_tr^2 = 8 (G M0/r)^2 epsilon_i (epsilon_j + epsilon_1) T / (omega_tr/mu).
 Only the rates and population evolution change in these comparisons.
 
 Not included: SI 3->1 relativistic emission, occupation-dependent frequency
@@ -171,12 +181,15 @@ labels, actual termination reason and four SI flux histories. si_fluxes rows
 are [BH dq/dtau, BH dj/dtau, infinity d(E/M0)/dtau, infinity d(J/(G M0^2))/dtau].
 A fixed-count (default one-axion) trajectory is bound to its initial mass:
 changing that mass requires a new integration to retain one axion initially.
-The converter rejects such mass changes. Explicit fixed-epsilon trajectories
-remain rescalable at fixed alpha0, spin, epsilon_seed and fa/M_pl; any imposed
+The converter rejects such mass changes. Physical-mass trajectories with a fixed
+epsilon seed also depend on the mass through the one-particle source.
+Only a run_dimensionless call with explicit epsilon_seed and no M_BH_solar
+keeps the stimulated-only, scale-free limit and remains rescalable at fixed alpha0, spin, epsilon_seed and fa/M_pl; any imposed
 axion mass/decay-constant relation must also be respected.
 
-For the original free-field fixed-epsilon benchmark, set --seed 1e-60 --fa inf
---no-absorption --no-truncation-levels.
+For fixed-epsilon free-field comparisons with the new physical source, use
+--seed 1e-60 --fa inf --no-absorption --no-truncation-levels. Omit the
+mass via the Python API for a mass-independent calculation.
 
 Early-time plots and replotting
 ------------------------------
@@ -245,8 +258,8 @@ A mass is required by run_dimensionless unless epsilon_seed is explicitly
 supplied. Example: run_dimensionless(M_BH_solar=1e-6, tau_end=..., fa_GeV=1e16).
 run_simulation passes its supplied M_BH_solar through to this initialization.
 
---initial-axions 10 sets ten axions per level. --seed 1e-60 instead retains the
-old fixed-epsilon experiment. They cannot be specified together. Both the
+--initial-axions 10 sets ten axions per level. --seed 1e-60 selects a fixed
+initial epsilon while the Bose source still uses the supplied mass. They cannot be specified together. Both the
 resolved epsilon and physical count/mass convention are saved in NPZ and JSON;
 fixed-count filenames include the initial mass and axion count.
 Existing schema-3 files remain readable as fixed-epsilon runs. They are not

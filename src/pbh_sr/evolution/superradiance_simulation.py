@@ -7,7 +7,8 @@ with m = l (the dominant SR family) up to n = 8, and the resulting
 Kerr BH spin-down with shared backreaction across all levels.
 
 The ODE evolves epsilon=N/(G*M_initial**2), q=M/M_initial and spin in
-tau=mu*t, using a fixed dimensionless seed. No physical PBH mass is
+tau=mu*t. Supply M_BH_solar for Bose-enhanced transitions, or use a
+fixed dimensionless seed without a mass for the stimulated-only limit. No physical PBH mass is
 required. Save coupling-grid solutions, then use to_physical() or
 rescale_to_mass() to obtain occupations, strains and times at any mass.
 
@@ -157,6 +158,7 @@ class DimensionlessResults:
     active_levels_t0: int
     dominant_level: Tuple[int, int, int]
 
+    one_axion_epsilon: float = 0.0
     transition_model: str = "legacy"  # default for archives predating the multipole tables
 
     def transition_fluxes(self):
@@ -274,9 +276,9 @@ def dimensionless_annihilation_rate(n, l, alpha_0, Mtil):
 
 
 def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
-                      epsilon_seed=1e-60, tau_end_factor=None, tau_end=None,
-                      decay_decades=3.0, transition_model="multipole"):
-    """Integrate once without specifying a PBH mass.
+                      epsilon_seed=None, tau_end_factor=None, tau_end=None,
+                      decay_decades=3.0, transition_model="multipole", M_BH_solar=None):
+    """Integrate at the supplied mass, or omit it for the stimulated-only limit.
 
     epsilon_seed is the same initial normalized occupation in every level;
     it is NOT a one-particle seed at every physical mass. Growth delays and
@@ -293,6 +295,11 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
     The stiff system is solved with Radau and a supplied population Jacobian.
     Physical masses, years and strains are added later by to_physical().
     """
+    if M_BH_solar is not None:
+        _positive_finite("M_BH_solar", M_BH_solar)
+    one = 0. if M_BH_solar is None else (float(M_BH_solar)*M_SUN_PLANCK)**-2
+    if epsilon_seed is None:
+        epsilon_seed = one or 1e-60
     automatic_end = tau_end is None
     if not np.isfinite(decay_decades) or decay_decades < 0:
         raise ValueError('decay_decades must be finite and nonnegative')
@@ -313,7 +320,7 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
     count = len(levels)
     m_arr = np.array([m for n, l, m in levels])
     ann_available = {(n, l): _check_ann_available(n, l) for n, l, m in levels}
-    transitions = TransitionNetwork(levels, transition_model)
+    transitions = TransitionNetwork(levels, transition_model, one)
     pairs = transitions.pairs
 
     @lru_cache(maxsize=128)
@@ -336,7 +343,7 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
     ln_eps_cap = np.log((a_star_0 + epsilon_seed*np.sum(m_arr))/m_arr)
 
     def odes(tau, y):
-        eps = np.exp(np.minimum(y[:count], ln_eps_cap))
+        eps = np.exp(np.clip(y[:count], np.log(1e-150) if one else -np.inf, ln_eps_cap))
         # This model only extracts BH mass; trial q>1 is unphysical.
         q = float(np.clip(y[count], 1e-9, 1.0))
         spin = float(np.clip(y[count+1], 0.0, 0.99999))
@@ -354,7 +361,7 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
         # Use analytic occupation and SR derivatives. Numerical derivatives
         # across a quenched SR boundary create artificial feedback, while
         # perturbing empty levels can overflow SciPy's numerical Jacobian.
-        eps = np.exp(np.minimum(y[:count], ln_eps_cap))
+        eps = np.exp(np.clip(y[:count], np.log(1e-150) if one else -np.inf, ln_eps_cap))
         deps = np.where(y[:count] < ln_eps_cap, eps, 0.0)
         q = float(np.clip(y[count], 1e-9, 1.0))
         spin = float(np.clip(y[count+1], 0.0, 0.99999))
@@ -384,7 +391,7 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
 
         jac = np.zeros((count+2, count+2))
         jac[np.arange(count), np.arange(count)] = -ann_rates(q)*deps
-        transitions.add_log_jacobian(jac, deps, tr_rates(q))
+        transitions.add_log_jacobian(jac, eps, tr_rates(q))
         spin_factor = 2.0*alpha*spin-m_arr
         jac[count, :count] = -alpha_0*sr*deps
         jac[count+1, :count] = sr*deps*spin_factor/q**2
@@ -405,6 +412,9 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
                               -2.0*spin_rhs/q)
         jac[count+1, count+1] = (np.dot(sr_spin*eps, spin_factor)/q**2
                                 +2.0*alpha*np.dot(sr, eps)/q**2)
+        jac[:, :count] *= (y[:count] < ln_eps_cap)[None, :]
+        if one:
+            jac[:, :count] *= (y[:count] > np.log(1e-150))[None, :]
         if not 1e-9 <= y[count] <= 1.0:
             jac[:, count] = 0.0
         if not 0.0 <= y[count+1] <= 0.99999:
@@ -551,14 +561,14 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
         w_tr[p] = alpha**2/2.0*delta_n
         w_tr_initial[p] = alpha_0**2/2.0*delta_n
         # Preserve the existing simulation's transition-strain prefactor.
-        h_tr[p] = np.sqrt(eps[i])*np.sqrt(eps[j])*np.sqrt(8.0*tr[p]/w_tr[p])
+        h_tr[p] = np.sqrt(eps[i])*np.sqrt(eps[j] + one)*np.sqrt(8.0*tr[p]/w_tr[p])
 
     print(f"Integration complete: {len(tau)} samples; "
           f"M/M_initial={q[-1]:.6f}, a_star={spin[-1]:.6f}")
     return DimensionlessResults(
         a_star_0=a_star_0, alpha_0=alpha_0, max_n=max_n,
         epsilon_seed=epsilon_seed, LEVELS=levels, ann_available=ann_available,
-        transition_model=transition_model, tr_pairs_idx=pairs, tau=tau, ln_eps_all=state[:count], eps_all=eps,
+        one_axion_epsilon=one, transition_model=transition_model, tr_pairs_idx=pairs, tau=tau, ln_eps_all=state[:count], eps_all=eps,
         Mtil=q, astar=spin, g_sr_all=sr, ann_coeff_all=ann,
         tr_coeff_matrix=tr, h_dimless_all=h_ann, h_dimless_tr=h_tr,
         omega_ann_over_mu=w_ann, omega_tr_over_mu=w_tr,
@@ -571,7 +581,7 @@ def to_physical(results: DimensionlessResults, M_BH_solar: float,
                 r_kpc: float = 1.0):
     """Convert a saved/in-memory solution without integrating again.
 
-    Fixed alpha_0 implies mu scales inversely with the chosen initial mass.
+    For stimulated-only runs, mu scales inversely with the chosen initial mass.
     N scales as mass**2, time as mass, strain as mass/distance, and frequency
     as 1/mass. Frequencies in peak tables use initial alpha, as before.
     """
@@ -580,6 +590,9 @@ def to_physical(results: DimensionlessResults, M_BH_solar: float,
     _positive_finite('M_BH_solar', M_BH_solar)
     _positive_finite('r_kpc', r_kpc)
     M0 = M_BH_solar*M_SUN_PLANCK
+    if results.one_axion_epsilon and not np.isclose(
+            results.one_axion_epsilon, M0**-2, rtol=1e-12, atol=0):
+        raise ValueError("Bose-enhanced trajectories depend on initial mass. Rerun at the requested mass.")
     norm = M0**2
     mu = results.alpha_0/M0
     time_unit = M0*T_PL_S/results.alpha_0
@@ -622,19 +635,19 @@ def to_physical(results: DimensionlessResults, M_BH_solar: float,
 
 
 def run_simulation(M_BH_solar=None, a_star_0=0.65, alpha_0=0.6,
-                   max_n=6, tau_end_factor=None, epsilon_seed=1e-60,
+                   max_n=6, tau_end_factor=None, epsilon_seed=None,
                    tau_end=None, decay_decades=3.0, transition_model="multipole"):
     """Run without a mass, or optionally convert to the old physical result.
 
-    Omit M_BH_solar to receive DimensionlessResults. Supplying it retains the
-    previous plotting/peak-table interface; the integration is identical.
+    Omit M_BH_solar to receive scale-free, stimulated-only DimensionlessResults.
+    A mass enables the one-particle source and defaults to one axion per state.
     """
     if M_BH_solar is not None:
         _positive_finite('M_BH_solar', M_BH_solar)
     results = run_dimensionless(a_star_0=a_star_0, alpha_0=alpha_0,
                                 max_n=max_n, epsilon_seed=epsilon_seed,
                                 tau_end_factor=tau_end_factor, tau_end=tau_end,
-                                decay_decades=decay_decades, transition_model=transition_model)
+                                decay_decades=decay_decades, transition_model=transition_model, M_BH_solar=M_BH_solar)
     if results is None or M_BH_solar is None:
         return results
     return to_physical(results, M_BH_solar)
@@ -643,12 +656,14 @@ def run_simulation(M_BH_solar=None, a_star_0=0.65, alpha_0=0.6,
 def _dimensionless_filename(results):
     # Round-trip precision avoids overwriting nearby points in a dense grid.
     suffix = "" if results.transition_model == "legacy" else "_tr_" + results.transition_model
+    if results.one_axion_epsilon:
+        suffix += f"_bose{results.one_axion_epsilon!r}"
     return (f"dimless_alpha{float(results.alpha_0)!r}_a{float(results.a_star_0)!r}"
             f"_n{results.max_n}_seed{float(results.epsilon_seed)!r}{suffix}.npz")
 
 
 def save_dimensionless(results, filepath=None):
-    """Save a mass-free NPZ (schema 2), including seed and frequency ratios.
+    """Save dimensionless NPZ (schema 2), including seed and frequency ratios.
 
     Accepts either DimensionlessResults or a converted SimulationResults.
     No reference PBH mass or physical frequency is needed in the archive.
@@ -664,6 +679,7 @@ def save_dimensionless(results, filepath=None):
         filepath = Path(str(filepath)+'.npz')
     filepath.parent.mkdir(parents=True, exist_ok=True)
     arrays = dict(vars(results))
+    arrays['bose_enhancement'] = bool(results.one_axion_epsilon)
     arrays['schema_version'] = 2
     arrays['alpha'] = results.alpha
     arrays['LEVELS'] = np.asarray(results.LEVELS, dtype=int)
@@ -677,15 +693,15 @@ def save_dimensionless(results, filepath=None):
     np.savez_compressed(filepath, **arrays)
     guide = filepath.with_name(filepath.stem+'_rescaling.txt')
     guide.write_text(
-        'Mass-independent BHSR solution (schema 2)\n'
+        'Dimensionless BHSR solution (schema 2)\n'
         f'alpha_0={results.alpha_0!r}, a_star_0={results.a_star_0!r}, '
         f'max_n={results.max_n}, epsilon_seed={results.epsilon_seed!r}\n'
         f'transition_model={results.transition_model}\n'
-        'epsilon_seed is a fixed dimensionless seed, not N_initial=1.\n'
+        f'one_axion_epsilon={results.one_axion_epsilon!r}. Nonzero sources require the original initial mass.\n'
         'tau=mu*t; q=M/M_initial; epsilon=N/(G*M_initial**2).\n'
         'Load with load_dimensionless(path), then to_physical(solution, M_solar).\n'
         'Or use rescale_to_mass(path, M_solar, r_kpc=1.0) for a dictionary.\n'
-        'At fixed alpha_0, spin and seed: N scales as M**2, t as M, '
+        'For zero one_axion_epsilon at fixed alpha_0, spin and seed: N scales as M**2, t as M, '
         'h as M/d, frequency and axion mass as 1/M.\n', encoding='utf-8')
     print(f'Dimensionless results saved to {filepath}')
     return str(filepath)
@@ -701,6 +717,7 @@ def load_dimensionless(filepath):
         fields = {name: data[name].copy()
                   for name in DimensionlessResults.__dataclass_fields__ if name in data}
     fields['transition_model'] = str(fields.get('transition_model', 'legacy'))
+    fields['one_axion_epsilon'] = float(fields.get('one_axion_epsilon', 0.))
     for name in ('a_star_0', 'alpha_0', 'epsilon_seed', 'astar_f'):
         fields[name] = float(fields[name])
     for name in ('max_n', 'active_levels_t0'):
@@ -1320,12 +1337,12 @@ def run_alpha_sweep(M_BH_solar=None, a_star_0=0.69, max_n=8,
                     output_dir=None, epsilon_seed=1e-60,
                     tau_end_factor=None, tau_end=None, decay_decades=3.0,
                     transition_model="multipole"):
-    """Save mass-independent solutions on the existing linear alpha grid.
+    """Save dimensionless solutions on the existing linear alpha grid.
 
     Specify only spin, coupling grid, max_n and epsilon_seed for reusable NPZ
     files. Optionally supply M_BH_solar to also produce the existing physical
-    peak tables for GWDetector_alpha.py. Convert any saved solution to other
-    masses later with to_physical()/rescale_to_mass(), without reintegration.
+    peak tables for GWDetector_alpha.py. Only trajectories without a specified
+    mass can be converted to other masses without reintegration.
 
     Returns one DimensionlessResults per grid point (None if SR inactive),
     or SimulationResults when an output mass is explicitly requested.
@@ -1351,7 +1368,7 @@ def run_alpha_sweep(M_BH_solar=None, a_star_0=0.69, max_n=8,
         dim = run_dimensionless(a_star_0=a_star_0, alpha_0=float(alpha),
                                 max_n=max_n, epsilon_seed=epsilon_seed,
                                 tau_end_factor=tau_end_factor, tau_end=tau_end,
-                                decay_decades=decay_decades, transition_model=transition_model)
+                                decay_decades=decay_decades, transition_model=transition_model, M_BH_solar=M_BH_solar)
         if dim is None:
             all_results.append(None)
             continue
@@ -1390,14 +1407,14 @@ def main():
     DISTANCE_KPC = 1.0
 
     if RUN_ALPHA_SWEEP:
-        run_alpha_sweep(a_star_0=A_STAR_0, max_n=MAX_N,
+        run_alpha_sweep(M_BH_solar=M_BH_SOLAR, a_star_0=A_STAR_0, max_n=MAX_N,
                         alpha_min=ALPHA_MIN, alpha_max=ALPHA_MAX,
                         n_alpha_points=N_ALPHA_POINTS, epsilon_seed=EPSILON_SEED,
                         tau_end_factor=TAU_END_FACTOR, tau_end=TAU_END,
                         decay_decades=DECAY_DECADES)
         return
 
-    dim = run_dimensionless(a_star_0=A_STAR_0, alpha_0=ALPHA_0,
+    dim = run_dimensionless(M_BH_solar=M_BH_SOLAR, a_star_0=A_STAR_0, alpha_0=ALPHA_0,
                             max_n=MAX_N, epsilon_seed=EPSILON_SEED,
                             tau_end_factor=TAU_END_FACTOR, tau_end=TAU_END,
                             decay_decades=DECAY_DECADES)

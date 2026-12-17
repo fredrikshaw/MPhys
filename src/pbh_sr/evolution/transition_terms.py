@@ -1,4 +1,4 @@
-"""Stimulated GW transitions in the fixed-initial-mass occupation convention."""
+"""Bose-enhanced GW transitions in the fixed-initial-mass occupation convention."""
 import numpy as np
 
 from pbh_sr.rates import multipoles
@@ -22,12 +22,15 @@ class TransitionNetwork:
     They carry angular momentum to infinity, with no direct horizon term.
     """
 
-    def __init__(self, levels, model):
+    def __init__(self, levels, model, one_axion_epsilon=0.):
         if model not in multipoles.MODELS:
             raise ValueError(f"Unknown transition model {model!r}")
         if any(m != l for n, l, m in levels):
             raise ValueError("These GW transition tables require m = l")
         self.model = model
+        self.one = float(one_axion_epsilon)
+        if not np.isfinite(self.one) or self.one < 0:
+            raise ValueError("Invalid one-axion normalization")
         self.pairs = [
             (i, j, ni, li, nj, lj)
             for i, (ni, li, _) in enumerate(levels)
@@ -42,19 +45,25 @@ class TransitionNetwork:
         ])
 
     def add_log_drift(self, drift, eps, rates):
-        """Accumulate equal and opposite dε/dτ = ±T ε_i ε_j in log variables.
+        """Accumulate equal and opposite dε/dτ = ±T ε_i (ε_j + ε₁) in log variables.
 
         Also used for the mass column of the Jacobian with rates = dT/dq.
         """
         for coefficient, (i, j, *_) in zip(rates, self.pairs, strict=True):
-            drift[i] -= coefficient * eps[j]
-            drift[j] += coefficient * eps[i]
+            drift[i] -= coefficient * (eps[j] + self.one)
+            gain = coefficient * eps[i]
+            if self.one:
+                gain *= 1. + self.one / eps[j]
+            drift[j] += gain
 
-    def add_log_jacobian(self, jac, deps, rates):
-        """Differentiate the log drift w.r.t. each log occupation."""
+    def add_log_jacobian(self, jac, eps, rates):
+        """Log-state derivatives. The ODE masks columns clipped by trial bounds."""
         for coefficient, (i, j, *_) in zip(rates, self.pairs, strict=True):
-            jac[i, j] -= coefficient * deps[j]
-            jac[j, i] += coefficient * deps[i]
+            jac[i, j] -= coefficient * eps[j]
+            stimulated = coefficient * eps[i]
+            spontaneous = stimulated * (self.one / eps[j]) if self.one else 0.
+            jac[j, i] += stimulated + spontaneous
+            jac[j, j] -= spontaneous
 
 
 def transition_fluxes(solution):
@@ -66,7 +75,7 @@ def transition_fluxes(solution):
     energy = np.zeros_like(solution.tau)
     angular = np.zeros_like(solution.tau)
     for k, (i, j, *_) in enumerate(solution.tr_pairs_idx):
-        events = solution.tr_coeff_matrix[k] * solution.eps_all[i] * solution.eps_all[j]
+        events = solution.tr_coeff_matrix[k] * solution.eps_all[i] * (solution.eps_all[j] + solution.one_axion_epsilon)
         energy += solution.alpha_0 * solution.omega_tr_over_mu[k] * events
         angular += (solution.LEVELS[i][2] - solution.LEVELS[j][2]) * events
     return energy, angular

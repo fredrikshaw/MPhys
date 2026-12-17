@@ -115,7 +115,8 @@ struct Rates {
             double M=-alpha0*srD,S=srD*(2*al*a-m[i])/(q*q);dq+=M;dspin+=S;
             add(N,i,M);add(N+1,i,sfactor*S+qfactor*M);
         }
-        add_transitions(pairs, [&](int p){ return rates[N+p]; }, pop, f, add);
+        const double one = std::exp(seed);
+        add_transitions(pairs, [&](int p){ return rates[N+p]; }, pop, one, f, add);
         f[N]=dq;f[N+1]=sfactor*dspin+qfactor*dq;
         for(int i=0;i<N;i++){
             if(raw)raw[i]=f[i];

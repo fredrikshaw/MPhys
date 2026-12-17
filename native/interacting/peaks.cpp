@@ -115,7 +115,8 @@ struct Rates {
             double M=-alpha0*srD,S=srD*(2*al*a-m[i])/(q*q);dq+=M;dspin+=S;
             add(N,i,M);add(N+1,i,sfactor*S+qfactor*M);
         }
-        add_transitions(pairs, [&](int p){ return gw(N+p,q); }, pop, f, add);
+        const double one = std::exp(seed);
+        add_transitions(pairs, [&](int p){ return gw(N+p,q); }, pop, one, f, add);
         double logq=std::log1p((q-baseq)/baseq),hrad=rp/(1+std::sqrt(1-.95*.95));
         for(const auto* ptr:active){
             const auto& c=*ptr;
@@ -125,13 +126,16 @@ struct Rates {
                 C*=hrad;
                 if(c.mout)C*=-al*(c.mout*y[N+1]+double(c.mout-refm)/refm);
             }
-            double vi=-C*pop[j]*pop[k],vj=-C*pop[i]*pop[k],vk=C*pop[i]*pop[j];
-            f[i]+=vi;f[j]+=vj;f[k]+=vk;
-            if(jac){add(i,j,vi);add(i,k,vi);add(j,i,vj);add(j,k,vj);add(k,i,vk);add(k,j,vk);}
+            const auto flux = add_scattering(i,j,k,C,c.horizon,c.mout,pop,one,f,add);
             if(c.horizon){
-                double event=vk*pop[k],M=alpha0*(E[i]+E[j]-E[k])*event,S=c.mout*event/(q*q)-2*a*M/q;
+                const double energy=alpha0*(E[i]+E[j]-E[k]);
+                const double M=energy*flux.events,S=c.mout*flux.events/(q*q)-2*a*M/q;
                 dq+=M;dspin+=S;
-                if(jac)for(int s:{i,j,k}){add(N,s,M);add(N+1,s,sfactor*S+qfactor*M);}
+                if(jac){
+                    for(int s:{i,j}){add(N,s,M);add(N+1,s,sfactor*S+qfactor*M);}
+                    const double dM=energy*flux.dlog_k,dS=c.mout*flux.dlog_k/(q*q)-2*a*dM/q;
+                    add(N,k,dM);add(N+1,k,sfactor*dS+qfactor*dM);
+                }
             }
         }
         f[N]=dq;f[N+1]=sfactor*dspin+qfactor*dq;

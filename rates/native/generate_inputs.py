@@ -19,6 +19,8 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('outdir', type=Path, nargs='?', default=RATES_DATA / 'native' / 'inputs')
     parser.add_argument('--transition-model', choices=multipoles.MODELS, default='multipole')
+    parser.add_argument('--historical', action='store_true',
+                        help='Export the previous stimulated-only tables for archive analysis')
     grid = parser.add_mutually_exclusive_group()
     grid.add_argument('--reach-grid', action='store_true',
                       help='Prepare input0 to input119 for the publication reach scans')
@@ -42,6 +44,7 @@ def main():
     si = sim.SelfInteractionRates(levels, 8, fa)
     manifest_path = sim.SI_DATA_DIR / 'channels_nmax_8.json'
     meta = {
+        'bose_enhancement': not args.historical, 'spectrum_order': 2,
         'alphas': alphas.tolist(), 'mass_exponents': list(exponents),
         'masses_solar': [10.**exponent for exponent in exponents],
         'fa_GeV': fa, 'spin': spin, 'levels': levels,

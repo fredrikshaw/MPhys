@@ -31,19 +31,49 @@ void read_gw_table(std::istream& in, const int (&n)[Count], int nt, int degree,
                 throw std::runtime_error("invalid GW coefficients");
 }
 
-// For a transition i -> j the occupation flux is C_ij eps_i eps_j.
-// The ODE variables are log eps, hence the two derivatives -C eps_j,
-// +C eps_i. The GW carries energy E_i-E_j and angular momentum m_i-m_j
-// from the cloud. No direct BH mass or spin source belongs in this term.
+// One particle has weight one = 1/(G M0^2) throughout an integration.
+// A GW event moves one cloud particle from i to j at rate
+// c eps_i (eps_j + one). These are derivatives of log occupations,
+// so the spontaneous source for j also contributes a diagonal Jacobian.
+// Energy and angular momentum are radiated without a direct horizon term.
 template <class Rate, class Increment>
 inline void add_transitions(const std::vector<std::array<int, 2>>& pairs,
-                            Rate rate, const double* pop, double* f, Increment add) {
+                            Rate rate, const double* pop, double one, double* f, Increment add) {
     for (std::size_t p=0; p<pairs.size(); ++p) {
         auto [i, j] = pairs[p];
-        double c = rate(p), vi = c*pop[i], vj = c*pop[j];
-        f[i] -= vj;
-        f[j] += vi;
+        const double c = rate(p), vi = c*pop[i], vj = c*pop[j];
+        const double source = vi*(one/pop[j]);
+        f[i] -= c*(pop[j]+one);
+        f[j] += vi + source;
         add(i, j, -vj);
-        add(j, i, vi);
+        add(j, i, vi + source);
+        add(j, j, -source);
     }
+}
+
+// For i+j -> k+X the bound daughter k has a spontaneous source when
+// X escapes or enters the hole with zero axial angular momentum. The
+// signed nonzero-m horizon coefficient is a net classical response and
+// does not specify separate forward and inverse quantum source rates.
+struct ScatteringFlux {
+    double events;
+    double dlog_k;  // derivative of events with respect to ln eps_k
+};
+
+template<class Increment>
+inline ScatteringFlux add_scattering(int i, int j, int k, double c, bool horizon,
+                                      int m_out, const double* pop, double one,
+                                      double* f, Increment add) {
+    const double quantum = (!horizon || m_out==0) ? one : 0.;
+    const double final_state = pop[k]+quantum;
+    const double vi = -c*pop[j]*final_state, vj = -c*pop[i]*final_state;
+    const double base = c*pop[i]*pop[j], source = base*(quantum/pop[k]);
+    const double vk = base + source;
+    f[i]+=vi; f[j]+=vj; f[k]+=vk;
+    // Accumulate per leg, including both losses for i==j. The logarithmic
+    // derivatives contain only the stimulated part for the daughter column.
+    add(i,j,vi); add(i,k,-c*pop[j]*pop[k]);
+    add(j,i,vj); add(j,k,-c*pop[i]*pop[k]);
+    add(k,i,vk); add(k,j,vk); add(k,k,-source);
+    return {base*final_state, base*pop[k]};
 }

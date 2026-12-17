@@ -34,25 +34,35 @@ def bundle_model(manifest):
     return model
 
 
-def sweep_tag(model):
+def physics(metadata):
+    """Old manifests and archives had only stimulated transitions and Bohr gaps."""
+    return dict(bose_enhancement=bool(metadata.get("bose_enhancement", False)),
+                spectrum_order=int(metadata.get("spectrum_order", 2)))
+
+
+def physics_suffix(bose_enhancement=False, spectrum_order=2):
+    return ("_bose" if bose_enhancement else "") + (f"_E{spectrum_order}" if spectrum_order != 2 else "")
+
+
+def sweep_tag(model, **options):
     """Keep historical sweep names and never reuse their trajectories for new rates."""
-    return 'sweep_end1e9yr' + ('' if model == 'legacy' else '_tr_' + model)
+    return 'sweep_end1e9yr' + ('' if model == 'legacy' else '_tr_' + model) + physics_suffix(**options)
 
 
-def paths(root, i, power, *, fa=FIXED_FA, transition_model='legacy'):
+def paths(root, i, power, *, fa=FIXED_FA, transition_model='legacy', **options):
     prefix = run_prefix(root, alpha=float(ALPHAS[i]), mass_solar=10.**power, fa_gev=fa,
-                        model='fixed', max_n=8, spin=SPIN, tag=sweep_tag(transition_model))
+                        model='fixed', max_n=8, spin=SPIN, tag=sweep_tag(transition_model, **options))
     return artifact(prefix, 'populations.npz'), artifact(prefix, 'run_settings.json')
 
 def run_one(i, power, args, fa):
     alpha, mass = float(ALPHAS[i]), 10.**power
-    archive, settings = paths(args.output, i, power, fa=fa, transition_model=args.transition_model)
+    archive, settings = paths(args.output, i, power, fa=fa, transition_model=args.transition_model, **args.physics)
     if archive.exists() and settings.exists():
         m=json.loads(settings.read_text())
-        if m.get('transition_model', 'legacy') != args.transition_model:
+        if m.get('transition_model', 'legacy') != args.transition_model or physics(m) != args.physics:
             raise ValueError(f'Transition model mismatch for {archive}')
         if m['status'] in ('complete','physical_stop','bosenova_threshold') or not args.retry:return m
-    directory=args.work / args.transition_model / f'm{power}_a{i:02d}'; directory.mkdir(parents=True,exist_ok=True)
+    directory=args.work / (args.transition_model+physics_suffix(**args.physics)) / f'm{power}_a{i:02d}'; directory.mkdir(parents=True,exist_ok=True)
     entry = args.alpha_inputs[i]
     infile = args.inputs / entry['input_file']
     if entry['alpha'] != alpha or hashlib.sha256(infile.read_bytes()).hexdigest() != entry['input_sha256']:
@@ -63,6 +73,8 @@ def run_one(i, power, args, fa):
     with (directory/'integration.log').open('w') as log:
         proc=subprocess.run(cmd,stdout=log,stderr=subprocess.STDOUT)
     report=json.loads((directory/'status.json').read_text())
+    if physics(report) != args.physics:
+        raise ValueError("The native binary and rate manifest use different physics")
     raw=directory/'trajectory.bin'
     if raw.stat().st_size % (35*8):raise ValueError('Unfinished binary record')
     a=np.memmap(raw,mode='r',dtype='<f8').reshape(-1,35)
@@ -79,7 +91,7 @@ def run_one(i, power, args, fa):
     elif st=='complete':raise RuntimeError('Solver endpoint mismatch')
     if archive.exists() and settings.exists() and json.loads(settings.read_text())['actual_end_years']>reached:return json.loads(settings.read_text())
     archive.parent.mkdir(parents=True,exist_ok=True);temp=archive.with_suffix('.tmp')
-    m=dict(transition_model=args.transition_model, input_sha256=entry['input_sha256'],
+    m=dict(**args.physics, transition_model=args.transition_model, input_sha256=entry['input_sha256'],
            alpha_0=alpha,initial_spin=SPIN,mass_solar=mass,fa_GeV=fa,max_n=8,
            include_truncation_levels=True,initial_axions_per_level=1,epsilon_seed=seed,
            requested_end_years=END,actual_end_years=reached,mu_eV=alpha/(mass*sim.M_SUN_PLANCK)*sim.HBAR_EV_S/sim.T_PL_S,
@@ -91,7 +103,7 @@ def run_one(i, power, args, fa):
     with temp.open('wb') as handle:
         np.savez_compressed(handle,fa_GeV=fa,LEVELS=LEVELS,t_years=t,tau=tau,ln_eps_all=logs,
                             eps_all=np.exp(logs),Mtil=q,astar=spin,alpha=alpha*q,
-                            **{key:m[key] for key in ('transition_model','input_sha256','alpha_0','mass_solar','mu_eV','initial_spin','epsilon_seed','actual_end_years','requested_end_years','actual_status','time_unit_years')})
+                            **{key:m[key] for key in ('transition_model','bose_enhancement','spectrum_order','input_sha256','alpha_0','mass_solar','mu_eV','initial_spin','epsilon_seed','actual_end_years','requested_end_years','actual_status','time_unit_years')})
     with np.load(temp,allow_pickle=False) as saved:
         if not np.array_equal(saved['ln_eps_all'],logs):raise RuntimeError('Population roundtrip failed')
     temp.replace(archive);m['archive_sha256']=hashlib.sha256(archive.read_bytes()).hexdigest()
@@ -112,6 +124,7 @@ def main(*, free):
     args=p.parse_args();args.work.mkdir(parents=True,exist_ok=True)
     manifest=json.loads((args.inputs/'manifest.json').read_text())
     args.transition_model = bundle_model(manifest)
+    args.physics = physics(manifest)
     args.alpha_inputs = manifest['alpha_inputs']
     if manifest['alphas'] != ALPHAS.tolist():
         p.error("This sweep needs the original 10-point alpha grid; see native/README.md for custom comparisons.")

@@ -82,7 +82,8 @@ struct Rates {
             double M=-alpha0*srD,S=srD*(2*al*a-m[i])/(q*q);dq+=M;dspin+=S;
             add(N,i,M);add(N+1,i,sfactor*S+qfactor*M);
         }
-        add_transitions(pairs, [&](int p){ return gw(N+p,q); }, pop, f, add);
+        const double one = std::exp(seed);
+        add_transitions(pairs, [&](int p){ return gw(N+p,q); }, pop, one, f, add);
         f[N]=dq;f[N+1]=sfactor*dspin+qfactor*dq;
         for(int i=0;i<N;i++){
             if(raw)raw[i]=f[i];
@@ -152,7 +153,7 @@ int main(int argc,char**argv){
     };
     auto status=[&](){
         traj.flush();std::ofstream f(out/"status.json.tmp");
-        f<<std::setprecision(17)<<"{\"status\":\""<<reason<<"\",\"end_years\":"<<last_time*r.unit<<",\"end_tau\":"<<last_time<<",\"accepted_steps\":"<<steps<<",\"samples\":"<<samples<<",\"time_unit_years\":"<<r.unit<<",\"mass_ratio\":"<<last[N]<<",\"spin\":"<<last[N+1]<<",\"max_bosenova_ratio\":"<<last_ratio<<",\"restarts\":"<<restarts<<"}\n";
+        f<<std::setprecision(17)<<"{\"bose_enhancement\":true,\"spectrum_order\":2,\"status\":\""<<reason<<"\",\"end_years\":"<<last_time*r.unit<<",\"end_tau\":"<<last_time<<",\"accepted_steps\":"<<steps<<",\"samples\":"<<samples<<",\"time_unit_years\":"<<r.unit<<",\"mass_ratio\":"<<last[N]<<",\"spin\":"<<last[N+1]<<",\"max_bosenova_ratio\":"<<last_ratio<<",\"restarts\":"<<restarts<<"}\n";
         f.close();fs::rename(out/"status.json.tmp",out/"status.json");
     };
     write(0,state.data());status();

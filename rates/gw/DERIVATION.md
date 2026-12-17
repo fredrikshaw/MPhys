@@ -61,7 +61,7 @@ Angular integration makes the distinct multipoles orthogonal. The two odd-parity
 
 ## Coupled evolution
 
-For one line write the power as $G\mu^4 C\alpha^p N_aN_b$ with $p=8$ or $10$. A single transition emits the level energy difference. Dividing the power by $\omega_{ab}$ gives the transition count per unit time. For $q=M/M_0$, $\epsilon_i=N_i/(GM_0^2)$, $\tau=\mu t$ and $\alpha=\alpha_0 q$,
+For a highly occupied pair at Bohr order write the power as $G\mu^4 C\alpha^p N_aN_b$ with $p=8$ or $10$. A single transition emits the level energy difference. Dividing the power by $\omega_{ab}$ gives the transition count per unit time. For $q=M/M_0$, $\epsilon_i=N_i/(GM_0^2)$, $\tau=\mu t$ and $\alpha=\alpha_0 q$,
 
 $$
 \Gamma_{ab}=\frac{P_{ab}}{\omega_{ab}N_a N_b}
@@ -73,16 +73,16 @@ $$
 The stored column `T_prefactor` equals $C/k$. The instantaneous mass ratio is evaluated during integration. For each downward pair the solver applies
 
 $$
-\epsilon_a'=-T_{ab}\epsilon_a\epsilon_b,\qquad
-\epsilon_b'=+T_{ab}\epsilon_a\epsilon_b,
+\epsilon_a'=-T_{ab}\epsilon_a(\epsilon_b+\epsilon_1),\qquad
+\epsilon_b'=+T_{ab}\epsilon_a(\epsilon_b+\epsilon_1),
 $$
 
-where primes now mean $d/d\tau$. Equivalently the log-occupation drifts are $-T_{ab}\epsilon_b$ and $+T_{ab}\epsilon_a$. These terms conserve particle count away from numerical floors. The escaping radiation carries energy $\omega_{ab}$ and signed angular momentum $m_a-m_b$ per event. The transitions affect black-hole mass and spin indirectly through the changed populations and their horizon fluxes. Adding a second direct horizon torque would count the same transfer twice. No spontaneous $+1$ prescription is introduced. The simulation keeps its existing seed and stimulated-emission convention.
+where primes now mean $d/d\tau$. Equivalently the log-occupation drifts are $-T_{ab}(\epsilon_b+\epsilon_1)$ and $+T_{ab}\epsilon_a(1+\epsilon_1/\epsilon_b)$. These terms conserve particle count away from numerical floors. The escaping radiation carries energy $\omega_{ab}$ and signed angular momentum $m_a-m_b$ per event. The transitions affect black-hole mass and spin indirectly through the changed populations and their horizon fluxes. Adding a second direct horizon torque would count the same transfer twice. The [Bose update](../../PHYSICS_UPDATES.md) uses $\epsilon_1=1/(GM_0^2)$ when a physical mass is supplied. Set $\epsilon_1=0$ in the equations above to recover the former stimulated-only convention.
 
 For a like-for-like comparison the historical transition strain convention is retained,
 
 $$
-h^2_{\rm tr} = 8 (GM_0/d)^2 T_{ab}\epsilon_a\epsilon_b/(\omega_{ab}/\mu).
+h^2_{\rm tr} = 8 (GM_0/d)^2 T_{ab}\epsilon_a(\epsilon_b+\epsilon_1)/(\omega_{ab}/\mu).
 $$
 
 This is the project's amplitude convention, distinct from a sky-averaged RMS convention. The peak scan uses the frequency at the measured peak and the contiguous amplitude FWHM. Detector reach uses the original SNR 8 threshold, one-year cap, and detector ring-up veto. A resolved peak before a burst stop is a measurement over that interval. Later peaks remain unknown.

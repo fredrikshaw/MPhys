@@ -151,7 +151,10 @@ class SelfInteractionRates:
     recomputed; tables were generated at a*=0.95. No cloud self-gravity,
     3->1 relativistic emission, or mean-field frequency shift is added here.
     """
-    def __init__(self, levels, max_n, fa_GeV, data_dir=None, bounds='julia'):
+    def __init__(self, levels, max_n, fa_GeV, data_dir=None, bounds='julia', *, one_axion_epsilon=0.):
+        self.one = float(one_axion_epsilon)
+        if not np.isfinite(self.one) or self.one < 0:
+            raise ValueError("Invalid one-axion normalization")
         self.levels = levels
         self.fa_GeV = float(fa_GeV)
         if self.fa_GeV <= 0 or np.isnan(self.fa_GeV):
@@ -199,6 +202,9 @@ class SelfInteractionRates:
         self.m_arr = np.array([s[2] for s in levels], dtype=float)
         self.m_out = (self.m_arr[self.indices[:, 0]]+self.m_arr[self.indices[:, 1]]
                       -self.m_arr[self.indices[:, 2]])
+        # Only forward channels have an unambiguous Bose final state.
+        # Signed rotating-horizon coefficients combine opposite directions.
+        self.spontaneous = (~self.is_horizon) | (self.m_out == 0)
         width = max(map(len, grids))
         count = len(levels)
         self.grid = np.full((self.n_channels, width), np.inf)
@@ -268,7 +274,14 @@ class SelfInteractionRates:
         if not self.enabled:
             return np.zeros(count), np.zeros(4), np.zeros((count, count)), np.zeros((2, count))
         coefficients = self.coefficients(alpha_0*q, q, spin)
+        # Event = C ε_i ε_j (ε_k + ε₁). In log variables the outgoing
+        # factor has derivative ε_k/(ε_k + ε₁), not 1. The same event
+        # enters all cloud and horizon fluxes, including i=j multiplicities.
         sums = logs[self.indices].sum(axis=1)
+        if self.one:
+            daughter = self.indices[:, 2]
+            extra = np.where(self.spontaneous, self.one / np.exp(logs[daughter]), 0.)
+            sums += np.log1p(extra)
         values = (self.entry_signs*coefficients[self.entry_channels]
                   *np.exp(np.clip(sums[self.entry_channels]-logs[self.entry_rows], -745, 650)))
         B = sparse.coo_matrix((values, (self.entry_rows, self.entry_channels)),
@@ -283,9 +296,14 @@ class SelfInteractionRates:
         flux = np.array([dq_event[h].sum(), dj_event[h].sum(),
                          dq_event[~h].sum(), dj_event[~h].sum()])
         if with_jacobian:
-            jac = (B @ self.A.T).toarray()-np.diag(drift)
-            bh_jac = np.vstack([np.asarray(self.A @ np.where(h, dq_event, 0)).ravel(),
-                                np.asarray(self.A @ np.where(h, dj_event, 0)).ravel()])
+            derivatives = self.A
+            if self.one:
+                correction = sparse.coo_matrix((extra / (1 + extra), (daughter, self.row)),
+                                                shape=self.A.shape)
+                derivatives = self.A - correction
+            jac = (B @ derivatives.T).toarray()-np.diag(drift)
+            bh_jac = np.vstack([np.asarray(derivatives @ np.where(h, dq_event, 0)).ravel(),
+                                np.asarray(derivatives @ np.where(h, dj_event, 0)).ravel()])
         else:
             jac = np.zeros((count, count)); bh_jac = np.zeros((2, count))
         return drift, flux, jac, bh_jac
@@ -322,8 +340,8 @@ def gamma_tilde_sr(alpha, astar, n=2, l=1, m=1, allow_absorption=True):
 class DimensionlessResults:
     """Dimensionless solution with an explicit initial-seed convention.
 
-    axion_count seeds bind the trajectory to seed_mass_solar. Fixed-epsilon
-    seeds remain mass-rescalable at fixed alpha_0, spin and fa/M_pl.
+    Physical-count seeds and all runs with a Bose source are mass-bound.
+    A fixed epsilon without a mass remains rescalable (stimulated limit).
 
     tau = mu*t, Mtil = M/M_initial, eps = N/(G*M_initial**2).
     ann_coeff_all and tr_coeff_matrix are G*M_initial**2 * Gamma/mu,
@@ -372,6 +390,7 @@ class DimensionlessResults:
     output_sampling: str = 'accepted solver endpoints'
     early_step_efolds: float = 0.0
     seed_mode: str = 'fixed_epsilon'          # legacy schema-3 default
+    one_axion_epsilon: float = 0.0  # zero for historical or scale-free trajectories
     seed_mass_solar: float = 0.0             # zero means not mass-bound
     initial_axions_per_level: float = 0.0    # requested count, only in axion_count mode
     reference_mass_solar: float = 0.0        # initial mass supplied, including for fixed epsilon
@@ -598,8 +617,8 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
 
     By default every level starts with one axion: pass M_BH_solar to set
     epsilon_seed=1/(M_BH_solar*M_SUN_PLANCK)^2. initial_axions changes that
-    count. An explicit epsilon_seed instead selects the old fixed-epsilon,
-    mass-rescalable experiment. Growth delays and competition depend on it. tau_end optionally supplies an
+    count. A fixed epsilon_seed with an explicit mass still uses the one-particle
+    source at that mass. Omit the mass for the stimulated-only, rescalable limit. Growth delays and competition depend on it. tau_end optionally supplies an
     explicit end time in tau=mu*t, which disables automatic continuation.
     Otherwise a growth window is followed by annihilation-tail integration
     until significant levels with annihilation channels (peak >= 1e-6 of
@@ -622,6 +641,9 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
         _positive_finite('early_step_efolds', early_step_efolds)
     epsilon_seed, seed_mode, seed_mass_solar, initial_axions_per_level = resolve_initial_seed(
         M_BH_solar=M_BH_solar, epsilon_seed=epsilon_seed, initial_axions=initial_axions)
+    # A fixed initial epsilon need not represent one particle. At a
+    # specified M0 the Bose source always uses the actual one-particle unit.
+    one = 0. if M_BH_solar is None else (float(M_BH_solar)*M_SUN_PLANCK)**-2
     automatic_end = tau_end is None
     if np.isfinite(fa_GeV) and tau_end is None:
         raise ValueError('Self-interacting runs require explicit tau_end: an annihilation-only tail estimate is not valid.')
@@ -641,7 +663,7 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
 
     levels = _si_level_list(max_n, include_truncation_levels)
     count = len(levels)
-    si = SelfInteractionRates(levels, max_n, fa_GeV, data_dir=data_dir, bounds=rate_bounds)
+    si = SelfInteractionRates(levels, max_n, fa_GeV, data_dir=data_dir, bounds=rate_bounds, one_axion_epsilon=one)
     si.check_coverage(alpha_0)
     log_floor = np.log(EPS_FLOOR)
     print(f'Self-interaction channels: {si.n_channels}; fa={fa_GeV:g} GeV; '
@@ -649,7 +671,7 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
     m_arr = np.array([m for n, l, m in levels])
 
     ann_available = {(n, l): _check_ann_available(n, l) for n, l, m in levels}
-    transitions = TransitionNetwork(levels, transition_model)
+    transitions = TransitionNetwork(levels, transition_model, one)
     pairs = transitions.pairs
 
     @lru_cache(maxsize=128)
@@ -727,7 +749,7 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
 
         jac = np.zeros((count+2, count+2))
         jac[np.arange(count), np.arange(count)] = -ann_rates(q)*deps
-        transitions.add_log_jacobian(jac, deps, tr_rates(q))
+        transitions.add_log_jacobian(jac, eps, tr_rates(q))
         spin_factor = 2.0*alpha*spin-m_arr
         jac[count, :count] = -alpha_0*sr*deps
         jac[count+1, :count] = sr*deps*spin_factor/q**2
@@ -959,7 +981,7 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
         w_tr[p] = alpha**2/2.0*delta_n
         w_tr_initial[p] = alpha_0**2/2.0*delta_n
         # Preserve the existing simulation's transition-strain prefactor.
-        h_tr[p] = np.sqrt(eps[i])*np.sqrt(eps[j])*np.sqrt(8.0*tr[p]/w_tr[p])
+        h_tr[p] = np.sqrt(eps[i])*np.sqrt(eps[j] + one)*np.sqrt(8.0*tr[p]/w_tr[p])
 
     print(f"Integration complete: {len(tau)} samples; "
           f"M/M_initial={q[-1]:.6f}, a_star={spin[-1]:.6f}")
@@ -969,7 +991,7 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
     if sol.status == 1:
         warnings.warn(termination_reason, RuntimeWarning)
     return DimensionlessResults(
-        seed_mode=seed_mode, seed_mass_solar=seed_mass_solar,
+        seed_mode=seed_mode, seed_mass_solar=seed_mass_solar, one_axion_epsilon=one,
         initial_axions_per_level=initial_axions_per_level,
         reference_mass_solar=float(M_BH_solar or 0.0),
         output_samples_per_decade=float(samples_per_decade),
@@ -995,14 +1017,17 @@ def to_physical(results: DimensionlessResults, M_BH_solar: float,
                 r_kpc: float = 1.0):
     """Convert a saved/in-memory solution without integrating again.
 
-    One-axion/fixed-count trajectories require their recorded initial mass.
-    For explicit fixed-epsilon trajectories, alpha_0 stays fixed, N scales
+    Trajectories with a Bose source require the recorded initial mass.
+    For mass-free fixed-epsilon trajectories, alpha_0 stays fixed, N scales
     as mass**2, time as mass, strain as mass/distance and frequency as 1/mass. Frequencies in peak tables use initial alpha, as before.
     """
     if not isinstance(results, DimensionlessResults):
         raise TypeError("to_physical expects a DimensionlessResults object")
     _positive_finite('M_BH_solar', M_BH_solar)
     _positive_finite('r_kpc', r_kpc)
+    if results.one_axion_epsilon and not np.isclose(
+            results.one_axion_epsilon, (float(M_BH_solar)*M_SUN_PLANCK)**-2, rtol=1e-12, atol=0):
+        raise ValueError("Bose-enhanced trajectories depend on initial mass. Rerun at the requested mass.")
     if results.seed_mode == 'axion_count' and not np.isclose(M_BH_solar,results.seed_mass_solar,rtol=1e-12,atol=0):
         raise ValueError(f'This trajectory starts with {results.initial_axions_per_level:g} axion(s) per level at {results.seed_mass_solar:g} solar masses. Rerun at the requested mass to preserve that seed; mass rescaling is only available for explicit fixed-epsilon experiments.')
     M0 = M_BH_solar*M_SUN_PLANCK
@@ -1093,6 +1118,8 @@ def _solution_prefix(results, root=DATA_ROOT, *, mass_solar=None):
     tag = f'{seed}_abs{int(results.include_absorption)}_closure{int(results.include_truncation_levels)}'
     if results.transition_model != "legacy":
         tag += "_tr_" + results.transition_model
+    if results.one_axion_epsilon:
+        tag += "_bose"
     return run_prefix(root, alpha=results.alpha_0, mass_solar=mass_solar, fa_gev=results.fa_GeV,
                       max_n=results.max_n, spin=results.a_star_0, tag=tag)
 
@@ -1101,7 +1128,7 @@ def save_dimensionless(results, filepath=None, *, output_dir=DATA_ROOT):
     """Save a dimensionless self-interacting NPZ (schema 4), including the seed convention and reference mass.
 
     Accepts either DimensionlessResults or a converted SimulationResults.
-    Physical-count seeds record their initial mass; explicit-epsilon seeds remain mass-rescalable.
+    Only zero-source, mass-free fixed-epsilon trajectories remain rescalable.
     """
     if filepath is None:
         filepath = artifact(_solution_prefix(results, output_dir), 'evolution.npz')
@@ -1114,6 +1141,7 @@ def save_dimensionless(results, filepath=None, *, output_dir=DATA_ROOT):
         filepath = Path(str(filepath)+'.npz')
     filepath.parent.mkdir(parents=True, exist_ok=True)
     arrays = dict(vars(results))
+    arrays['bose_enhancement'] = bool(results.one_axion_epsilon)
     arrays['schema_version'] = 4
     arrays['alpha'] = results.alpha
     arrays['LEVELS'] = np.asarray(results.LEVELS, dtype=int)
@@ -1130,15 +1158,17 @@ def save_dimensionless(results, filepath=None, *, output_dir=DATA_ROOT):
         ('Dimensionless self-interacting BHSR solution (schema 4)\n'
         f'alpha_0={results.alpha_0!r}, a_star_0={results.a_star_0!r}, '
         f'max_n={results.max_n}, epsilon_seed={results.epsilon_seed!r}\n'
-        f'transition_model={results.transition_model}\n') +
+        f'transition_model={results.transition_model}\n'
+        f'one_axion_epsilon={results.one_axion_epsilon!r} (zero disables spontaneous terms)\n') +
         (f'Initial seed: {results.initial_axions_per_level:g} axion(s) per level at {results.seed_mass_solar:g} solar masses; rerun for a different mass.\n'
          if results.seed_mode == 'axion_count' else
-         'Initial seed: explicit fixed epsilon; the physical initial count changes under mass rescaling.\n') +
+         ('Fixed initial epsilon with a physical Bose source. Rerun at each mass.\n'
+          if results.one_axion_epsilon else 'Scale-free initial epsilon. Physical initial count changes under mass rescaling.\n')) +
         f'fa_GeV={results.fa_GeV!r}; hold fa/M_pl fixed under mass rescaling.\n'
         'tau=mu*t; q=M/M_initial; epsilon=N/(G*M_initial**2).\n'
         'Load with load_dimensionless(path), then to_physical(solution, M_solar).\n'
         'Or use rescale_to_mass(path, M_solar, r_kpc=1.0) for a dictionary.\n'
-        'Only for explicit fixed-epsilon seeds: at fixed alpha_0 and spin, N scales as M**2, t as M, '
+        'Only with scale-free fixed epsilon and zero one_axion_epsilon, at fixed alpha_0 and spin, N scales as M**2, t as M, '
         'h as M/d, frequency and axion mass as 1/M.\n', encoding='utf-8')
     print(f'Dimensionless results saved to {filepath}')
     return str(filepath)
@@ -1157,7 +1187,7 @@ def load_dimensionless(filepath):
                 fields[name] = definition.default
             else:
                 raise ValueError(f'Missing required archive field: {name}')
-    for name in ('a_star_0', 'alpha_0', 'epsilon_seed', 'astar_f', 'fa_GeV', 'output_samples_per_decade', 'output_max_log10_change', 'output_max_spin_change', 'early_step_efolds', 'seed_mass_solar', 'initial_axions_per_level', 'reference_mass_solar'):
+    for name in ('a_star_0', 'alpha_0', 'epsilon_seed', 'astar_f', 'fa_GeV', 'output_samples_per_decade', 'output_max_log10_change', 'output_max_spin_change', 'early_step_efolds', 'seed_mass_solar', 'initial_axions_per_level', 'reference_mass_solar', 'one_axion_epsilon'):
         fields[name] = float(fields[name])
     for name in ('max_n', 'active_levels_t0', 'solver_accepted_steps', 'solver_function_evaluations'):
         fields[name] = int(fields[name])
@@ -1899,6 +1929,7 @@ def export_run_results(dim, args, out=None, *, save_evolution=True, settings_fil
         'archive_filename':archive_name,
           'start_years':start_years, 'requested_start_years':requested_start, 'plot_start_auto':requested_start is None,
         'seed':dim.epsilon_seed, 'seed_mode':dim.seed_mode,
+        'one_axion_epsilon':dim.one_axion_epsilon, 'bose_enhancement':bool(dim.one_axion_epsilon),
         'seed_mass_solar':dim.seed_mass_solar,
         'requested_initial_axions_per_level':dim.initial_axions_per_level,
         'actual_initial_axions_per_level':float(result.N_all[0,0]),

@@ -34,6 +34,11 @@ static void emit(const Rates &r, double mass, int ia, const std::string &strengt
             const auto& row=trajectory[p];
             double logpop=row[i+1]+row[j+1];
             if(logpop<maxpop-60 || !eligible(p)){ h[p]=0; continue; }
+            // Keep the existing one-particle observability cut. On eligible
+            // samples the GW daughter factor lies in [1,2], so the preceding
+            // 60-log-unit pruning cannot remove a half-height crossing.
+            if (i!=j && row[j+1]-r.seed<37.)
+                logpop+=std::log1p(std::exp(r.seed-row[j+1]));
             double q=row[N+1],a=r.alpha0*q;
             double omega=i==j?2-a*a/(ni*ni):.5*a*a*(1./(nj*nj)-1./(ni*ni));
             h[p]=unit*std::exp(0.5*logpop)*std::sqrt(8*r.gw(c,q)/omega);

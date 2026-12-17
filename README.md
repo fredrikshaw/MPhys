@@ -2,6 +2,8 @@
 
 This repository contains the occupation and spin evolution, gravitational-wave calculations, detector reach and PBH merger model used for the MPhys project. The [string axiverse mass distributions](string_axiverse/mass_distributions/README.md) form a separate workflow with optional dependencies.
 
+See [Physics updates](PHYSICS_UPDATES.md) for the evolution equations, archive conventions and validation.
+
 ## Start here
 
 Use Python 3.11 or later. From a clone or an extracted source archive, run the following in the repository root.

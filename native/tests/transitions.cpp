@@ -17,7 +17,7 @@ int main() {
     read_gw_table(source, n, 2, 1, pairs, polys);
     const double pop[N]={3,5,7};
     double f[N+2]{}, jac[N][N]{};
-    add_transitions(pairs, [&](int p){return polys[N+p][0];}, pop, f,
+    add_transitions(pairs, [&](int p){return polys[N+p][0];}, pop, 0., f,
                     [&](int i,int j,double v){jac[i][j]+=v;});
     // 544 -> 322 has flux 42 and 322 -> 211 has flux 45.
     assert(f[0]*pop[0]==-3 && f[1]*pop[1]==45 && f[2]*pop[2]==-42);
@@ -29,6 +29,38 @@ int main() {
         angular+=m[i]*f[i]*pop[i];
     }
     assert(number==0 && angular==-(2*42+45));
+
+    // The daughter is below one particle. The spontaneous source keeps
+    // the population flux finite and the two occupation changes equal.
+    {
+        const double pop[N] = {2., .25, 3.};
+        double drift[N]{}, derivative[N][N]{};
+        add_transitions({{0,1}}, [](int){return 2.;}, pop, 1., drift,
+                        [&](int i,int j,double d){derivative[i][j]+=d;});
+        assert(drift[0]*pop[0]==-5 && drift[1]*pop[1]==5);
+        assert(derivative[0][1]==-.5 && derivative[1][0]==20 && derivative[1][1]==-16);
+    }
+    for (bool horizon : {false,true}) for (int m_out : {0,1}) {
+        const double pop[N]={2.,3.,.25};
+        double drift[N]{}, derivative[N][N]{};
+        const double c = (horizon && m_out) ? -2. : 2.;
+        const double expected = (horizon && m_out) ? -3. : 15.;
+        auto flux=add_scattering(0,1,2,c,horizon,m_out,pop,1.,drift,
+                       [&](int i,int j,double d){derivative[i][j]+=d;});
+        assert(flux.events==expected && flux.dlog_k==c*2*3*.25);
+        assert(drift[0]*pop[0]==-expected && drift[1]*pop[1]==-expected);
+        assert(drift[2]*pop[2]==expected && derivative[0][2]==-c*3*.25);
+        assert(derivative[2][0]==drift[2] && derivative[2][1]==drift[2]);
+        assert(derivative[2][2]==((horizon && m_out) ? 0. : -48.));
+    }
+    {
+        const double pop[N]={2.,3.,.25};
+        double drift[N]{}, derivative[N][N]{};
+        auto flux=add_scattering(0,0,2,1.,true,0,pop,1.,drift,
+                       [&](int i,int j,double d){derivative[i][j]+=d;});
+        assert(flux.events==5 && drift[0]*pop[0]==-10 && drift[2]*pop[2]==5);
+        assert(derivative[2][0]==40 && derivative[0][0]==-5);
+    }
 
     for (const char* input : {"2 0 2 0", "0 1 0 2", "2 -1 0 1", "3 0 0 1", "2 0 0 1"}) {
         // Duplicate, upward, out-of-range, missing coefficients, respectively.

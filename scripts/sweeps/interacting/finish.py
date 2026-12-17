@@ -7,7 +7,7 @@ from pathlib import Path
 from collections import Counter
 
 import numpy as np
-from pbh_sr.evolution.native_grid import ALPHAS, EXPONENTS, bundle_model, paths
+from pbh_sr.evolution.native_grid import ALPHAS, EXPONENTS, bundle_model, paths, physics, physics_suffix
 
 parser = ArgumentParser(description=__doc__)
 parser.add_argument('root', type=Path, help="Run root containing fixed_fa_1e18GeV")
@@ -20,12 +20,13 @@ inputs=json.loads(args.manifest.read_text())
 model=bundle_model(inputs)
 if model != 'legacy':
     name += '_tr_' + model
+name += physics_suffix(**physics(inputs))
 rows=[];mass_summary=[];file_bytes=0
 for power in EXPONENTS:
     group=[]
     for i,alpha in enumerate(ALPHAS):
-        f,p=paths(root,i,power,transition_model=model);m=json.loads(p.read_text())
-        assert m.get('transition_model','legacy')==model
+        f,p=paths(root,i,power,transition_model=model,**physics(inputs));m=json.loads(p.read_text())
+        assert m.get('transition_model','legacy')==model and physics(m)==physics(inputs)
         if 'input_sha256' in m:
             assert m['input_sha256']==inputs['alpha_inputs'][i]['input_sha256']
         assert hashlib.sha256(f.read_bytes()).hexdigest()==m['archive_sha256']

@@ -11,7 +11,7 @@ import csv
 import hashlib
 import json
 from pathlib import Path
-from pbh_sr.evolution.native_grid import bundle_model, sweep_tag
+from pbh_sr.evolution.native_grid import bundle_model, sweep_tag, physics
 from pbh_sr.rates.multipoles import MODELS
 from pbh_sr.paths import PROJECT_ROOT, RUNS_DIR
 from pbh_sr.storage.run_storage import run_prefix, artifact
@@ -102,7 +102,7 @@ def peak_window(time, strain, eligible, peak):
 
 
 def archive_peaks(path, coupling, alpha, table, sim, all_episodes=False, *,
-                  transition_model='legacy', input_sha256=None):
+                  transition_model='legacy', input_sha256=None, options=None):
     levels, processes, q_lo, q_hi = table
     with np.load(path, allow_pickle=False) as archive:
         if str(archive.get('transition_model', 'legacy')) != transition_model:
@@ -114,6 +114,9 @@ def archive_peaks(path, coupling, alpha, table, sim, all_episodes=False, *,
                 str(archive['actual_status']) != 'complete' or
                 float(archive['initial_spin']) != .69):
             raise ValueError(f'Unexpected parameters/status in {path}')
+        archived = physics(archive)
+        if options is not None and archived != options:
+            raise ValueError(f'Physics mismatch for {path}')
         mass = float(archive['mass_solar'])
         time, mass_ratio, logs = (archive[key] for key in ('t_years', 'Mtil', 'ln_eps_all'))
         seed = float(archive['epsilon_seed'])
@@ -122,6 +125,7 @@ def archive_peaks(path, coupling, alpha, table, sim, all_episodes=False, *,
     if (not np.all(np.isfinite(logs)) or not np.all(np.abs(x) <= 1 + 1.e-10) or
             time[0] != 0 or np.any(np.diff(time) <= 0) or not np.isclose(time[-1], 1e9)):
         raise ValueError(f'Invalid saved grid in {path}')
+    one = (mass*sim.M_SUN_PLANCK)**-2 if archived["bose_enhancement"] else 0.
     seed_log = np.log(seed)
     eligible = logs >= seed_log + np.log1p(-1e-12)
     scale = mass * sim.M_SUN_PLANCK / sim.KPC_PLANCK
@@ -138,7 +142,8 @@ def archive_peaks(path, coupling, alpha, table, sim, all_episodes=False, *,
         rate = chebval(x, coefficients)
         if not np.all(rate > 0) or not np.all(omega > 0):
             raise ValueError(f'Invalid rate or frequency for {channel} in {path}')
-        h = scale * np.exp(0.5 * (logs[i] + logs[j])) * np.sqrt(8 * rate / omega)
+        source = np.exp(logs[i]) * (np.exp(logs[j]) + (one if i != j else 0.))
+        h = scale * np.sqrt(source) * np.sqrt(8 * rate / omega)
         both_eligible = eligible[i] & eligible[j]
         for rank, peak in enumerate(peak_indices(h, both_eligible, all_episodes), start=1):
             seed_limit = seed_log + np.log1p(1e-12)
@@ -171,10 +176,10 @@ def measure(runs_dir, rate_inputs, output, all_episodes=False):
         for coupling in ('1e18', 'inf'):
             for mass in manifest['masses_solar']:
                 prefix = run_prefix(runs_dir, alpha=alpha, mass_solar=mass, fa_gev=float(coupling),
-                                    model='fixed', max_n=8, spin=.69, tag=sweep_tag(model))
+                                    model='fixed', max_n=8, spin=.69, tag=sweep_tag(model, **physics(manifest)))
                 path = artifact(prefix, 'populations.npz')
                 batch = list(archive_peaks(path, coupling, alpha, table, sim, all_episodes,
-                                           transition_model=model, input_sha256=entry['input_sha256']))
+                                           transition_model=model, input_sha256=entry['input_sha256'], options=physics(manifest)))
                 key = coupling, alpha, batch[0]['mass_solar']
                 if key in seen or len({(r['kind'], r['channel']) for r in batch}) != len(table[1]):
                     raise ValueError(f'Duplicate archive or incomplete process set in {path}')
@@ -204,6 +209,8 @@ def main():
     parser.add_argument('--transition-model', choices=MODELS,
                         help='GW model for regenerated bundles. Defaults to multipole for new runs and legacy for older archives.')
     parser.add_argument('--rate-inputs', type=Path, help='Directory holding manifest.json and alpha_*.txt')
+    parser.add_argument('--historical', action='store_true',
+                        help='Regenerate pre-Bose rate tables for the original sweep archives')
     parser.add_argument('--episodes', action='store_true',
                         help='Also measure separate secondary peaks with at least one level above its seed')
     args = parser.parse_args()
@@ -213,10 +220,16 @@ def main():
         if not args.rate_inputs:
             generator = PROJECT_ROOT / 'rates' / 'native' / 'generate_inputs.py'
             model = args.transition_model
+            historical = args.historical
             if model is None:
-                pattern = 'fixed_fa_*GeV/M_*/*_sweep_end1e9yr_tr_multipole_populations.npz'
-                model = 'multipole' if any(args.runs_dir.glob(pattern)) else 'legacy'
-            subprocess.run([sys.executable, str(generator), str(folder), '--transition-model', model], check=True)
+                existing = sorted(args.runs_dir.glob('fixed_fa_*GeV/M_*/*_sweep_end1e9yr*_populations.npz'))
+                if not historical:
+                    historical = not any('_bose' in p.name for p in existing)
+                model = 'multipole' if any('_tr_multipole' in p.name and
+                    ('_bose' in p.name) != historical for p in existing) else 'legacy'
+            flags = ['--historical'] if historical else []
+            subprocess.run([sys.executable, str(generator), str(folder),
+                            '--transition-model', model, *flags], check=True)
         elif args.transition_model and args.transition_model != bundle_model(json.loads((folder / 'manifest.json').read_text())):
             parser.error('--transition-model disagrees with --rate-inputs')
         args.output_csv.parent.mkdir(parents=True, exist_ok=True)

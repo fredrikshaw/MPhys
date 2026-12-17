@@ -71,10 +71,6 @@
     "rates_data/self_interactions/provenance.json": "0e1edffa9c6cf9a9be22b67ab132952ddc21846df6d07eb8f29cfb0c96c103bc",
     "rates_data/self_interactions/channels_nmax_8.json": "8b7c434c8ba2a6feaa8501b65fc856a8ff10af794dfc926c950976627b648032",
     "src/pbh_sr/rates/ConvertedFunctions.py": "ce889535bd2656cfc3d2467a53f0b3e429fe0599356f40a738c9ac98541e688a",
-    "native/interacting/peaks.cpp": "2dbf1d568a06b5027375aef35edb98e853e92786d45427c3dd79fb766f1185aa",
-    "native/common/peaks.hpp": "807e0efb329e651840fd6df95932fdb7e607d894865650448c0c55e249744f92",
-    "native/common/transitions.hpp": "4a1610df8b0b7a0c44135bb5d5316dc509e5780fe8294b841cd811feae496bf1",
-    "native/common/burst_monitor.hpp": "993a1307e2ed9168fd78794be1c841938491ac13d2383ff9de7f2656f2474a0c",
     "data/reference/reach/pbhbounds_remnant_event_radius.csv": "8a14856d4a1bd1f491f4d4f0b272062e92368801c0acee095bf5d6993dab3aed",
     "data/reference/reach/interacting/band_edges.csv": "346168e0d733a6fa9fe52c94c00c3f3f891ea0cf30d4881d936ead57153d0868",
     "data/reference/reach/interacting-multipole/band_edges.csv": "b7f70e36de88d0d28d70209ddc9e4b1520a132ff0b99c01437c1619b3d507a07",
@@ -86,5 +82,12 @@
     "data/reference/reach/interacting-all-leading/band_edges.csv": "941a3f0d8bd73d7d427b2dce8e02bab21d8a7cc6b7d6cddb5b916c0a24893dd9",
     "data/reference/reach/interacting-all-leading/best_reach_by_mass.csv": "64227def8ac770bdde5adee0e53808495f7f3d967eaab9578d60967969438448",
     "data/reference/reach/interacting-all-leading/edge_sources.csv": "2c6e8a8e738bd94cf1f55d3e8baf567c0be704d7513caa4b37c4a939c18ebce5"
+  },
+  "solver_revision": "728c952",
+  "archived_source_sha256": {
+    "native/interacting/peaks.cpp": "2dbf1d568a06b5027375aef35edb98e853e92786d45427c3dd79fb766f1185aa",
+    "native/common/peaks.hpp": "807e0efb329e651840fd6df95932fdb7e607d894865650448c0c55e249744f92",
+    "native/common/transitions.hpp": "4a1610df8b0b7a0c44135bb5d5316dc509e5780fe8294b841cd811feae496bf1",
+    "native/common/burst_monitor.hpp": "993a1307e2ed9168fd78794be1c841938491ac13d2383ff9de7f2656f2474a0c"
   }
 }

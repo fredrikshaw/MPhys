@@ -63,10 +63,6 @@
     "src/pbh_sr/rates/ConvertedFunctions.py": "ce889535bd2656cfc3d2467a53f0b3e429fe0599356f40a738c9ac98541e688a",
     "rates_data/self_interactions/provenance.json": "0e1edffa9c6cf9a9be22b67ab132952ddc21846df6d07eb8f29cfb0c96c103bc",
     "data/reference/reach/pbhbounds_remnant_event_radius.csv": "8a14856d4a1bd1f491f4d4f0b272062e92368801c0acee095bf5d6993dab3aed",
-    "native/free/peaks.cpp": "4e216a9f5b540add044fc423d7a1a460f46d0aba7a862eecdbdea3131b9040a1",
-    "native/common/burst_monitor.hpp": "993a1307e2ed9168fd78794be1c841938491ac13d2383ff9de7f2656f2474a0c",
-    "native/common/peaks.hpp": "807e0efb329e651840fd6df95932fdb7e607d894865650448c0c55e249744f92",
-    "native/common/transitions.hpp": "4a1610df8b0b7a0c44135bb5d5316dc509e5780fe8294b841cd811feae496bf1",
     "data/reference/reach/multipole/band_edges.csv": "882fe933a4486635af1cbda8e6ab1876096222f73c61e02bff40659125f3298d",
     "data/reference/reach/multipole/best_reach_by_mass.csv": "948d59b476be4365d77d6757df86b1c33fc0e748e22f74a45a6d95e3e922d06c",
     "data/reference/reach/multipole/edge_sources.csv": "67254caec1c2e9e1b38520de0f032ac07296df693c5c9c0f4c5b4bb751b83e37",
@@ -76,5 +72,12 @@
     "data/reference/reach/all-leading/band_edges.csv": "0e753375668eab4fd1af570342af4aea5ce7d0b252aa65bd711a125453c1ad59",
     "data/reference/reach/all-leading/best_reach_by_mass.csv": "d53bcef93ab794ff9d87c8ee1e4759b9c19bf5aae43dbd3d0a3a23b71617fdde",
     "data/reference/reach/all-leading/edge_sources.csv": "f92f3965e69f6bd7bf40e4c9b221627c360c35ddb7563acd481c8c6160174be9"
+  },
+  "solver_revision": "728c952",
+  "archived_source_sha256": {
+    "native/free/peaks.cpp": "4e216a9f5b540add044fc423d7a1a460f46d0aba7a862eecdbdea3131b9040a1",
+    "native/common/burst_monitor.hpp": "993a1307e2ed9168fd78794be1c841938491ac13d2383ff9de7f2656f2474a0c",
+    "native/common/peaks.hpp": "807e0efb329e651840fd6df95932fdb7e607d894865650448c0c55e249744f92",
+    "native/common/transitions.hpp": "4a1610df8b0b7a0c44135bb5d5316dc509e5780fe8294b841cd811feae496bf1"
   }
 }

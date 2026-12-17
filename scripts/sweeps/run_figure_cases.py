@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 
 from pbh_sr.paths import RUNS_DIR
-from pbh_sr.evolution.native_grid import bundle_model
+from pbh_sr.evolution.native_grid import bundle_model, physics, physics_suffix
 from pbh_sr.evolution import self_interacting_superradiance as sim
 from pbh_sr.storage.run_storage import artifact, number, run_prefix
 
@@ -35,10 +35,10 @@ def input_bundle(folder, alpha):
         coefficients = np.array([next(source).split() for _ in range(len(levels) + len(pairs))], float)
     if levels != sim._si_level_list(8, True) or pairs != list(map(tuple, manifest["transition_pairs"])):
         raise ValueError(f"Level or transition ordering differs from {bundle}'s manifest")
-    return bundle, levels, pairs, coefficients, float(lo), float(hi), bundle_model(manifest)
+    return bundle, levels, pairs, coefficients, float(lo), float(hi), physics(manifest), bundle_model(manifest)
 
 
-def save_case(scratch, status, alpha, fa, end, levels, pairs, coefficients, lo, hi, transition_model):
+def save_case(scratch, status, alpha, fa, end, levels, pairs, coefficients, lo, hi, options, transition_model):
     raw = np.memmap(scratch / "trajectory.bin", dtype=np.float64, mode="r").reshape(-1, len(levels)+3)
     tau, logs, q, spin = raw[:, 0], raw[:, 1:-2].T, raw[:, -2], raw[:, -1]
     unit = MASS * sim.M_SUN_PLANCK * sim.T_PL_S / (alpha * sim.YEAR_S)
@@ -63,7 +63,9 @@ def save_case(scratch, status, alpha, fa, end, levels, pairs, coefficients, lo, 
     scale = MASS * sim.M_SUN_PLANCK / sim.KPC_PLANCK
     mu_eV = alpha / (MASS * sim.M_SUN_PLANCK) * sim.HBAR_EV_S / sim.T_PL_S
     log_min = np.log(seed) + np.log1p(-1e-12)
-    result = dict(transition_model=transition_model, LEVELS=levels, t_years=t, tau=tau, ln_eps_all=logs, Mtil=q, astar=spin,
+    if physics(status) != options:
+        raise RuntimeError("The native binary and rate manifest use different physics")
+    result = dict(**options, transition_model=transition_model, LEVELS=levels, t_years=t, tau=tau, ln_eps_all=logs, Mtil=q, astar=spin,
                   alpha=alpha*q, alpha_0=alpha, fa_GeV=fa, mass_solar=MASS, initial_spin=SPIN,
                   mu_eV=mu_eV, epsilon_seed=seed, time_unit_years=unit, distance_kpc=1.,
                   requested_end_years=end, actual_end_years=float(t[-1]), actual_status=status["status"])
@@ -78,7 +80,8 @@ def save_case(scratch, status, alpha, fa, end, levels, pairs, coefficients, lo, 
     i, j = levels.index((6,4,4)), levels.index((5,4,4))
     w = (alpha*q)**2 / 2 * (1/25 - 1/36)
     rate = np.polynomial.chebyshev.chebval(x, coefficients[len(levels) + pairs.index((i,j))])
-    result["h_644_to_544_1kpc"] = scale * np.exp((logs[i]+logs[j])/2) * np.sqrt(8*rate/w)
+    one = seed if options["bose_enhancement"] else 0.
+    result["h_644_to_544_1kpc"] = scale * np.sqrt(np.exp(logs[i])*(np.exp(logs[j])+one)) * np.sqrt(8*rate/w)
     result["f_644_to_544_Hz"] = w * mu_eV / (2*np.pi*sim.HBAR_EV_S)
     result["both_at_least_one_axion"] = (logs[i] >= log_min) & (logs[j] >= log_min)
     # The multi-million-sample low-alpha runs can exceed system RAM.
@@ -179,7 +182,7 @@ def main():
         bundle, *parameters = input_bundle(args.inputs, alpha)
         for fa in args.fa:
             prefix = run_prefix(args.output, alpha=alpha, mass_solar=MASS, fa_gev=fa,
-                                max_n=8, spin=SPIN, tag=tag)
+                                max_n=8, spin=SPIN, tag=tag+physics_suffix(**parameters[-2]))
             archive = artifact(prefix,"populations.npz")
             settings = artifact(prefix,"run_settings.json")
             prefix.parent.mkdir(parents=True, exist_ok=True)
@@ -199,6 +202,7 @@ def main():
                                 requested_end_years=args.end_years, actual_end_years=status["end_years"],
                                 status=status["status"], archive_filename=archive.name)
                 metadata["transition_model"] = parameters[-1]
+                metadata.update(parameters[-2])
                 metadata["burst_policy"] = args.burst_policy
                 metadata["input_sha256"] = hashlib.sha256(bundle.read_bytes()).hexdigest()
                 metadata["solver_sha256"] = hashlib.sha256(args.solver.read_bytes()).hexdigest()

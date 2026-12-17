@@ -29,13 +29,35 @@ struct BurstMonitor {
         top[i]=y[i];top_at[i]=t;falling[i]=false;
         return true;
     }
+    // A changing mean occupation can masquerade as a decaying peak. Use
+    // peak-to-trough excursions in log N, not the absolute crest heights.
+    // Compare the median of the first and last thirds, and also the
+    // recent slope, so a transient that has just started damping survives.
+    static bool damping(const std::vector<Rebound>& h, std::size_t window=17) {
+        const auto n=std::min(window,h.size());
+        if(n<3) return false;
+        const auto first=h.size()-n;
+        auto size=[&](std::size_t i){return h[i].crest-h[i].trough;};
+        auto median=[&](std::size_t start,std::size_t width){
+            std::array<double,17> values{};
+            for(std::size_t i=0;i<width;++i) values[i]=size(start+i);
+            std::sort(values.begin(),values.begin()+width);
+            return .5*(values[(width-1)/2]+values[width/2]);
+        };
+        const auto width=std::max<std::size_t>(1,n/3);
+        const double early=median(first,width), late=median(h.size()-width,width);
+        if(late < .99*early) return true;
+        const auto i=h.size()-1;
+        return size(i)<size(i-1) && size(i-1)<size(i-2) && size(i)<.995*size(i-2);
+    }
+
     // A scan may stop at an earlier, explicitly marked window. Require
     // five similar periods in a single level and at least another 32 of
     // those periods before the requested endpoint. Do not assume a steady
     // amplitude, spin or continuation beyond the observed cycles.
     bool repeated(int level, double target, unsigned rebounds=6) const {
         const auto& h = recent[level];
-        if (rebounds < 2 || h.size() < rebounds) return false;
+        if (rebounds < 2 || h.size() < rebounds || damping(h,rebounds)) return false;
         double low = INFINITY, high = 0;
         for (auto k = h.size() - rebounds + 1; k < h.size(); ++k) {
             const double period = h[k].top_time - h[k-1].top_time;
@@ -58,7 +80,7 @@ struct BurstMonitor {
                     event.crest-event.trough >= std::log(10.))
                     ++count_here;
             }
-            if (count_here >= 3 && ++levels >= 3) return true;
+            if (count_here >= 3 && !damping(h,count_here) && ++levels >= 3) return true;
         }
         return false;
     }
@@ -94,7 +116,7 @@ struct BurstMonitor {
         }
         std::sort(early.begin(),early.end());std::sort(late.begin(),late.end());
         excursion_ratio=(late[1]+late[2])/(early[1]+early[2]);
-        return excursion_ratio>=.9 && low>0 && high<1.4*low && large-small<.1*std::log(10.)
+        return !damping(h) && low>0 && high<1.4*low && large-small<.1*std::log(10.)
             && maxspin-minspin<1.6e-6 && (target-b.time)/last_period>4096
             && estimated_seconds>30.;
     }

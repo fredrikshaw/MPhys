@@ -12,6 +12,12 @@ For quartic scattering $i+j\to k+X$ the forward event rate is $C\epsilon_i\epsil
 
 Annihilation has no final bound daughter. The original one-axion initialization and signed linear superradiant growth are retained. These changes reduce a known dependence on the log-occupation floor without guaranteeing convergence in every mode. Explicit mass-independent experiments without a physical mass have no defined one-quantum scale and retain the stimulated-only convention. Archives carry their physical settings. Use the original code revision for old native restart checkpoints.
 
+## 2. Let damped oscillations settle
+
+The solver measures crest-to-trough excursions in $\ln N$ in accepted states. It continues integrating if the median excursion in the last third of the window is more than 1% smaller than in the first third, or if the last three amplitudes decrease successively by more than 0.5% in total. This also applies to each participating mode in the multilevel guard. The test uses excursions to distinguish a falling amplitude from a drifting mean. It is a numerical heuristic, not a proof of asymptotic stability.
+
+Time steps, the adaptive integrator and all population terms stay active throughout damping. No oscillation is averaged or extrapolated. Repeated undamped bursts, bosenova thresholds and resource limits can still yield a partial run, which carries its own reason and last time. A deliberate first-rebound diagnostic (`stop`) remains available. See [Cannizzaro, Spieksma and Witte, Fig. 11](https://arxiv.org/pdf/2611.15865#page=16) for why sensitivity to additional channels matters.
+
 ## Future work
 
 A useful next test is to derive separate forward and reverse quantum terms for the remaining signed horizon channels and check the convergence of rare repopulation events.[^future]

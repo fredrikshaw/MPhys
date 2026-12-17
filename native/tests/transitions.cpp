@@ -82,4 +82,17 @@ int main() {
     }
     monitor.record({0, 110., 110.1, 110.2, 20., 0., 19., .69}, 6., 1000.);
     assert(!monitor.repeated(0,1000.));
+
+    // Periodic damped transients must continue through all stopping paths.
+    BurstMonitor damped;
+    for(int j=0;j<30;j++){
+        for(int i=0;i<N;i++){
+            double t=1.e6+j, amp=16.*std::pow(.96,j);
+            Rebound event{i,t,t+.1,t+.2,20.,20.-amp,19.,.69};
+            assert(!damped.record(event,j,1.e9));
+            assert(!damped.repeated(i,1.e9));
+            assert(!damped.repeated(i,1.e9,17));
+            assert(!damped.multilevel(t+.2,1.e9));
+        }
+    }
 }

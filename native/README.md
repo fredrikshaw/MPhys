@@ -26,6 +26,12 @@ python scripts/sweeps/run_figure_cases.py --solver "$WORK/solver" --inputs "$WOR
     --figure transition --alpha 0.75 --fa 1e18 --end-years 1 --output "$WORK/check"
 ```
 
+## Choosing the 211 annihilation model
+
+Rebuild the solvers and generate a fresh set of inputs for the [Schwarzschild 211 rate](../PHYSICS_UPDATES.md#4-curvature-in-the-scalar-211-annihilation-line). The default version 5 bundle includes this loss in the 2p row. The solver applies the fourth-order frequency conversion once, as for version 4. Use `--flat-211` on the input generator to reproduce the previous version 4 calculation. Both versions have identical level and transition lists. The `--historical` bundles are for analysing older Bohr archives only.
+
+The manifest, scan and population archives record `curvature_211`. Existing v4 inputs remain valid for the flat model. Regenerate inputs before running a new v5 calculation. Use separate output folders for the two grids. Do not resume a flat-space trajectory with the Schwarzschild loss.
+
 ## Run the comparison cases
 
 Use the same driver with `--alpha 0.3 0.75 --fa inf 1e18 1e14 1e10` to evolve multiple couplings. Select `--figure transition` or `--figure annihilation` for the corresponding archive names. The default endpoint is one billion years. Strongly interacting cases can require hours and gigabytes of disk space. Use `--seconds` to bound the runtime per case and check the recorded completion status.

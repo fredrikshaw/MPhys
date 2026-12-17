@@ -29,15 +29,23 @@ STYLES = {"211": ("#1764b1", "-"), "311": ("#c97a19", "-."),
           "322": ("#c62828", "--"), "544": ("#8e63c7", ":")}
 
 
-def comparison_archive(root, case, **parameters):
-    prefix = comparison_prefix(root, case, **parameters)
+def comparison_archive(root, case, *, flat_211=False, **parameters):
+    corrected = not flat_211
+    prefix = comparison_prefix(root, case, curvature_211=corrected, **parameters)
     settings_path = artifact(prefix, "run_settings.json")
+    if corrected and not settings_path.is_file():
+        # Older suites predate the explicit 211 flag. Never reinterpret their rates.
+        corrected = False
+        prefix = comparison_prefix(root, case, curvature_211=False, **parameters)
+        settings_path = artifact(prefix, "run_settings.json")
     default_archive = artifact(prefix, "evolution.npz")
     legacy_settings = root / case / "run_settings.json"
     if not settings_path.exists() and legacy_settings.is_file():
         settings_path = legacy_settings
         default_archive = legacy_settings.parent / "evolution.npz"
     settings = json.loads(settings_path.read_text())
+    if settings.setdefault("curvature_211", False) != corrected:
+        raise ValueError(f"Unexpected 211 annihilation model in {settings_path}")
     archive = settings_path.parent / settings.get("archive_filename", default_archive.name)
     return settings, archive
 
@@ -49,17 +57,20 @@ def figure_prefix(root, name, settings):
 
     return directory / (f"{name}_fixed_fa_inf_1e18_1e16_1e10GeV_alpha{number(settings['alpha_0'])}_"
                         f"M{number(settings['mass_solar'])}Msun_spin{number(settings['initial_spin'])}_"
-                        f"n{settings['max_n']}_end{number(settings['requested_end_years'])}yr")
+                        f"n{settings['max_n']}_end{number(settings['requested_end_years'])}yr"
+                        + ("_curv211" if settings.get("curvature_211", False) else ""))
 
 
-def load_cases(directory, *, alpha=0.1, mass_solar=1e-6, spin=0.69, target_years=1e15):
+def load_cases(directory, *, alpha=0.1, mass_solar=1e-6, spin=0.69, target_years=1e15, flat_211=False):
     runs = []
     for case in CASES:
         settings, archive = comparison_archive(directory, case, alpha=alpha, mass_solar=mass_solar,
-                                               spin=spin, max_n=3, target_years=target_years)
+                                               spin=spin, max_n=3, target_years=target_years, flat_211=flat_211)
         if hashlib.sha256(archive.read_bytes()).hexdigest() != settings["archive_sha256"]:
             raise ValueError(f"Archive changed since integration: {archive}")
         result = sim.load_dimensionless(archive)
+        if result.curvature_211 != settings["curvature_211"]:
+            raise ValueError(f"Saved 211 annihilation model disagrees with settings in {archive}")
         if settings.setdefault("transition_model", "legacy") != result.transition_model:
             raise ValueError(f"Saved transition model disagrees with settings in {archive}")
         years = result.tau * settings["mass_solar"] * sim.M_SUN_PLANCK * sim.T_PL_S / (result.alpha_0 * sim.YEAR_S)
@@ -69,7 +80,7 @@ def load_cases(directory, *, alpha=0.1, mass_solar=1e-6, spin=0.69, target_years
         runs.append((result, settings, years, sim.automatic_plot_start_years(physical)))
     common_keys = ["mass_solar", "alpha_0", "initial_spin", "max_n", "levels",
                    "include_truncation_levels", "initial_axions_per_level", "epsilon_seed",
-                   "include_absorption", "include_GW_losses", "transition_model", "requested_end_years", "simulation_sha256",
+                   "include_absorption", "include_GW_losses", "transition_model", "curvature_211", "requested_end_years", "simulation_sha256",
                    "numerics_sha256", "late_tau", "late_rtol", "late_atol"]
     for key in common_keys:
         if any(r[1][key] != runs[0][1][key] for r in runs[1:]):
@@ -85,7 +96,7 @@ def main():
     add_comparison_selectors(parser)
     args = parser.parse_args()
     runs = load_cases(args.results, alpha=args.alpha, mass_solar=args.mass_solar, spin=args.spin,
-                      target_years=args.target_years)
+                      target_years=args.target_years, flat_211=args.flat_211)
     start = args.start_years if args.start_years is not None else min(r[3] for r in runs)
     end = args.end_years if args.end_years is not None else runs[0][1]["requested_end_years"]
     if not np.isfinite(start) or not np.isfinite(end) or not 0 < start < end:

@@ -14,6 +14,8 @@ The simulation inputs are versioned separately in [rates_data](../rates_data/REA
 
 A new symbolic result is a candidate for review. Saving it in the Wolfram cache does not automatically add it to the implemented GW channels. This keeps the expressions and the solver's level selection in sync.
 
+The Wolfram 211 expression is the retained flat-space reference. For new evolutions the [leading Schwarzschild flux](../PHYSICS_UPDATES.md#4-curvature-in-the-scalar-211-annihilation-line) replaces that one result in Python and in new native bundles.
+
 ## Examples
 
 ```sh

@@ -38,7 +38,9 @@ def validate_qcd_metadata(meta):
         raise ValueError("Stored coupling disagrees with the QCD relation for the initial mass and alpha")
 
 
-def qcd_prefix(root, alpha, mass_solar, spin=.69, tag=None):
+def qcd_prefix(root, alpha, mass_solar, spin=.69, tag=None, *, curvature_211=True):
+    if curvature_211:
+        tag = f"{tag}_curv211" if tag else "curv211"
     _, _, fa = qcd_parameters(alpha, mass_solar)
     return run_prefix(root, alpha=alpha, mass_solar=mass_solar, fa_gev=fa,
                       model="qcd", max_n=8, spin=spin, tag=tag)
@@ -74,7 +76,7 @@ def reserve_trajectory(prefix, meta):
 
 
 def run(alpha, out=OUT, method='BDF', smooth=False, late_tau=1e25, *,
-        mass_solar=1e-6, spin=.69, end_years=1e15, tag=None, transition_model="multipole"):
+        mass_solar=1e-6, spin=.69, end_years=1e15, tag=None, transition_model="multipole", curvature_211=True):
     levels=sim._si_level_list(8,True)
     mass=mass_solar
     mass_planck=mass*sim.M_SUN_PLANCK
@@ -82,11 +84,12 @@ def run(alpha, out=OUT, method='BDF', smooth=False, late_tau=1e25, *,
     unit=mass_planck*sim.T_PL_S/(alpha*sim.YEAR_S)
     if not np.isfinite(end_years) or end_years <= 0:
         raise ValueError("The requested end time must be finite and positive")
-    prefix=qcd_prefix(out, alpha, mass, spin, tag)
+    prefix=qcd_prefix(out, alpha, mass, spin, tag, curvature_211=curvature_211)
     meta={'coupling_model':'qcd','alpha_0':alpha,'mass_solar':mass,'initial_spin':spin,'F_QCD_GeV':fa_phys,'fa_GeV':fa,'mu_eV':mu_eV,'time_unit_years':unit,'epsilon_seed':1/mass_planck**2,'max_n':8,'levels':levels,'initial_axions_per_level':1,'requested_end_years':end_years,'floor_regularization':smooth,'late_tau':late_tau,'method':method,'rate_bounds':'julia','SI_reference_spin':.95,'source_sha256':hashlib.sha256(Path(sim.__file__).read_bytes()).hexdigest(),'GW_distance_kpc':1.,'quartic_QCD_coefficient':.346}
     meta["transition_model"] = transition_model
     meta["bose_enhancement"] = True
     meta["spectrum_order"] = 4
+    meta["curvature_211"] = curvature_211
     reserve_trajectory(prefix, meta)
     raw=sim.solve_ivp
     ts=[]; ys=[]; last=-1.; chunk=0; last_flush=time.monotonic()
@@ -141,7 +144,7 @@ def run(alpha, out=OUT, method='BDF', smooth=False, late_tau=1e25, *,
                 kw['events']=[*events,record]
                 return integrate(fun,interval,initial,**kw)
             sim.solve_ivp=observed
-            result=sim.run_dimensionless(a_star_0=spin,alpha_0=alpha,max_n=8,M_BH_solar=mass,initial_axions=1,tau_end=end_years/unit,fa_GeV=fa,include_absorption=True,include_truncation_levels=True,solver_method=method,transition_model=transition_model,rate_bounds='julia',samples_per_decade=150,max_log10_change=.08,max_spin_change=.001,early_step_efolds=.25)
+            result=sim.run_dimensionless(a_star_0=spin,alpha_0=alpha,max_n=8,M_BH_solar=mass,initial_axions=1,tau_end=end_years/unit,fa_GeV=fa,include_absorption=True,include_truncation_levels=True,solver_method=method,transition_model=transition_model,curvature_211=curvature_211,rate_bounds='julia',samples_per_decade=150,max_log10_change=.08,max_spin_change=.001,early_step_efolds=.25)
         if result is None:raise RuntimeError('No initially superradiant state')
         flush()
         if result.termination_reason=='completed' and not np.isclose(result.tau[-1]*unit,end_years):raise RuntimeError('Endpoint check failed')
@@ -165,6 +168,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--alpha',required=True,type=float,choices=ALPHAS)
     parser.add_argument('--transition-model', choices=sim.MODELS, default='multipole')
+    parser.add_argument('--flat-211', action='store_true', help='Use the previous flat-space 211 annihilation rate')
     parser.add_argument('--outdir',type=Path,default=OUT)
     parser.add_argument('--method',choices=('BDF','Radau'),default='BDF')
     parser.add_argument('--smooth',action='store_true')
@@ -175,7 +179,8 @@ def main():
     parser.add_argument('--tag', help='Distinguish runs with the same physical parameters')
     args=parser.parse_args()
     run(args.alpha,args.outdir,args.method,args.smooth,args.late_tau,
-        mass_solar=args.mass_solar, spin=args.spin, end_years=args.end_years, tag=args.tag, transition_model=args.transition_model)
+        mass_solar=args.mass_solar, spin=args.spin, end_years=args.end_years, tag=args.tag,
+        transition_model=args.transition_model, curvature_211=not args.flat_211)
 
 
 if __name__ == "__main__":

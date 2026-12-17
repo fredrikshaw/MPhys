@@ -28,7 +28,7 @@ HERE = Path(__file__).resolve().parent
 
 def run_case(case, args):
     prefix = comparison_prefix(args.outdir, case, alpha=args.alpha, mass_solar=args.mass_solar,
-                               spin=args.spin, max_n=8, target_years=args.end_years)
+                               spin=args.spin, max_n=8, target_years=args.end_years, curvature_211=not args.flat_211)
     archive = artifact(prefix, "evolution.npz")
     if archive.exists() and not args.overwrite:
         raise FileExistsError(f"{archive} already exists; use another --outdir or --overwrite")
@@ -36,6 +36,7 @@ def run_case(case, args):
     conversion = args.mass_solar * sim.M_SUN_PLANCK * sim.T_PL_S / (args.alpha * sim.YEAR_S)
     started = time.monotonic()
     checkpoint_tag = json.dumps({"case":case,"mass":args.mass_solar,"alpha":args.alpha,
+                                 "curvature_211":not args.flat_211,
                                  "transition_model":args.transition_model, "spin":args.spin,"end":args.end_years,"nmax":8,
                                  "source_sha256":hashlib.sha256(Path(sim.__file__).read_bytes()).hexdigest()},sort_keys=True)
     levels = sim._si_level_list(8, True)
@@ -51,7 +52,7 @@ def run_case(case, args):
             M_BH_solar=args.mass_solar, initial_axions=1,
             tau_end=args.end_years / conversion, fa_GeV=CASES[case],
             include_absorption=True, include_truncation_levels=True,
-            transition_model=args.transition_model,
+            transition_model=args.transition_model, curvature_211=not args.flat_211,
             solver_method=args.solver, rate_bounds="julia",
             samples_per_decade=200, max_log10_change=0.05,
             max_spin_change=1e-3, early_step_efolds=0.25,
@@ -103,6 +104,7 @@ def run_case(case, args):
         "elapsed_seconds": time.monotonic() - started,
         "transition_model": result.transition_model,
         "spectrum_order": result.spectrum_order,
+        "curvature_211": result.curvature_211,
         "one_axion_epsilon": result.one_axion_epsilon,
         "bose_enhancement": bool(result.one_axion_epsilon),
         "model": "hydrogenic SR; tabulated quartic SI from Rates.zip; inherited GW strain conventions",
@@ -117,6 +119,7 @@ def run_case(case, args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--flat-211", action="store_true", help="Use the previous flat-space 211 annihilation rate")
     parser.add_argument("--transition-model", choices=sim.MODELS, default="multipole")
     parser.add_argument("--case", choices=["all", *CASES], default="all")
     parser.add_argument("--alpha", type=float, default=0.1)

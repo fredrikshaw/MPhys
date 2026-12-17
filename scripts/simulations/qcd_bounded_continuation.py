@@ -34,8 +34,11 @@ def run(source, target=DATA_ROOT, *, tag="bounded"):
     end=meta['requested_end_years']/meta['time_unit_years']
     if start >= end or trajectory_file(source, "terminal_state.npz").exists():
         raise ValueError(f"The trajectory at {source} has already ended")
-    prefix = qcd_prefix(target, meta["alpha_0"], meta["mass_solar"], meta["initial_spin"], tag)
-    meta.update(coupling_model="qcd", continuation_start_tau=start,continuation_source=str(source),coordinate_scaling='diagonal bounded to 1e-2..1e2 for all log occupations; late BDF',floor_regularization=True)
+    # Continue the exact 211 loss law of the input, including older flat runs.
+    curvature_211 = meta.get("curvature_211", False)
+    prefix = qcd_prefix(target, meta["alpha_0"], meta["mass_solar"], meta["initial_spin"], tag,
+                        curvature_211=curvature_211)
+    meta.update(coupling_model="qcd",curvature_211=curvature_211, continuation_start_tau=start,continuation_source=str(source),coordinate_scaling='diagonal bounded to 1e-2..1e2 for all log occupations; late BDF',floor_regularization=True)
     reserve_trajectory(prefix, meta)
     for i, path in enumerate(chunks):
         dest = artifact(prefix, f"accepted_{i:06d}.npz")
@@ -81,7 +84,7 @@ def run(source, target=DATA_ROOT, *, tag="bounded"):
     sim.solve_ivp=capture
     try:
         with use_compressed_gw_quadrature(pc):
-            sim.run_dimensionless(a_star_0=meta['initial_spin'],alpha_0=meta['alpha_0'],max_n=8,fa_GeV=meta['fa_GeV'],M_BH_solar=meta['mass_solar'],initial_axions=1,tau_end=end,transition_model=meta.get('transition_model','legacy'))
+            sim.run_dimensionless(a_star_0=meta['initial_spin'],alpha_0=meta['alpha_0'],max_n=8,fa_GeV=meta['fa_GeV'],M_BH_solar=meta['mass_solar'],initial_axions=1,tau_end=end,transition_model=meta.get('transition_model','legacy'),curvature_211=curvature_211)
     except Done:pass
     except Exception as e:
         meta.update(actual_status='solver_partial',termination_reason=str(e),actual_end_years=last*meta['time_unit_years']);raise

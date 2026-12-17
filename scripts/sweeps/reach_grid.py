@@ -133,7 +133,7 @@ def main():
         for i in range(min(args.workers, len(subset))):
             tasks.append((solver, inputs, output / f"{method}_{i:03}", subset[i::args.workers]))
     output.mkdir(parents=True, exist_ok=False)
-    settings = dict(case=args.case, bose_enhancement=True, spectrum_order=4, transition_model=manifest.get("transition_model", "legacy"),
+    settings = dict(case=args.case, curvature_211=bool(manifest.get("curvature_211",False)), bose_enhancement=True, spectrum_order=4, transition_model=manifest.get("transition_model", "legacy"),
                     n_transitions=len(manifest["transition_pairs"]),
                     stop_repeated=args.stop_repeated, stop_oscillations=args.stop_oscillations,
                     wall_seconds_override=args.seconds, cells=len(jobs),

@@ -29,6 +29,7 @@ using State=std::array<double,K>;
 using Matrix=std::array<double,K*K>;
 using Row=std::array<double,K+1>;
 struct Rates : ScalarSpectrum<N> {
+    bool curvature_211=false;
     int nt, degree;
     double sr_c[N], limit[N], alpha0, seed, unit, qlo, qhi;
 
@@ -63,7 +64,10 @@ struct Rates : ScalarSpectrum<N> {
         std::ifstream in(file);double ignore;
         double order;
         in>>ignore>>ignore>>order;
-        if(!in || order!=4.)throw std::runtime_error("Regenerate version 4 input with rates/native/generate_inputs.py");
+        if(!in || (order!=4. && order!=5.))throw std::runtime_error("Regenerate input with rates/native/generate_inputs.py");
+        // V5 carries the Schwarzschild 211 loss in the fit. Both formats
+        // use the same fourth-order divisor correction in spectrum.hpp.
+        curvature_211 = order==5.;
         for(int i=0;i<2+N;i++)in>>ignore;
         int count,nc;
         in>>count>>nt>>nc>>degree>>qlo>>qhi;

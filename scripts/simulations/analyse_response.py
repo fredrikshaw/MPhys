@@ -50,26 +50,41 @@ def main():
     group.add_argument('--sim-dir', type=Path, help="Previous simulation folder with data/ and results/")
     ap.add_argument('--comparison-years', type=float, default=1e15)
     ap.add_argument('--transition-years', type=float, default=1e9)
+    ap.add_argument('--flat-211', action='store_true', help='Select archived flat-space 211 runs')
     ap.add_argument('--out', type=Path, default=DEFAULT_OUTPUT)
     args = ap.parse_args()
     out = args.out
     runs = args.sim_dir / 'data' if args.sim_dir else args.runs
-    out.mkdir(exist_ok=True, parents=True)
     cases=[(.3,1e18,None,(3,2,2),((6,4,4),(5,4,4)))]
     cases+= [(.1,fa,c,(2,1,1),((3,2,2),)) for c,fa in [('fa18',1e18),('fa16',1e16),('fa10',1e10)]]
     allinfo=[];run_data={}
+    curvature_211 = None
     for alpha,fa,case,p,targets in cases:
         if case is not None and args.sim_dir:
             f = args.sim_dir / 'results/four_panel_self_interactions_alpha0.1_spin0.69_n3_closure1' / case / 'evolution.npz'
         else:
             tag = (f"transition644to544_1kpc_end{number(args.transition_years)}yr" if case is None
                    else f"comparison_end{number(args.comparison_years)}yr")
-            prefix = run_prefix(runs, alpha=alpha, mass_solar=1e-6, spin=.69,
-                                fa_gev=fa, max_n=8 if case is None else 3, tag=tag)
-            f = artifact(prefix, "populations.npz" if case is None else "evolution.npz")
+            suffixes = ["_bose_E4", ""] if case is None else [""]
+            if not args.flat_211 and not args.sim_dir:
+                suffixes.insert(0, suffixes[0] + "_curv211")
+            for suffix in suffixes:
+                prefix = run_prefix(runs, alpha=alpha, mass_solar=1e-6, spin=.69,
+                                    fa_gev=fa, max_n=8 if case is None else 3, tag=tag + suffix)
+                f = artifact(prefix, "populations.npz" if case is None else "evolution.npz")
+                if f.is_file():
+                    break
         if not f.is_file():
             ap.error(f"Missing cloud history {f}. See scripts/simulations/METHODS.txt.")
         with np.load(f,allow_pickle=False) as ar:
+            curved = bool(ar.get("curvature_211", False))
+            if curvature_211 is None:
+                curvature_211 = curved
+                if curved:
+                    out = out / "curv211"
+                out.mkdir(exist_ok=True, parents=True)
+            if curved != curvature_211 or (curved and args.flat_211):
+                ap.error("Select matching 211 annihilation models for all histories")
             levels=[tuple(map(int,x)) for x in ar['LEVELS']]
             logs,q,a=ar['ln_eps_all'],ar['Mtil'],ar['astar']
             if case is None:

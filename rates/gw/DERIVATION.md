@@ -6,6 +6,10 @@
 
 For the general mass and current moments we follow [Enrico Cannizzaro, Thomas F. M. Spieksma and Samuel J. Witte, *Toward the minimal set of states in axion superradiance*](https://arxiv.org/pdf/2611.15865), Appendix C.2, Eqs. (C9)–(C18). Their [Axion_SR Julia implementation](https://github.com/SamWitte/Axion_SR/blob/076959e7df7133f1c256677c681b99d772d0158a/src/Numerics/gw_rates.jl) provides an independent numerical check. The previous same-$\ell$ expressions followed the flat-space stress-tensor calculation in [Arvanitaki, Baryakhtar and Huang](https://arxiv.org/pdf/1411.2263), Appendix A. Their Eq. (A12) relates emitted power to a transition rate.
 
+## Separate treatment of 211 annihilations
+
+The multipole expansion below applies to transitions. For the annihilation of two $211$ axions the leading flat-space contribution cancels. The simulation uses [Brito, Cardoso & Pani, Eq. (13)](https://arxiv.org/pdf/1411.0686#page=6) for the total radiated power $P$, with $M_{211}\simeq\mu N_{211}$. The occupation loss is $2P/(2\omega_{211})$. See the [derivation of the dimensionless loss coefficient](../../PHYSICS_UPDATES.md#4-curvature-in-the-scalar-211-annihilation-line) and the [implementation](../../src/pbh_sr/rates/ParamCalculator.py). Every other same-level annihilation uses the original flat-space table.
+
 ## From wavefunctions to line power
 
 The following derivation defines the reference Bohr coefficients. In the updated evolution the emitted frequency and rate use the [fourth-order spectrum](../../PHYSICS_UPDATES.md). With $r=(\omega_a-\omega_b)/(\mu k_{ab}\alpha^2)$, multiply the quadrupole rate by $|r|^5$ and the octupole rate by $|r|^7$ before summing. The direction is set by the sign of $r$.

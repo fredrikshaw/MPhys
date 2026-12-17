@@ -71,7 +71,8 @@ def rank_all(root, out_path, inputs):
                 if tr:
                     direct = multipoles.dimensionless_rate(ni,li,nj,lj,alpha,q[z],model,order)
                 else:
-                    direct = sim.dimensionless_annihilation_rate(ni,li,alpha,q[z])
+                    direct = sim.dimensionless_annihilation_rate(
+                        ni, li, alpha, q[z], curvature_211=physics(meta)["curvature_211"])
                     if order == 2:
                         direct *= spectrum.energy(ni,li,alpha*q[z],4)/spectrum.energy(ni,li,alpha*q[z],2)
                 h_direct = scale*transition_strain(np.exp(logs[i,z]),np.exp(logs[j,z]),

@@ -19,21 +19,23 @@ from pbh_sr.storage.run_storage import artifact
 from pbh_sr.evolution.plot_self_interaction_comparison import PANEL_LABELS, comparison_archive, figure_prefix
 
 
-def load_runs(directory, *, alpha=0.1, mass_solar=1e-6, spin=0.69, target_years=1e15):
+def load_runs(directory, *, alpha=0.1, mass_solar=1e-6, spin=0.69, target_years=1e15, flat_211=False):
     runs=[]
     for case in CASES:
         settings, archive = comparison_archive(directory, case, alpha=alpha, mass_solar=mass_solar,
-                                               spin=spin, max_n=8, target_years=target_years)
+                                               spin=spin, max_n=8, target_years=target_years, flat_211=flat_211)
         if hashlib.sha256(archive.read_bytes()).hexdigest()!=settings["archive_sha256"]:
             raise ValueError(f"Changed archive: {archive}")
         with np.load(archive,allow_pickle=False) as a:
+            if bool(a.get("curvature_211", False)) != settings["curvature_211"]:
+                raise ValueError(f"Saved 211 annihilation model disagrees with settings in {archive}")
             data={key:a[key].copy() for key in ("tau","ln_eps_all","astar","LEVELS","epsilon_seed")}
         data["years"]=data["tau"]*settings["mass_solar"]*sim.M_SUN_PLANCK*sim.T_PL_S/(settings["alpha_0"]*sim.YEAR_S)
         data["levels"]=[tuple(map(int,row)) for row in data["LEVELS"]]
         settings.setdefault("transition_model", "legacy")
         data["settings"]=settings
         runs.append(data)
-    for key in ("mass_solar","alpha_0","initial_spin","max_n","levels","epsilon_seed","include_absorption","include_GW_losses","transition_model","requested_end_years","simulation_sha256"):
+    for key in ("mass_solar","alpha_0","initial_spin","max_n","levels","epsilon_seed","include_absorption","include_GW_losses","transition_model","curvature_211","requested_end_years","simulation_sha256"):
         if any(r["settings"][key]!=runs[0]["settings"][key] for r in runs):
             raise ValueError(f"Inconsistent physical comparison parameter: {key}")
     return runs
@@ -59,7 +61,7 @@ def main():
     add_comparison_selectors(parser)
     args = parser.parse_args()
     runs = load_runs(args.results, alpha=args.alpha, mass_solar=args.mass_solar, spin=args.spin,
-                     target_years=args.target_years)
+                     target_years=args.target_years, flat_211=args.flat_211)
     start,end=1e-9,runs[0]["settings"]["requested_end_years"]
     seed=float(runs[0]["epsilon_seed"]);ymin=10**np.floor(np.log10(seed));ymax=1.
     plt.rcParams.update({"font.family":"serif","font.size":11,"mathtext.fontset":"stix", "text.usetex":False,"axes.linewidth":.9,"savefig.dpi":220})

@@ -237,9 +237,26 @@ def calc_alpha_trans(omega_tr, r_g, n_e, n_g):
 
 
 # ------------------------- integrate & rates -----------------------------
+# Brito, Cardoso & Pani (2015), arXiv:1411.0686, Eq. (13).
+# This coefficient multiplies radiated energy, not pair or axion number.
+C_211_SCHWARZSCHILD = (484.0 + 9.0 * np.pi**2) / 23040.0
+
+
+def power_211_per_n2(alpha, G_N=1.0, r_g=1.0):
+    """Physical P_211/N_211² in natural units, at leading small alpha.
+
+    P = C/G * (mu N/M)^2 * alpha^14 with alpha=mu*r_g and r_g=G M.
+    Use the current hole mass and M_cloud ~ mu N in the leading overlap.
+    No Kerr fit, cloud self-energy or correction to other p modes is implied.
+    """
+    return C_211_SCHWARZSCHILD * G_N * np.asarray(alpha, dtype=float)**16 / np.asarray(r_g, dtype=float)**4
+
+
 def calc_total_power_ann(level, alpha, G_N=1.0, r_g=1.0):
     """
-    Calculate total annihilation power by integrating over solid angle.
+    Integrate the unmodified flat-space table D_i (Appendix B).
+    This low-level helper also provides the legacy 211 reference.
+    Use power_211_per_n2 for the physical Schwarzschild 211 power.
     
     Args:
         level (str): Orbital level (e.g., '2p', '3d', '4f')
@@ -269,26 +286,18 @@ def calc_total_power_trans(transition, alpha, G_N=1.0, r_g=1.0):
     func = lambda th: diff_power_trans_dict[transition](alpha, th, G_N=G_N, r_g=r_g)
     return solid_angle_integral_from_dPdOmega(func)
 
-def calc_annihilation_rate(level, alpha, omega, G_N=1.0, r_g=1.0):
+def calc_annihilation_rate(level, alpha, omega, G_N=1.0, r_g=1.0, *, curvature_211=True):
+    """Axion loss coefficient in dN/dt = -Gamma N², with omega = 2 omega_i.
+
+    For the 211 (2p) line, use the Schwarzschild flux in place of the
+    cancelled flat-space leading term. Each graviton removes two axions.
+    For all other lines, or for a historical flat-211 archive, retain
+    the original D_i/(2 omega) convention of the TT tables unchanged.
     """
-    Compute annihilation rate Gamma_a per eq. (A12).
-    
-    Args:
-        level (str): Orbital level (e.g., '2p', '3d', '4f')
-        alpha (float): Fine structure constant (dimensionless)
-        omega (float): Annihilation frequency [eV]
-        G_N (float, optional): Gravitational constant [eV^-2]. Defaults to 1.0.
-        r_g (float, optional): Gravitational radius [eV^-1]. Defaults to 1.0.
-    
-    Returns:
-        float: Annihilation rate [eV] (inverse time in natural units)
-    
-    Formula:
-        Gamma_a = (1/(2 * omega)) * ∫ dΩ (dP/dΩ)|ann
-    """
-    P = calc_total_power_ann(level, alpha, G_N=G_N, r_g=r_g)
-    Gamma_a = P / (2.0 * omega)
-    return Gamma_a
+    if curvature_211 and level == "2p":
+        return 2.0 * power_211_per_n2(alpha, G_N, r_g) / omega
+    return calc_total_power_ann(level, alpha, G_N=G_N, r_g=r_g) / (2.0 * omega)
+
 
 def calc_transition_rate(transition, alpha, omega, G_N=1.0, r_g=1.0):
     """

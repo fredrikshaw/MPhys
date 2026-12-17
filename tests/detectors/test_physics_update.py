@@ -1,7 +1,13 @@
 """The updated reach is compared against the same pre-update GW network."""
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 import numpy as np
+
+from scripts.figures.reach import plot_physics_update as plot
 
 from scripts.figures.reach.plot_physics_update import (
     NETWORKS, STEMS, band_arrays, baseline, load_grid, pair_grids, summary,
@@ -63,3 +69,59 @@ class PhysicsUpdate(unittest.TestCase):
         self.assertEqual(summary(mass)["ratio_of_grid_maxima"], 1.)
         _, bands = band_arrays(padded)
         self.assertTrue(np.isnan(bands["ligo_o4a"][:, -1]).all())
+
+    def test_curvature_compares_against_same_energy4_grid(self):
+        for case in STEMS:
+            for model in NETWORKS:
+                with self.subTest(case=case, model=model):
+                    expected = plot.previous.REFERENCE / "energy4" / f"{case}-{model}"
+                    self.assertEqual(baseline(case, model, curvature_211=True), expected)
+                    cells = load_grid(expected, case)
+                    _, detectors, masses = pair_grids(cells, cells, self.curve)
+                    self.assertEqual(len(detectors), 1130)
+                    self.assertEqual(len(masses), 113)
+                    self.assertEqual(summary(masses)["ratio_of_grid_maxima"], 1.)
+                    self.assertEqual(summary(masses)["paired"], 113)
+
+    def test_curvature_cli_preserves_earlier_defaults(self):
+        args = ["plot_physics_update.py", "--case", "interacting", "--model", "all-leading"]
+        with patch.object(plot, "render") as render:
+            with patch("sys.argv", args):
+                plot.main()
+            render.assert_called_once_with(
+                "interacting", "all-leading",
+                plot.previous.REFERENCE / "energy4" / "interacting-all-leading",
+                plot.RUNS_DIR / "physics_update" / "interacting" / "all-leading",
+                allow_missing=False, use_tex=True, curvature_211=False,
+            )
+            render.reset_mock()
+            with patch("sys.argv", [*args, "--curvature-211"]):
+                plot.main()
+            render.assert_called_once_with(
+                "interacting", "all-leading",
+                plot.previous.REFERENCE / "curvature211" / "interacting-all-leading",
+                plot.RUNS_DIR / "curvature211" / "interacting-all-leading",
+                allow_missing=False, use_tex=True, curvature_211=True,
+            )
+
+    def test_directories_cannot_silently_mix_curvature_models(self):
+        with TemporaryDirectory() as directory:
+            dest = Path(directory)
+            plot.check_destination(dest, "free", "multipole", True)
+            (dest / "free_field_channel_reach.pdf").touch()
+            with self.assertRaisesRegex(ValueError, "standalone"):
+                plot.check_destination(dest, "free", "multipole", True)
+            # Metadata without the curvature flag predates the correction.
+            metadata = {"case": "free", "model": "multipole"}
+            (dest / "summary.json").write_text(json.dumps(metadata))
+            plot.check_destination(dest, "free", "multipole", False)
+            with self.assertRaisesRegex(ValueError, "different comparison"):
+                plot.check_destination(dest, "free", "multipole", True)
+            metadata["curvature_211"] = True
+            (dest / "summary.json").write_text(json.dumps(metadata))
+            plot.check_destination(dest, "free", "multipole", True)
+            for case, model, corrected in (("free", "multipole", False),
+                                           ("free", "all-leading", True),
+                                           ("interacting", "multipole", True)):
+                with self.assertRaisesRegex(ValueError, "different comparison"):
+                    plot.check_destination(dest, case, model, corrected)

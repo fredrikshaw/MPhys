@@ -21,12 +21,16 @@ def main():
     parser.add_argument('--transition-model', choices=multipoles.MODELS, default='multipole')
     parser.add_argument('--historical', action='store_true',
                         help='Export the previous stimulated-only tables for archive analysis')
+    parser.add_argument('--flat-211', action='store_true',
+                        help='Reproduce the previous flat-space 211 rates for a controlled comparison')
     grid = parser.add_mutually_exclusive_group()
     grid.add_argument('--reach-grid', action='store_true',
                       help='Prepare input0 to input119 for the publication reach scans')
     grid.add_argument('--alphas', nargs='+', type=float, default=None,
                         help='Generate these initial alpha values in order (default: original 10-point sweep)')
     args = parser.parse_args()
+    curvature = not (args.historical or args.flat_211)
+    version = 0 if args.historical else (5 if curvature else 4)
     from pbh_sr.evolution import self_interacting_superradiance as sim
     from pbh_sr.rates import ParamCalculator as pc
     from pbh_sr.evolution.comparison_gw_quadrature import use_compressed_gw_quadrature
@@ -44,6 +48,8 @@ def main():
     si = sim.SelfInteractionRates(levels, 8, fa)
     manifest_path = sim.SI_DATA_DIR / 'channels_nmax_8.json'
     meta = {
+        'curvature_211': curvature, 'bundle_version': version,
+        'power_coefficient_211': pc.C_211_SCHWARZSCHILD if curvature else None,
         'bose_enhancement': not args.historical, 'spectrum_order': 2 if args.historical else 4, 'fit_spectrum_order': 2,
         'alphas': alphas.tolist(), 'mass_exponents': list(exponents),
         'masses_solar': [10.**exponent for exponent in exponents],
@@ -63,7 +69,7 @@ def main():
         omega = pc.calc_omega_ann(q, alpha0*q, n)
         level = f"{n}{'spdfghik'[l]}"
         return float(pc.calc_annihilation_rate(level, alpha=alpha0*q, omega=omega,
-                                               G_N=1., r_g=q))/alpha0
+                                               G_N=1., r_g=q, curvature_211=curvature))/alpha0
 
     body = StringIO()
     for i, (indices,horizon,last) in enumerate(zip(si.indices,si.is_horizon,si.last)):
@@ -118,7 +124,7 @@ def main():
             with tmp.open('w') as f:
                 def emit(*args):
                     print(*args,file=f)
-                emit(1., spin, 0. if args.historical else 4., sim.M_SUN_PLANCK*sim.T_PL_S/(alpha*sim.YEAR_S), fa)
+                emit(1., spin, float(version), sim.M_SUN_PLANCK*sim.T_PL_S/(alpha*sim.YEAR_S), fa)
                 emit(*[np.log(sim.resolve_initial_seed(M_BH_solar=1.)[0])]*len(levels))
                 emit(len(levels),len(pairs),si.n_channels,degree,ql,qh)
                 for n,l,m in levels:

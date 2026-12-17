@@ -25,12 +25,14 @@ DEFAULT_OUTPUT = DATA_ROOT
 CASES = {"off": np.inf, "fa18": 1e18, "fa16": 1e16, "fa10": 1e10}
 
 
-def comparison_prefix(root, case, *, alpha, mass_solar, spin, max_n, target_years):
+def comparison_prefix(root, case, *, alpha, mass_solar, spin, max_n, target_years, curvature_211=True):
     return run_prefix(root, alpha=alpha, mass_solar=mass_solar, spin=spin, max_n=max_n,
-                      fa_gev=CASES[case], tag=f"comparison_end{number(target_years)}yr")
+                      fa_gev=CASES[case], tag=f"comparison_end{number(target_years)}yr"
+                      + ("_curv211" if curvature_211 else ""))
 
 
 def add_comparison_selectors(parser):
+    parser.add_argument("--flat-211", action="store_true", help="Select archived flat-space 211 runs")
     parser.add_argument("--alpha", type=float, default=0.1)
     parser.add_argument("--spin", type=float, default=0.69)
     parser.add_argument("--mass-solar", type=float, default=1e-6)
@@ -40,7 +42,7 @@ def add_comparison_selectors(parser):
 
 def run_case(case, args):
     prefix = comparison_prefix(args.outdir, case, alpha=args.alpha, mass_solar=args.mass_solar,
-                               spin=args.spin, max_n=3, target_years=args.end_years)
+                               spin=args.spin, max_n=3, target_years=args.end_years, curvature_211=not args.flat_211)
     archive = artifact(prefix, "evolution.npz")
     if archive.exists() and not args.overwrite:
         raise FileExistsError(f"{archive} already exists; use another --outdir or --overwrite")
@@ -55,7 +57,7 @@ def run_case(case, args):
             M_BH_solar=args.mass_solar, initial_axions=1,
             tau_end=args.end_years / conversion, fa_GeV=CASES[case],
             include_absorption=True, include_truncation_levels=True,
-            transition_model=args.transition_model,
+            transition_model=args.transition_model, curvature_211=not args.flat_211,
             solver_method=args.solver, rate_bounds="julia",
             samples_per_decade=200, max_log10_change=0.05,
             max_spin_change=1e-3, early_step_efolds=0.25,
@@ -101,6 +103,7 @@ def run_case(case, args):
         "elapsed_seconds": time.monotonic() - started,
         "transition_model": result.transition_model,
         "spectrum_order": result.spectrum_order,
+        "curvature_211": result.curvature_211,
         "one_axion_epsilon": result.one_axion_epsilon,
         "bose_enhancement": bool(result.one_axion_epsilon),
         "model": "hydrogenic SR; tabulated quartic SI from Rates.zip; inherited GW strain conventions",
@@ -115,6 +118,7 @@ def run_case(case, args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--flat-211", action="store_true", help="Use the previous flat-space 211 annihilation rate")
     parser.add_argument("--transition-model", choices=sim.MODELS, default="multipole")
     parser.add_argument("--case", choices=["all", *CASES], default="all")
     parser.add_argument("--alpha", type=float, default=0.1)

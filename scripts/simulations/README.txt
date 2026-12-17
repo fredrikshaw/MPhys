@@ -158,9 +158,17 @@ Pairs are stored in descending n order to keep the table index stable. A
 negative transition coefficient means the physical direction is reversed
 at that instant. The lower-energy level receives the Bose factor. Strain
 uses the absolute rate and absolute gap and vanishes at exact degeneracy.
-Archive fields spectrum_order and one_axion_epsilon distinguish the new
-calculation from historical files. For old native sweeps use --historical
-when regenerating their input rates for measure_signal_peaks.
+The 211 annihilation loss and strain use the leading Schwarzschild power
+by default. The other annihilations retain the original angular kernels.
+New names include _curv211. The archive fields curvature_211, spectrum_order
+and one_axion_epsilon identify the model. A missing curvature_211 means the
+old flat-space 211 rate. Replotting and QCD continuation retain that choice.
+
+Use --flat-211 to compare the previous 211 rate at the same fourth-order
+spectrum and Bose enhancement. In measure_signal_peaks, --historical selects
+the earlier stimulated-only, Bohr-spectrum flat tables. Without either flag
+the newest available sweep is selected. Rate bundles must match their runs.
+Changing the loss law requires a fresh integration before measuring peaks.
 
 Results and validation
 ----------------------

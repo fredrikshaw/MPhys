@@ -194,7 +194,7 @@ def isolated(valid):
 
 
 def draw(rows, curves, dest, use_tex, control=None, *, case="free", lines=None,
-         stem=None, mark_previous=False):
+         stem=None, mark_previous=False, title_suffix=""):
     masses = np.array([r["mass_solar"] for r in rows])
     keys = [r["new_detector"] for r in rows]
     old, new, ratio = (np.array([r[field] for r in rows], float)
@@ -216,7 +216,7 @@ def draw(rows, curves, dest, use_tex, control=None, *, case="free", lines=None,
         label = r"10^{13}\leq f_a/\mathrm{GeV}\leq10^{16}" if case == "interacting" else r"f_a=\infty"
         if lines is not None:
             label += rf"\quad ({lines}\ \mathrm{{transition\ lines}})"
-        ax.set_title("$" + label + "$", loc="right", pad=8)
+        ax.set_title("$" + label + "$" + title_suffix, loc="right", pad=8)
         draw_event_radii(ax, curves, REACH_RANGE[1])
         ax.text(.027, .947, r"$>1$ event per year", transform=ax.transAxes, va="center")
         detector_line(ax, masses, new, keys, 3.0)
@@ -317,6 +317,10 @@ def main():
                         row["control_" + attr] = other["old_" + attr]
                 row["new_over_control"] = other["reach_ratio"]
         control = np.array([r["old_kpc"] for r in cm], float)
+    # This earlier comparison shares CSV filenames with plot_physics_update.
+    saved = args.output_dir / "summary.json"
+    if saved.is_file() and "model" in json.loads(saved.read_text()):
+        parser.error(f"{args.output_dir} contains a physics-update comparison. Choose another --output-dir.")
     args.output_dir.mkdir(exist_ok=True, parents=True)
     for name, rows in (("by_detector", by_detector), ("by_mass", by_mass)):
         with (args.output_dir / f"{name}.csv").open("w", newline="") as handle:

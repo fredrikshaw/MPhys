@@ -27,7 +27,7 @@ def main():
     add_comparison_selectors(parser)
     args = parser.parse_args()
     prefix = comparison_prefix(args.results, "fa10", alpha=args.alpha, mass_solar=args.mass_solar,
-                               spin=args.spin, max_n=8, target_years=args.target_years)
+                               spin=args.spin, max_n=8, target_years=args.target_years, curvature_211=not args.flat_211)
     checkpoint = artifact(prefix, "integration_checkpoint.pkl")
     legacy = args.results / "fa10" / "integration_checkpoint.pkl"
     if not checkpoint.exists() and legacy.is_file():
@@ -35,11 +35,13 @@ def main():
     with checkpoint.open("rb") as handle:
         saved = pickle.load(handle)
     tag = json.loads(saved["tag"])
+    if tag.get("curvature_211", False) != (not args.flat_211):
+        raise ValueError("Checkpoint uses a different 211 annihilation model")
     source_hash = hashlib.sha256(Path(sim.__file__).read_bytes()).hexdigest()
     if tag["source_sha256"] != source_hash or tag["case"] != "fa10" or tag["nmax"] != 8:
         raise ValueError("Checkpoint source or parameters do not match this exporter")
     prefix = comparison_prefix(args.results, "fa10", alpha=tag["alpha"], mass_solar=tag["mass"],
-                               spin=tag["spin"], max_n=8, target_years=tag["end"])
+                               spin=tag["spin"], max_n=8, target_years=tag["end"], curvature_211=not args.flat_211)
     if artifact(prefix, "evolution.npz").exists():
         raise FileExistsError("A completed archive already exists for this run")
     prefix.parent.mkdir(parents=True, exist_ok=True)
@@ -85,6 +87,7 @@ def main():
                 a_star_0=tag["spin"], alpha_0=tag["alpha"], max_n=8,
                 M_BH_solar=tag["mass"], initial_axions=1,
                 tau_end=tag["end"]/unit, fa_GeV=1e10,
+                curvature_211=not args.flat_211,
                 transition_model=tag.get("transition_model", "legacy"),
                 include_absorption=True, include_truncation_levels=True,
                 solver_method="BDF", rate_bounds="julia", samples_per_decade=200,
@@ -110,6 +113,7 @@ def main():
         "channels":list(map(str,result.si_channel_labels)),
         "GW_annihilation_levels":[s for s in result.LEVELS if result.ann_available[s[:2]]],
         "GW_annihilation_unavailable_levels":[s for s in result.LEVELS if not result.ann_available[s[:2]]],
+        "curvature_211":result.curvature_211,
         "GW_transition_pairs":result.tr_pairs_idx, "transition_model":result.transition_model,
         "accepted_steps":result.solver_accepted_steps,
         "rhs_evaluations":result.solver_function_evaluations,

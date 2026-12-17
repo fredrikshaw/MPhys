@@ -213,6 +213,26 @@ def measure(runs_dir, rate_inputs, output, all_episodes=False):
                   sum(r['left_censored'] or r['right_censored'] for r in live),'non-seed lower bounds')
 
 
+def regeneration_options(root, model=None, historical=False, flat_211=False):
+    """Prefer the newest available sweep without changing an old archive's rates."""
+    names = [p.name for p in root.glob('fixed_fa_*GeV/M_*/*_sweep_end1e9yr*_populations.npz')]
+    models = (model,) if model else MODELS
+    # Historical tables are always flat. An explicit --flat-211 alone selects
+    # the previous fourth-order spectrum with Bose enhancement.
+    variants = [(True, True, []), (True, False, ['--flat-211']), (False, False, ['--historical'])]
+    if historical:
+        variants = variants[2:]
+    elif flat_211:
+        variants = variants[1:2]
+    for bose, curved, flags in variants:
+        for candidate in models:
+            tag = sweep_tag(candidate, bose_enhancement=bose,
+                            spectrum_order=4 if bose else 2, curvature_211=curved)
+            if any(name.endswith(f'_{tag}_populations.npz') for name in names):
+                return candidate, flags
+    return models[0], variants[0][2]
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--runs-dir', type=Path, default=RUNS_DIR)
@@ -222,6 +242,8 @@ def main():
     parser.add_argument('--rate-inputs', type=Path, help='Directory holding manifest.json and alpha_*.txt')
     parser.add_argument('--historical', action='store_true',
                         help='Regenerate pre-Bose rate tables for the original sweep archives')
+    parser.add_argument('--flat-211', action='store_true',
+                        help='Select fourth-order sweeps with the previous flat-space 211 rate')
     parser.add_argument('--episodes', action='store_true',
                         help='Also measure separate secondary peaks with at least one level above its seed')
     args = parser.parse_args()
@@ -230,19 +252,18 @@ def main():
         folder = Path(folder)
         if not args.rate_inputs:
             generator = PROJECT_ROOT / 'rates' / 'native' / 'generate_inputs.py'
-            model = args.transition_model
-            historical = args.historical
-            if model is None:
-                existing = sorted(args.runs_dir.glob('fixed_fa_*GeV/M_*/*_sweep_end1e9yr*_populations.npz'))
-                if not historical:
-                    historical = not any('_bose' in p.name for p in existing)
-                model = 'multipole' if any('_tr_multipole' in p.name and
-                    ('_bose' in p.name) != historical for p in existing) else 'legacy'
-            flags = ['--historical'] if historical else []
+            model, flags = regeneration_options(args.runs_dir, args.transition_model,
+                                                args.historical, args.flat_211)
             subprocess.run([sys.executable, str(generator), str(folder),
                             '--transition-model', model, *flags], check=True)
-        elif args.transition_model and args.transition_model != bundle_model(json.loads((folder / 'manifest.json').read_text())):
-            parser.error('--transition-model disagrees with --rate-inputs')
+        else:
+            manifest = json.loads((folder / 'manifest.json').read_text())
+            if args.transition_model and args.transition_model != bundle_model(manifest):
+                parser.error('--transition-model disagrees with --rate-inputs')
+            if args.flat_211 and physics(manifest)['curvature_211']:
+                parser.error('--flat-211 disagrees with --rate-inputs')
+            if args.historical and physics(manifest) != physics({}):
+                parser.error('--historical disagrees with --rate-inputs')
         args.output_csv.parent.mkdir(parents=True, exist_ok=True)
         measure(args.runs_dir, folder, args.output_csv, args.episodes)
 

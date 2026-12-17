@@ -21,6 +21,8 @@ This is a short numerical check. The simulation starts with one axion per level.
 
 The Python solver reads the tables shipped in [rates_data](rates_data). It works offline once Python dependencies are installed. Regenerating a rate, running the Julia comparison and running native scans are separate tasks.
 
+New simulations include the [leading Schwarzschild correction to 211 annihilations](PHYSICS_UPDATES.md#4-curvature-in-the-scalar-211-annihilation-line). Rebuild native solvers and regenerate the inputs for this change. See the [native guide](native/README.md#choosing-the-211-annihilation-model) for flat-space comparisons.
+
 ## GW transition models
 
 The default `--transition-model multipole` uses 126 mass quadrupoles and
@@ -31,9 +33,9 @@ See the [rate derivation and sources](rates/gw/DERIVATION.md),
 [self-interacting comparison](figures/reach/interacting_multipoles/RESULTS.md) and
 [reproduction instructions](configs/reach/MULTIPOLES.md).
 
-## Current detector reach figures
+## Fourth-order detector reach before the 211 correction
 
-The [updated reach plots and scan notes](figures/reach/energy4/README.md) include the Bose terms, damping check and fourth-order spectrum. The links above document the previous multipole calculations, which supply the comparison curves. The two commands below redraw the current 127-line results without running the solver. Select `--model all-leading` for the 267-line comparison.
+The [updated reach plots and scan notes](figures/reach/energy4/README.md) include the Bose terms, damping check and fourth-order spectrum. The links above document the previous multipole calculations, which supply the comparison curves. The two commands below redraw the earlier 127-line results without running the solver. Select `--model all-leading` for the 267-line comparison.
 
 ```sh
 python scripts/figures/reach/plot_physics_update.py --case interacting --model multipole --no-tex

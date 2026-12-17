@@ -18,14 +18,14 @@ To plot without LaTeX, add `--no-tex`. The distance panels have the common range
 
 ## Integrate from initial conditions
 
-Compile `peaks-repeated`, `peaks-oscillations` and `peaks-interacting-oscillations` following [the native guide](../../native/README.md). Rebuild all executables when switching from old to new bundles. The default generator supplies the fourth-order format. The older filenames and source conventions are available through Git and the pre-update results are still versioned separately.
+Compile `peaks-repeated`, `peaks-oscillations` and `peaks-interacting-oscillations` following [the native guide](../../native/README.md). Rebuild all executables when switching from old to new bundles. Use `--flat-211` to reproduce this pre-curvature calculation with the current generator. The older filenames and source conventions are available through Git and the pre-update results are still versioned separately.
 
 ```sh
 BIN="$PWD/runs/native-work"
 for model in multipole all-leading
 do
     inputs="rates_data/native/reach/energy4/$model"
-    python rates/native/generate_inputs.py "$inputs" --reach-grid --transition-model "$model"
+    python rates/native/generate_inputs.py "$inputs" --reach-grid --flat-211 --transition-model "$model"
     for case in interacting free
     do
         folder="runs/replication/$case-$model"

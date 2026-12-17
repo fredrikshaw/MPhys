@@ -166,6 +166,7 @@ class DimensionlessResults:
     dominant_level: Tuple[int, int, int]
 
     spectrum_order: int = 2  # historical archives use the leading splitting
+    curvature_211: bool = False  # absent in archives with the flat-space 2p rate
     one_axion_epsilon: float = 0.0
     transition_model: str = "legacy"  # default for archives predating the multipole tables
 
@@ -267,7 +268,7 @@ def _positive_finite(name, value):
         raise ValueError(f"{name} must be finite and positive")
 
 
-def dimensionless_annihilation_rate(n, l, alpha_0, Mtil):
+def dimensionless_annihilation_rate(n, l, alpha_0, Mtil, *, curvature_211=True):
     """A = G*M_initial**2*Gamma_a/mu, evaluated without a physical mass.
 
     Evaluate the homogeneous rate formula at G=1, r_g=q, mu=alpha_0.
@@ -278,7 +279,8 @@ def dimensionless_annihilation_rate(n, l, alpha_0, Mtil):
     if omega <= 0:
         raise ValueError("Non-positive annihilation frequency in the fourth-order spectrum")
     rate = calc_annihilation_rate(
-        _level_string(n, l), alpha=alpha, omega=omega, G_N=1.0, r_g=Mtil)
+        _level_string(n, l), alpha=alpha, omega=omega, G_N=1.0, r_g=Mtil,
+        curvature_211=curvature_211)
     rate = float(rate) / alpha_0
     if not np.isfinite(rate) or rate < 0:
         raise ValueError(f"Invalid annihilation coefficient for {(n, l)}")
@@ -287,7 +289,8 @@ def dimensionless_annihilation_rate(n, l, alpha_0, Mtil):
 
 def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
                       epsilon_seed=None, tau_end_factor=None, tau_end=None,
-                      decay_decades=3.0, transition_model="multipole", M_BH_solar=None):
+                      decay_decades=3.0, transition_model="multipole", M_BH_solar=None,
+                      curvature_211=True):
     """Integrate at the supplied mass, or omit it for the stimulated-only limit.
 
     epsilon_seed is the same initial normalized occupation in every level;
@@ -340,7 +343,7 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
     @lru_cache(maxsize=128)
     def ann_rates(q):
         return np.array([
-            dimensionless_annihilation_rate(n, l, alpha_0, q)
+            dimensionless_annihilation_rate(n, l, alpha_0, q, curvature_211=curvature_211)
             if ann_available[(n, l)] else 0.0 for n, l, m in levels])
 
     @lru_cache(maxsize=128)
@@ -586,7 +589,7 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
     return DimensionlessResults(
         a_star_0=a_star_0, alpha_0=alpha_0, max_n=max_n,
         epsilon_seed=epsilon_seed, LEVELS=levels, ann_available=ann_available,
-        spectrum_order=4, one_axion_epsilon=one, transition_model=transition_model, tr_pairs_idx=pairs, tau=tau, ln_eps_all=state[:count], eps_all=eps,
+        spectrum_order=4, curvature_211=curvature_211, one_axion_epsilon=one, transition_model=transition_model, tr_pairs_idx=pairs, tau=tau, ln_eps_all=state[:count], eps_all=eps,
         Mtil=q, astar=spin, g_sr_all=sr, ann_coeff_all=ann,
         tr_coeff_matrix=tr, h_dimless_all=h_ann, h_dimless_tr=h_tr,
         omega_ann_over_mu=w_ann, omega_tr_over_mu=w_tr,
@@ -655,7 +658,7 @@ def to_physical(results: DimensionlessResults, M_BH_solar: float,
 
 def run_simulation(M_BH_solar=None, a_star_0=0.65, alpha_0=0.6,
                    max_n=6, tau_end_factor=None, epsilon_seed=None,
-                   tau_end=None, decay_decades=3.0, transition_model="multipole"):
+                   tau_end=None, decay_decades=3.0, transition_model="multipole", curvature_211=True):
     """Run without a mass, or optionally convert to the old physical result.
 
     Omit M_BH_solar to receive scale-free, stimulated-only DimensionlessResults.
@@ -666,7 +669,8 @@ def run_simulation(M_BH_solar=None, a_star_0=0.65, alpha_0=0.6,
     results = run_dimensionless(a_star_0=a_star_0, alpha_0=alpha_0,
                                 max_n=max_n, epsilon_seed=epsilon_seed,
                                 tau_end_factor=tau_end_factor, tau_end=tau_end,
-                                decay_decades=decay_decades, transition_model=transition_model, M_BH_solar=M_BH_solar)
+                                decay_decades=decay_decades, transition_model=transition_model,
+                                M_BH_solar=M_BH_solar, curvature_211=curvature_211)
     if results is None or M_BH_solar is None:
         return results
     return to_physical(results, M_BH_solar)
@@ -679,6 +683,8 @@ def _dimensionless_filename(results):
         suffix += f"_bose{results.one_axion_epsilon!r}"
     if results.spectrum_order != 2:
         suffix += f"_E{results.spectrum_order}"
+    if results.curvature_211:
+        suffix += "_curv211"
     return (f"dimless_alpha{float(results.alpha_0)!r}_a{float(results.a_star_0)!r}"
             f"_n{results.max_n}_seed{float(results.epsilon_seed)!r}{suffix}.npz")
 
@@ -718,6 +724,7 @@ def save_dimensionless(results, filepath=None):
         f'alpha_0={results.alpha_0!r}, a_star_0={results.a_star_0!r}, '
         f'max_n={results.max_n}, epsilon_seed={results.epsilon_seed!r}\n'
         f'transition_model={results.transition_model}\n'
+        f'curvature_211={results.curvature_211}\n'
         f'spectrum_order={results.spectrum_order}; signed coefficients specify the physical transition direction.\n'
         f'one_axion_epsilon={results.one_axion_epsilon!r}. Nonzero sources require the original initial mass.\n'
         'tau=mu*t; q=M/M_initial; epsilon=N/(G*M_initial**2).\n'
@@ -738,6 +745,7 @@ def load_dimensionless(filepath):
                              'rescale_to_mass() for legacy approximate rescaling.')
         fields = {name: data[name].copy()
                   for name in DimensionlessResults.__dataclass_fields__ if name in data}
+    fields['curvature_211'] = bool(fields.get('curvature_211', False))
     fields['transition_model'] = str(fields.get('transition_model', 'legacy'))
     fields['spectrum_order'] = int(fields.get('spectrum_order', 2))
     fields['one_axion_epsilon'] = float(fields.get('one_axion_epsilon', 0.))
@@ -952,6 +960,9 @@ def save_peak_tables(ann_char, tr_char, results: SimulationResults, output_dir=R
     # Format alpha and spin: e.g., alpha0.60, a0.65
     alpha_str = f"alpha{results.alpha_0:.3f}".rstrip('0').rstrip('.') if '.' in f"{results.alpha_0:.2f}" else f"alpha{results.alpha_0:.2f}"
     spin_str = f"a{results.a_star_0:.2f}".rstrip('0').rstrip('.') if '.' in f"{results.a_star_0:.2f}" else f"a{results.a_star_0:.2f}"
+
+    if results.dimensionless is not None and results.dimensionless.curvature_211:
+        spin_str += "_curv211"
 
     fieldnames = ['label', 'peak_strain', 'fwhm_yr', 't_peak_yr', 'frequency_hz']
 
@@ -1364,7 +1375,7 @@ def run_alpha_sweep(M_BH_solar=None, a_star_0=0.69, max_n=8,
                     alpha_min=0.001, alpha_max=1.5, n_alpha_points=10,
                     output_dir=None, epsilon_seed=None,
                     tau_end_factor=None, tau_end=None, decay_decades=3.0,
-                    transition_model="multipole"):
+                    transition_model="multipole", curvature_211=True):
     """Save dimensionless solutions on the existing linear alpha grid.
 
     Specify only spin, coupling grid, max_n and epsilon_seed for reusable NPZ
@@ -1398,7 +1409,8 @@ def run_alpha_sweep(M_BH_solar=None, a_star_0=0.69, max_n=8,
         dim = run_dimensionless(a_star_0=a_star_0, alpha_0=float(alpha),
                                 max_n=max_n, epsilon_seed=epsilon_seed,
                                 tau_end_factor=tau_end_factor, tau_end=tau_end,
-                                decay_decades=decay_decades, transition_model=transition_model, M_BH_solar=M_BH_solar)
+                                decay_decades=decay_decades, transition_model=transition_model,
+                                M_BH_solar=M_BH_solar, curvature_211=curvature_211)
         if dim is None:
             all_results.append(None)
             continue

@@ -14,7 +14,7 @@ import numpy as np
 
 from pbh_sr.evolution import self_interacting_superradiance as sim
 from pbh_sr.evolution.comparison_gw_quadrature import compressed_angular_quadrature
-from pbh_sr.rates import multipoles, spectrum
+from pbh_sr.rates import ParamCalculator, multipoles, spectrum
 from pbh_sr.rates.ConvertedFunctions import ann_2p, ann_3d, trans_6g_5g
 from pbh_sr.evolution.plot_n8_occupation_comparison import styles
 
@@ -40,6 +40,8 @@ def load_run(folder, alpha, *, mass_solar=None, spin=None):
     parts = []
     for path in paths:
         with np.load(path, allow_pickle=False) as a:
+            if path == archive and bool(a.get("curvature_211", False)) != cfg.get("curvature_211", False):
+                raise ValueError(f"211 annihilation model disagrees with input metadata for {path}")
             basis = [tuple(map(int,s)) for s in a["LEVELS"]]
             if parts and levels != basis:
                 raise ValueError("Level ordering changed between checkpoints")
@@ -72,13 +74,14 @@ def load_run(folder, alpha, *, mass_solar=None, spin=None):
     declared = meta.get("actual_end_years")
     if declared is not None and not np.isclose(years[-1],declared,rtol=1e-7,atol=0):
         raise ValueError(f"Saved endpoint does not agree with metadata for {folder}")
-    return {"bose":cfg.get("bose_enhancement",False), "order":cfg.get("spectrum_order",2),
+    return {"curvature_211":cfg.get("curvature_211",False),
+            "bose":cfg.get("bose_enhancement",False), "order":cfg.get("spectrum_order",2),
             "model":cfg.get("transition_model","legacy"), "levels":levels,"t":years,"e":logs[:,unique],"q":mass[unique],"spin":spin[unique],
             "alpha":alpha,"mass_solar":cfg["mass_solar"],"F_QCD_GeV":cfg["F_QCD_GeV"],
             "fa_GeV":cfg["fa_GeV"],"M0":M0,"stop":stop,"full":full,"status":status,"path":str(folder)}
 
 
-def angular_powers(q, alpha0):
+def angular_powers(q, alpha0, *, include_flat_211=True):
     # Reuse the simulation's kernels and angular integration weights.
     theta, weights = compressed_angular_quadrature()
     P = np.zeros((3,len(q)))
@@ -86,6 +89,8 @@ def angular_powers(q, alpha0):
         sl = slice(i,i+512)
         rg = q[sl,None]
         for j, kernel in enumerate((ann_2p,ann_3d,trans_6g_5g)):
+            if j == 0 and not include_flat_211:
+                continue
             P[j,sl] = np.sum(kernel(alpha0*rg,theta,G_N=1.,r_g=rg)*weights,axis=1)
     return P
 
@@ -97,8 +102,13 @@ def peak_strains(run):
     order = run["order"]
     w = np.stack([2*spectrum.energy(2,1,alpha,order), 2*spectrum.energy(3,2,alpha,order),
                   spectrum.gap(6,4,5,4,alpha,order)])
-    P = angular_powers(q,a0)
+    curvature_211 = run.get("curvature_211", False)
+    P = angular_powers(q, a0, include_flat_211=not curvature_211)
     rates = P/(a0**2*w*np.array([2,2,1])[:,None])
+    if curvature_211:
+        # The curved 211 coefficient is already angle-integrated and normalized for axion loss.
+        rates[0] = ParamCalculator.calc_annihilation_rate(
+            "2p", alpha, a0*w[0], G_N=1., r_g=q, curvature_211=True) / a0
     if run["model"] != "legacy":
         rates[2] = multipoles.dimensionless_rate(6,4,5,4,a0,q,run["model"],order)
     pairs = [((2,1,1),(2,1,1)),((3,2,2),(3,2,2)),((6,4,4),(5,4,4))]
@@ -208,12 +218,19 @@ def main():
     parser.add_argument("--mass-solar", type=float, default=1e-6)
     parser.add_argument("--spin", type=float, default=.69)
     parser.add_argument("--alpha", type=float, nargs="+", choices=ALPHAS, default=ALPHAS)
+    parser.add_argument("--flat-211", action="store_true", help="Select archived flat-space 211 runs")
     parser.add_argument("--tag", help="Run label supplied to the simulation or continuation")
     parser.add_argument("--outdir", type=Path, help="Directory for the figures and peak-strain summary")
     args=parser.parse_args()
     plt.rcParams.update(PARAMS)
     alphas = sorted(set(args.alpha))
-    prefixes = [qcd_prefix(args.results, alpha, args.mass_solar, args.spin, args.tag) for alpha in alphas]
+    def selected(curvature_211):
+        return [qcd_prefix(args.results, alpha, args.mass_solar, args.spin, args.tag,
+                           curvature_211=curvature_211) for alpha in alphas]
+
+    prefixes = selected(not args.flat_211)
+    if not args.flat_211 and not any(trajectory_file(p, "input.json").exists() for p in prefixes):
+        prefixes = selected(False)
     sources = prefixes
     # A deliberately selected historical scan root can still be replotted.
     selection_path = args.results / "plot_inputs.json"
@@ -224,6 +241,10 @@ def main():
         selection = json.loads(selection_path.read_text()) if selection_path.exists() else {}
         sources = [args.results / selection.get(f"{a:g}", f"alpha_{a:g}") for a in alphas]
     runs = [load_run(p, a, mass_solar=args.mass_solar, spin=args.spin) for p,a in zip(sources, alphas)]
+    curvature_211 = runs[0]["curvature_211"]
+    if any(run["curvature_211"] != curvature_211 for run in runs) or (args.flat_211 and curvature_211):
+        parser.error("Choose a single 211 annihilation model for the entire QCD scan")
+    prefixes = selected(curvature_211)
     per_run_rows = [peak_strains(run) for run in runs]
     for prefix, peaks in zip(prefixes, per_run_rows):
         prefix.parent.mkdir(parents=True, exist_ok=True)
@@ -236,7 +257,8 @@ def main():
     else:
         group = "-".join(number(a) for a in alphas)
         label = f"_QCD_axion_M_{number(args.mass_solar)}Msun_n8_spin{number(args.spin)}"
-        out = directory / (f"alphas_{group}" + label + (f"_{args.tag}" if args.tag else ""))
+        out = directory / (f"alphas_{group}" + label + (f"_{args.tag}" if args.tag else "")
+                           + ("_curv211" if curvature_211 else ""))
     if len(prefixes) > 1 or args.outdir:
         write_peak_table(artifact(out, "qcd_peak_strains.csv"), rows)
     plot_occupations(runs,out)

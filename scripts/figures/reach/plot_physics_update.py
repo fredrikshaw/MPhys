@@ -4,6 +4,8 @@ The archived 127- or 267-line calculation is selected independently for each
 case. Each comparison uses the winning source in each run. Empty eligible
 sets have no distance or ratio. A missing row in a partial table is different
 from a row explicitly stating that no candidate passed the detector cuts.
+With --curvature-211 both sides use the fourth-order energy prescription,
+and the reference is the previous flat-space 211 annihilation calculation.
 """
 from argparse import ArgumentParser
 import csv
@@ -27,7 +29,9 @@ NETWORKS = {"multipole": 127, "all-leading": 267}
 STEMS = {"free": "free_field_channel_reach", "interacting": "channel_optimised_reach"}
 
 
-def baseline(case, model):
+def baseline(case, model, *, curvature_211=False):
+    if curvature_211:
+        return previous.REFERENCE / "energy4" / f"{case}-{model}"
     return previous.REFERENCE / (model if case == "free" else f"interacting-{model}")
 
 
@@ -126,18 +130,34 @@ def summary(rows):
     return result
 
 
-def render(case, model, source, dest, *, allow_missing=False, use_tex=True):
-    old = load_grid(baseline(case, model), case)
+def check_destination(dest, case, model, curvature_211):
+    """Prevent an explicit output path from replacing a different comparison."""
+    saved = dest / "summary.json"
+    if saved.is_file():
+        metadata = json.loads(saved.read_text())
+        prior = (metadata.get("case"), metadata.get("model"), metadata.get("curvature_211", False))
+        if prior != (case, model, curvature_211):
+            raise ValueError(f"{dest} contains a different comparison. Choose another --output-dir.")
+    elif any((dest / (STEMS[case] + ext)).is_file() for ext in (".pdf", ".png")):
+        raise ValueError(f"{dest} already has a standalone reach figure. Choose another --output-dir.")
+
+
+def render(case, model, source, dest, *, allow_missing=False, use_tex=True, curvature_211=False):
+    check_destination(dest, case, model, curvature_211)
+    reference = baseline(case, model, curvature_211=curvature_211)
+    old = load_grid(reference, case)
     new = load_grid(source, case)
     radii = previous.REFERENCE / "pbhbounds_remnant_event_radius.csv"
     curves = _event_curves(radii)
     aligned, detectors, envelope = pair_grids(old, new, curves[0], allow_missing=allow_missing)
     keys = sorted({r["detector"] for r in detectors})
     report = dict(case=case, model=model, transition_lines=NETWORKS[model],
-                  reference=baseline(case, model).name, envelope=summary(envelope),
+                  reference=reference.relative_to(previous.REFERENCE).as_posix(), envelope=summary(envelope),
                   detector_mass_pairs=len(detectors),
                   missing_cells=sum(r["status"] == "missing" for r in detectors),
                   detectors={k: summary([r for r in detectors if r["detector"] == k]) for k in keys})
+    if curvature_211:
+        report.update(curvature_211=True, reference_curvature_211=False, spectrum_order=4)
     dest.mkdir(parents=True, exist_ok=True)
     for name, rows in (("by_mass", envelope), ("by_detector", detectors)):
         with (dest / f"{name}.csv").open("w", newline="") as stream:
@@ -147,9 +167,10 @@ def render(case, model, source, dest, *, allow_missing=False, use_tex=True):
     (dest / "summary.json").write_text(json.dumps(report, indent=2, allow_nan=False)+"\n")
     label = r"f_a=\infty" if case == "free" else r"10^{13}\leq f_a/\mathrm{GeV}\leq10^{16}"
     label = "$" + label + rf"\quad ({NETWORKS[model]}\ \mathrm{{transition\ lines}})$"
-    plot_bands(*band_arrays(aligned), radii, dest / STEMS[case], use_tex=use_tex, coupling_label=label)
+    suffix = r" $\cdot$ 211 curvature correction" if curvature_211 else ""
+    plot_bands(*band_arrays(aligned), radii, dest / STEMS[case], use_tex=use_tex, coupling_label=label + suffix)
     previous.draw(envelope, curves, dest, use_tex, case=case, lines=NETWORKS[model],
-                  stem="comparison", mark_previous=True)
+                  stem="comparison", mark_previous=True, title_suffix=suffix)
     print(f"{case} / {model}: {report['envelope']['paired']} paired masses, "
           f"{report['missing_cells']} missing detector cells. Saved to {dest}")
     return report
@@ -159,17 +180,25 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--case", required=True, choices=STEMS)
     parser.add_argument("--model", required=True, choices=NETWORKS)
+    parser.add_argument("--curvature-211", action="store_true",
+                        help="Compare curvature211 with the matching energy4 grid")
     parser.add_argument("--input", type=Path,
                         help="Revised scan directory containing band_edges.csv and edge_sources.csv")
-    parser.add_argument("--output-dir", type=Path, help="Default is runs/physics_update/<case>/<model>")
+    parser.add_argument("--output-dir", type=Path,
+                        help="Default is runs/physics_update/<case>/<model> or runs/curvature211/<case>-<model>")
     parser.add_argument("--allow-missing", action="store_true",
                         help="Leave blank rows and gaps at unsampled detector cells and affected masses")
     parser.add_argument("--no-tex", action="store_true")
     args = parser.parse_args()
-    dest = args.output_dir or RUNS_DIR / "physics_update" / args.case / args.model
-    source = args.input or previous.REFERENCE / "energy4" / f"{args.case}-{args.model}"
+    tag = f"{args.case}-{args.model}"
+    if args.curvature_211:
+        source = args.input or previous.REFERENCE / "curvature211" / tag
+        dest = args.output_dir or RUNS_DIR / "curvature211" / tag
+    else:
+        source = args.input or previous.REFERENCE / "energy4" / tag
+        dest = args.output_dir or RUNS_DIR / "physics_update" / args.case / args.model
     render(args.case, args.model, source, dest,
-           allow_missing=args.allow_missing, use_tex=not args.no_tex)
+           allow_missing=args.allow_missing, use_tex=not args.no_tex, curvature_211=args.curvature_211)
 
 
 if __name__ == "__main__":

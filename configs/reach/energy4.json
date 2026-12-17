@@ -84,13 +84,10 @@
     "data/reference/reach/pbhbounds_remnant_event_radius.csv": "8a14856d4a1bd1f491f4d4f0b272062e92368801c0acee095bf5d6993dab3aed",
     "src/pbh_sr/rates/spectrum.py": "9ac3025c661a054cc843e8ffc3563e48b6050660d5abde0e2fb782bb6282c9b5",
     "src/pbh_sr/rates/multipoles.py": "bb05368089ded28ba355a18bcefafc57a2f57892cbe56e10bb22475cd8de3b04",
-    "rates/native/generate_inputs.py": "114ef5b7bc3eccb86154dd0b7f07de065803a6ea81e4114849789acab8fbbe53",
     "native/common/peaks.hpp": "da0296a9b5771d5ed4e370346a975774f7a8ed2a6b44933fedb09506a9c3481a",
     "native/common/spectrum.hpp": "03c2ae2e8b35f041f03fbefbcb15cf57c009e4cbfebe51f772885d96b1f9f6cc",
     "native/common/transitions.hpp": "178088e20369cd8ab33f42c48783e0bfcd9472dc4acda911e0006d43a3ba434d",
     "native/common/burst_monitor.hpp": "a46119f1b9056ed78191a618d41390ba69f4db722de1ae9969c716c875faa0d3",
-    "native/free/peaks.cpp": "95f27f1011f2ff286c1b925250eb27c5b8a5ec8263817552470996a62901a9b6",
-    "native/interacting/peaks.cpp": "bb463e4b167e8a9edd180d615eceee36530fa303e3381a4c54606b5060eeff5a",
     "data/reference/reach/energy4/interacting-multipole/band_edges.csv": "226bb3d8fdc7f52948cd4457314375f2a1f3027ff4cfd224a9d27b2f43e24c23",
     "data/reference/reach/energy4/interacting-multipole/edge_sources.csv": "26888290c94319a98546b9f6c6d0c8542a955e026c0a0f337cac7a53f65339da",
     "data/reference/reach/energy4/interacting-multipole/best_reach_by_mass.csv": "5c96a9a1f4c922452f1576ce6f51cffaa08117b3c359ff5d089cb17fee8b2df6",
@@ -103,5 +100,12 @@
     "data/reference/reach/energy4/free-all-leading/band_edges.csv": "927a87116eff2f254ce9cca88e0453b95d1ea92d449e7145621a586c5265f2a3",
     "data/reference/reach/energy4/free-all-leading/edge_sources.csv": "ef2f5f8ccbdbc58a47e79ec769d3ecf8945630c12d194a9e60e96c3e66a606bc",
     "data/reference/reach/energy4/free-all-leading/best_reach_by_mass.csv": "0657d50a74c6ebd8d37deab811d1f8be9e29981058c0832306a43f0ca8d8ddb6"
+  },
+  "curvature_211": false,
+  "solver_commit": "c6275ae95a89f90826f742b89028e7993d25d440",
+  "archived_source_sha256": {
+    "rates/native/generate_inputs.py": "114ef5b7bc3eccb86154dd0b7f07de065803a6ea81e4114849789acab8fbbe53",
+    "native/free/peaks.cpp": "95f27f1011f2ff286c1b925250eb27c5b8a5ec8263817552470996a62901a9b6",
+    "native/interacting/peaks.cpp": "bb463e4b167e8a9edd180d615eceee36530fa303e3381a4c54606b5060eeff5a"
   }
 }

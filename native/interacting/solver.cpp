@@ -32,6 +32,7 @@ struct Channel {
     double base, power;
 };
 struct Rates : ScalarSpectrum<N> {
+    bool curvature_211=false;
     int nt, degree;
     double sr_c[N], bounds[N], limit[N], fa=1e18, alpha0, seed, unit, qlo, qhi;
     double baseq=NAN, blo=0, bhi=0;
@@ -43,7 +44,10 @@ struct Rates : ScalarSpectrum<N> {
         std::ifstream in(file);double ignore;
         double order;
         in>>ignore>>ignore>>order;
-        if(!in || order!=4.)throw std::runtime_error("Regenerate version 4 input with rates/native/generate_inputs.py");
+        if(!in || (order!=4. && order!=5.))throw std::runtime_error("Regenerate input with rates/native/generate_inputs.py");
+        // V5 carries the Schwarzschild 211 loss in the fit. Both formats
+        // use the same fourth-order divisor correction in spectrum.hpp.
+        curvature_211 = order==5.;
         for(int i=0;i<2+N;i++)in>>ignore;
         int count,nc;
         in>>count>>nt>>nc>>degree>>qlo>>qhi;
@@ -233,7 +237,7 @@ int solve(int argc,char**argv){
         traj.flush();std::ofstream f(out/"status.json.tmp");
         f<<std::setprecision(17)<<"{\"fa_GeV\":";
         if (std::isinf(r.fa)) f<<"null"; else f<<r.fa;
-        f<<",\"bose_enhancement\":true,\"spectrum_order\":4,\"status\":\""<<reason<<"\",\"end_years\":"<<last_time*r.unit<<",\"end_tau\":"<<last_time<<",\"accepted_steps\":"<<steps<<",\"samples\":"<<samples<<",\"time_unit_years\":"<<r.unit<<",\"mass_ratio\":"<<last[N]<<",\"spin\":"<<last[N+1]<<",\"max_bosenova_ratio\":"<<last_ratio<<",\"restarts\":"<<restarts;
+        f<<",\"curvature_211\":"<<(r.curvature_211?"true":"false")<<",\"bose_enhancement\":true,\"spectrum_order\":4,\"status\":\""<<reason<<"\",\"end_years\":"<<last_time*r.unit<<",\"end_tau\":"<<last_time<<",\"accepted_steps\":"<<steps<<",\"samples\":"<<samples<<",\"time_unit_years\":"<<r.unit<<",\"mass_ratio\":"<<last[N]<<",\"spin\":"<<last[N+1]<<",\"max_bosenova_ratio\":"<<last_ratio<<",\"restarts\":"<<restarts;
         f<<",\"burst_policy\":\""<<policy<<"\",\"segment_start_years\":"<<start_tau*r.unit
          <<",\"bdf_max_order\":"<<order<<",\"segment_elapsed_s\":"<<std::chrono::duration<double>(std::chrono::steady_clock::now()-started).count()
          <<",\"segment_rebound_events\":"<<monitor.count;

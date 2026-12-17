@@ -30,7 +30,7 @@ def main():
     if not np.isfinite(args.distance_kpc) or args.distance_kpc <= 0:
         parser.error("distance-kpc must be positive and finite")
     runs = load_cases(args.results, alpha=args.alpha, mass_solar=args.mass_solar, spin=args.spin,
-                      target_years=args.target_years)
+                      target_years=args.target_years, flat_211=args.flat_211)
     start = args.start_years if args.start_years is not None else min(r[3] for r in runs)
     end = args.end_years if args.end_years is not None else runs[0][1]["requested_end_years"]
     if not np.isfinite(start) or not np.isfinite(end) or not 0 < start < end:

@@ -35,13 +35,16 @@ def bundle_model(manifest):
 
 
 def physics(metadata):
-    """Old manifests and archives had only stimulated transitions and Bohr gaps."""
+    """Missing flags identify earlier spectra, stimulated-only rates or flat 211."""
     return dict(bose_enhancement=bool(metadata.get("bose_enhancement", False)),
-                spectrum_order=int(metadata.get("spectrum_order", 2)))
+                spectrum_order=int(metadata.get("spectrum_order", 2)),
+                curvature_211=bool(metadata.get("curvature_211", False)))
 
 
-def physics_suffix(bose_enhancement=False, spectrum_order=2):
-    return ("_bose" if bose_enhancement else "") + (f"_E{spectrum_order}" if spectrum_order != 2 else "")
+def physics_suffix(bose_enhancement=False, spectrum_order=2, curvature_211=False):
+    return (("_bose" if bose_enhancement else "")
+            + (f"_E{spectrum_order}" if spectrum_order != 2 else "")
+            + ("_curv211" if curvature_211 else ""))
 
 
 def sweep_tag(model, **options):
@@ -103,7 +106,7 @@ def run_one(i, power, args, fa):
     with temp.open('wb') as handle:
         np.savez_compressed(handle,fa_GeV=fa,LEVELS=LEVELS,t_years=t,tau=tau,ln_eps_all=logs,
                             eps_all=np.exp(logs),Mtil=q,astar=spin,alpha=alpha*q,
-                            **{key:m[key] for key in ('transition_model','bose_enhancement','spectrum_order','input_sha256','alpha_0','mass_solar','mu_eV','initial_spin','epsilon_seed','actual_end_years','requested_end_years','actual_status','time_unit_years')})
+                            **{key:m[key] for key in ('transition_model','bose_enhancement','spectrum_order','curvature_211','input_sha256','alpha_0','mass_solar','mu_eV','initial_spin','epsilon_seed','actual_end_years','requested_end_years','actual_status','time_unit_years')})
     with np.load(temp,allow_pickle=False) as saved:
         if not np.array_equal(saved['ln_eps_all'],logs):raise RuntimeError('Population roundtrip failed')
     temp.replace(archive);m['archive_sha256']=hashlib.sha256(archive.read_bytes()).hexdigest()

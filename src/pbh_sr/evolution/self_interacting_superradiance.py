@@ -397,6 +397,7 @@ class DimensionlessResults:
     early_step_efolds: float = 0.0
     seed_mode: str = 'fixed_epsilon'          # legacy schema-3 default
     spectrum_order: int = 2  # historical archives use the leading splitting
+    curvature_211: bool = False  # absent in archives with the flat-space 2p rate
     one_axion_epsilon: float = 0.0  # zero for historical or scale-free trajectories
     seed_mass_solar: float = 0.0             # mass defining a particle-count seed
     initial_axions_per_level: float = 0.0    # requested count, only in axion_count mode
@@ -502,7 +503,7 @@ def _positive_finite(name, value):
         raise ValueError(f"{name} must be finite and positive")
 
 
-def dimensionless_annihilation_rate(n, l, alpha_0, Mtil):
+def dimensionless_annihilation_rate(n, l, alpha_0, Mtil, *, curvature_211=True):
     """A = G*M_initial**2*Gamma_a/mu, evaluated without a physical mass.
 
     Evaluate the homogeneous rate formula at G=1, r_g=q, mu=alpha_0.
@@ -513,7 +514,8 @@ def dimensionless_annihilation_rate(n, l, alpha_0, Mtil):
     if omega <= 0:
         raise ValueError("Non-positive annihilation frequency in the fourth-order spectrum")
     rate = calc_annihilation_rate(
-        _level_string(n, l), alpha=alpha, omega=omega, G_N=1.0, r_g=Mtil)
+        _level_string(n, l), alpha=alpha, omega=omega, G_N=1.0, r_g=Mtil,
+        curvature_211=curvature_211)
     rate = float(rate) / alpha_0
     if not np.isfinite(rate) or rate < 0:
         raise ValueError(f"Invalid annihilation coefficient for {(n, l)}")
@@ -618,7 +620,7 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
                       data_dir=None, rate_bounds="julia", solver_method="Radau",
                       samples_per_decade=100, max_log10_change=0.1,
                       max_spin_change=1e-3, early_step_efolds=0.25,
-                      M_BH_solar=None, initial_axions=None, transition_model="multipole"):
+                      M_BH_solar=None, initial_axions=None, transition_model="multipole", curvature_211=True):
     """Integrate the normalized equations with an explicit seed convention.
 
     Finite fa_GeV requires explicit tau_end. The automatic annihilation-tail
@@ -690,7 +692,7 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
     @lru_cache(maxsize=128)
     def ann_rates(q):
         return np.array([
-            dimensionless_annihilation_rate(n, l, alpha_0, q)
+            dimensionless_annihilation_rate(n, l, alpha_0, q, curvature_211=curvature_211)
             if ann_available[(n, l)] else 0.0 for n, l, m in levels])
 
     @lru_cache(maxsize=128)
@@ -1008,7 +1010,7 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
     if sol.status == 1:
         warnings.warn(termination_reason, RuntimeWarning)
     return DimensionlessResults(
-        seed_mode=seed_mode, seed_mass_solar=seed_mass_solar, spectrum_order=4, one_axion_epsilon=one,
+        seed_mode=seed_mode, seed_mass_solar=seed_mass_solar, spectrum_order=4, curvature_211=curvature_211, one_axion_epsilon=one,
         initial_axions_per_level=initial_axions_per_level,
         reference_mass_solar=float(M_BH_solar or 0.0),
         output_samples_per_decade=float(samples_per_decade),
@@ -1097,7 +1099,7 @@ def run_simulation(M_BH_solar=None, a_star_0=0.65, alpha_0=0.6,
                    data_dir=None, rate_bounds="julia", solver_method="Radau",
                       samples_per_decade=100, max_log10_change=0.1,
                       max_spin_change=1e-3, early_step_efolds=0.25,
-                      initial_axions=None, transition_model="multipole"):
+                      initial_axions=None, transition_model="multipole", curvature_211=True):
     """Run with one initial axion per level at the supplied physical mass.
 
     To run without a physical mass, explicitly choose epsilon_seed; that mode
@@ -1115,7 +1117,7 @@ def run_simulation(M_BH_solar=None, a_star_0=0.65, alpha_0=0.6,
                                 samples_per_decade=samples_per_decade, max_log10_change=max_log10_change,
                                 max_spin_change=max_spin_change, early_step_efolds=early_step_efolds,
                                 M_BH_solar=M_BH_solar, initial_axions=initial_axions,
-                                transition_model=transition_model)
+                                transition_model=transition_model, curvature_211=curvature_211)
     if results is None or M_BH_solar is None:
         return results
     return to_physical(results, M_BH_solar)
@@ -1140,6 +1142,8 @@ def _solution_prefix(results, root=DATA_ROOT, *, mass_solar=None):
         tag += "_bose"
     if results.spectrum_order != 2:
         tag += f"_E{results.spectrum_order}"
+    if results.curvature_211:
+        tag += "_curv211"
     return run_prefix(root, alpha=results.alpha_0, mass_solar=mass_solar, fa_gev=results.fa_GeV,
                       max_n=results.max_n, spin=results.a_star_0, tag=tag)
 
@@ -1179,6 +1183,7 @@ def save_dimensionless(results, filepath=None, *, output_dir=DATA_ROOT):
         f'alpha_0={results.alpha_0!r}, a_star_0={results.a_star_0!r}, '
         f'max_n={results.max_n}, epsilon_seed={results.epsilon_seed!r}\n'
         f'transition_model={results.transition_model}\n'
+        f'curvature_211={results.curvature_211}\n'
         f'spectrum_order={results.spectrum_order}; signed coefficients specify the physical transition direction.\n'
         f'one_axion_epsilon={results.one_axion_epsilon!r} (zero disables spontaneous terms)\n') +
         (f'Initial seed: {results.initial_axions_per_level:g} axion(s) per level at {results.seed_mass_solar:g} solar masses; rerun for a different mass.\n'
@@ -1212,7 +1217,7 @@ def load_dimensionless(filepath):
         fields[name] = float(fields[name])
     for name in ('spectrum_order', 'max_n', 'active_levels_t0', 'solver_accepted_steps', 'solver_function_evaluations'):
         fields[name] = int(fields[name])
-    for name in ('include_absorption', 'include_truncation_levels'):
+    for name in ('include_absorption', 'include_truncation_levels', 'curvature_211'):
         fields[name] = bool(fields[name])
     for name in ('rate_bounds', 'termination_reason', 'output_sampling', 'seed_mode', 'transition_model'):
         fields[name] = str(fields[name])
@@ -1955,6 +1960,7 @@ def export_run_results(dim, args, out=None, *, save_evolution=True, settings_fil
         'archive_filename':archive_name,
           'start_years':start_years, 'requested_start_years':requested_start, 'plot_start_auto':requested_start is None,
         'seed':dim.epsilon_seed, 'seed_mode':dim.seed_mode,
+        'curvature_211':dim.curvature_211,
         'spectrum_order':dim.spectrum_order, 'one_axion_epsilon':dim.one_axion_epsilon, 'bose_enhancement':bool(dim.one_axion_epsilon),
         'seed_mass_solar':dim.seed_mass_solar,
         'requested_initial_axions_per_level':dim.initial_axions_per_level,
@@ -2029,6 +2035,8 @@ def main():
     parser.add_argument('--tau-end', type=float, default=None, help='Override the physical endpoint')
     parser.add_argument('--transition-model', choices=MODELS, default='multipole',
                         help='GW rate model (default multipole). Use legacy for original rates.')
+    parser.add_argument('--flat-211', action='store_true',
+                        help='Use the previous flat-space 211 annihilation rate for a new run')
     parser.add_argument('--no-absorption', action='store_true')
     parser.add_argument('--no-truncation-levels', action='store_true')
     parser.add_argument('--rate-bounds', choices=['julia', 'strict'], default='julia')
@@ -2064,7 +2072,7 @@ def main():
                             max_spin_change=args.max_spin_change,
                             early_step_efolds=args.early_step_efolds,
                             M_BH_solar=args.mass_solar, initial_axions=args.initial_axions,
-                            transition_model=args.transition_model)
+                            transition_model=args.transition_model, curvature_211=not args.flat_211)
     if dim is None:
         return
     export_run_results(dim, args)

@@ -1,0 +1,107 @@
+{
+  "previous_commit": "728c952",
+  "physics_commits": [
+    "5f986df3ae00eeff348033e6f804d628cfb518fc",
+    "218ceed82e1dffd80901b944f2234217152e67a4",
+    "d5dbdd228cebea9be7e1816bd7aafec285425dc5",
+    "14c46ef45fcc9ce8b546ab57f3847c79c78a9e93",
+    "fafa2d857d5c311909aa84cf44ee1bddb7aa5a1c"
+  ],
+  "initial_spin": 0.69,
+  "max_n": 8,
+  "closure": true,
+  "signed_absorption": true,
+  "seed_axions": 1,
+  "bose_enhancement": true,
+  "spectrum_order": 4,
+  "self_energy": false,
+  "target_years": 1000000000,
+  "reference_distance_kpc": 1,
+  "SNR": 8,
+  "cap_years": 1,
+  "ring_up_veto": true,
+  "runs": {
+    "interacting-multipole": {
+      "n_transitions": 127,
+      "statuses": {
+        "complete": 1390,
+        "repeated_bursts": 1336,
+        "resolved_oscillations": 97,
+        "wall_time_limit": 280,
+        "multilevel_rebounds": 59,
+        "stiff_progress_limit": 55
+      },
+      "cells": 3217,
+      "max_bosenova_ratio": 0.117234,
+      "restart_safe_build_sha256": "f968428b9bab166fcdc3c9a6b2df9f24d4b1be468e2933de34bf678ca93c7cc8"
+    },
+    "free-multipole": {
+      "n_transitions": 127,
+      "statuses": {
+        "repeated_bursts": 10597,
+        "complete": 2963
+      },
+      "cells": 13560,
+      "max_bosenova_ratio": 0.0,
+      "restart_safe_build_sha256": "98e725d547638a3f01c98b6bc0c8e80e44d16030910106618ed70683856a1142"
+    },
+    "interacting-all-leading": {
+      "n_transitions": 267,
+      "statuses": {
+        "complete": 1601,
+        "repeated_bursts": 1076,
+        "resolved_oscillations": 102,
+        "wall_time_limit": 284,
+        "multilevel_rebounds": 60,
+        "stiff_progress_limit": 63,
+        "step_budget": 23,
+        "sample_budget": 8
+      },
+      "cells": 3217,
+      "max_bosenova_ratio": 0.129348,
+      "restart_safe_build_sha256": "f968428b9bab166fcdc3c9a6b2df9f24d4b1be468e2933de34bf678ca93c7cc8"
+    },
+    "free-all-leading": {
+      "n_transitions": 267,
+      "statuses": {
+        "complete": 5621,
+        "resolved_oscillations": 748,
+        "repeated_bursts": 6267,
+        "multilevel_rebounds": 2,
+        "wall_time_limit": 921,
+        "sample_budget": 1
+      },
+      "cells": 13560,
+      "max_bosenova_ratio": 0.0,
+      "restart_safe_build_sha256": "401598f75deddbf2a7cf2445cd17932fb905e34827eee4f1bc80f6f3542787d3"
+    }
+  },
+  "sha256": {
+    "configs/reach/interacting.csv": "635b4153786ddac884bb76c6d0aec8159a8f5c936a9e123ae4470a08d20ea497",
+    "rates_data/gw/transitions_n8.csv": "d4722140336f115306ccb8d6eaabc8c8b19dbec366676dffd29810e5579f665d",
+    "rates_data/self_interactions/provenance.json": "0e1edffa9c6cf9a9be22b67ab132952ddc21846df6d07eb8f29cfb0c96c103bc",
+    "rates_data/self_interactions/channels_nmax_8.json": "8b7c434c8ba2a6feaa8501b65fc856a8ff10af794dfc926c950976627b648032",
+    "data/reference/reach/pbhbounds_remnant_event_radius.csv": "8a14856d4a1bd1f491f4d4f0b272062e92368801c0acee095bf5d6993dab3aed",
+    "src/pbh_sr/rates/spectrum.py": "9ac3025c661a054cc843e8ffc3563e48b6050660d5abde0e2fb782bb6282c9b5",
+    "src/pbh_sr/rates/multipoles.py": "bb05368089ded28ba355a18bcefafc57a2f57892cbe56e10bb22475cd8de3b04",
+    "rates/native/generate_inputs.py": "114ef5b7bc3eccb86154dd0b7f07de065803a6ea81e4114849789acab8fbbe53",
+    "native/common/peaks.hpp": "da0296a9b5771d5ed4e370346a975774f7a8ed2a6b44933fedb09506a9c3481a",
+    "native/common/spectrum.hpp": "03c2ae2e8b35f041f03fbefbcb15cf57c009e4cbfebe51f772885d96b1f9f6cc",
+    "native/common/transitions.hpp": "178088e20369cd8ab33f42c48783e0bfcd9472dc4acda911e0006d43a3ba434d",
+    "native/common/burst_monitor.hpp": "a46119f1b9056ed78191a618d41390ba69f4db722de1ae9969c716c875faa0d3",
+    "native/free/peaks.cpp": "95f27f1011f2ff286c1b925250eb27c5b8a5ec8263817552470996a62901a9b6",
+    "native/interacting/peaks.cpp": "bb463e4b167e8a9edd180d615eceee36530fa303e3381a4c54606b5060eeff5a",
+    "data/reference/reach/energy4/interacting-multipole/band_edges.csv": "226bb3d8fdc7f52948cd4457314375f2a1f3027ff4cfd224a9d27b2f43e24c23",
+    "data/reference/reach/energy4/interacting-multipole/edge_sources.csv": "26888290c94319a98546b9f6c6d0c8542a955e026c0a0f337cac7a53f65339da",
+    "data/reference/reach/energy4/interacting-multipole/best_reach_by_mass.csv": "5c96a9a1f4c922452f1576ce6f51cffaa08117b3c359ff5d089cb17fee8b2df6",
+    "data/reference/reach/energy4/free-multipole/band_edges.csv": "f439ddaf17841e37f4ced75ab7a9e43a9e69dd648683d0e565da7896febd8431",
+    "data/reference/reach/energy4/free-multipole/edge_sources.csv": "bc7a896a788521e50ce45fbbf1bc23d7c2f18943a35bf4d7a81d284848cb751e",
+    "data/reference/reach/energy4/free-multipole/best_reach_by_mass.csv": "feb8abd73dcaddcf49b1e5d5945a41694d90a7f7c93309ea50bee2b829de7af5",
+    "data/reference/reach/energy4/interacting-all-leading/band_edges.csv": "78d45b14e72e52727ce567d2812a6ce621153d74b26dca67e00bc24ceebd241b",
+    "data/reference/reach/energy4/interacting-all-leading/edge_sources.csv": "b092733d9191d006dd88110d6e34e7df741ff369263b4e4fdd6427d7ade62b36",
+    "data/reference/reach/energy4/interacting-all-leading/best_reach_by_mass.csv": "beae4c8963fbe6266bbc6d942c89676fe7d9c52590e83182bc04422cac38cf16",
+    "data/reference/reach/energy4/free-all-leading/band_edges.csv": "927a87116eff2f254ce9cca88e0453b95d1ea92d449e7145621a586c5265f2a3",
+    "data/reference/reach/energy4/free-all-leading/edge_sources.csv": "ef2f5f8ccbdbc58a47e79ec769d3ecf8945630c12d194a9e60e96c3e66a606bc",
+    "data/reference/reach/energy4/free-all-leading/best_reach_by_mass.csv": "0657d50a74c6ebd8d37deab811d1f8be9e29981058c0832306a43f0ca8d8ddb6"
+  }
+}

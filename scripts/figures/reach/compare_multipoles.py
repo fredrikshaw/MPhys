@@ -193,7 +193,8 @@ def isolated(valid):
 
 
 
-def draw(rows, curves, dest, use_tex, control=None, *, case="free", lines=None):
+def draw(rows, curves, dest, use_tex, control=None, *, case="free", lines=None,
+         stem=None, mark_previous=False):
     masses = np.array([r["mass_solar"] for r in rows])
     keys = [r["new_detector"] for r in rows]
     old, new, ratio = (np.array([r[field] for r in rows], float)
@@ -228,7 +229,7 @@ def draw(rows, curves, dest, use_tex, control=None, *, case="free", lines=None):
             control_line, = ax.plot(masses, control, lw=1.15, ls=":", color="#75519c", zorder=5,
                                     label="Recalculated 56 lines")
             guides.append(control_line)
-        if case == "interacting":
+        if case == "interacting" or mark_previous:
             prior = np.array([r.get("old_run_status") not in (None, "complete") for r in rows])
             if prior.any():
                 prior_points, = ax.plot(masses[prior], old[prior], "^", markersize=3.4, mew=.8,
@@ -238,9 +239,10 @@ def draw(rows, curves, dest, use_tex, control=None, *, case="free", lines=None):
         if partial.any():
             burst, = ax.plot(masses[partial], new[partial], "o", markersize=3.1, mew=.8,
                              mec=".22", mfc="white", zorder=6,
-                             label="Updated partial run" if case == "interacting" else "Peak before a burst stop")
+                             label="Updated partial run" if case == "interacting" or mark_previous
+                             else "Peak before a burst stop")
             guides.append(burst)
-        guide_y = .32 if case == "interacting" else .292
+        guide_y = .32 if case == "interacting" or mark_previous else .292
         previous_key = ax.legend(handles=guides, loc="lower right", bbox_to_anchor=(.966, guide_y),
                                  fontsize=10, frameon=False, borderaxespad=0, handlelength=2.1)
         ax.add_artist(previous_key)
@@ -281,8 +283,9 @@ def draw(rows, curves, dest, use_tex, control=None, *, case="free", lines=None):
             axis.set_axisbelow(True)
             axis.grid(True, which="major", color=".85", lw=.6, ls="--")
             axis.tick_params(direction="out", length=3.5, width=.8, pad=4)
+        filename = stem or f"{case}_reach_comparison"
         for ext in ("pdf", "png"):
-            fig.savefig(dest / f"{case}_reach_comparison.{ext}", dpi=250)
+            fig.savefig(dest / f"{filename}.{ext}", dpi=250)
         plt.close(fig)
 
 

@@ -2,7 +2,11 @@
 
 Run these commands from the repository root after `python -m pip install -e .`.
 
-## Redraw both paper figures
+## Current fourth-order analysis
+
+See [the latest four comparisons](../../figures/reach/energy4/README.md). The original commands below still reproduce earlier models. The new standalone `plot_physics_update.py` command reads `data/reference/reach/energy4/` by default and compares each grid to its own pre-update multipole baseline.
+
+## Earlier paper figures
 
 ```sh
 python scripts/figures/reach/plot_channel_reach.py

@@ -45,6 +45,10 @@ The newly seeded daughter of a channel that abruptly becomes active can have a v
 
 The initial Newton solve of a new integration segment can fail before advancing time. Its output array may then contain trial values, even when local time remains zero. Both native solvers now keep a copy of the input state for that first step and restore it on a rejection at local time zero. The stored population, diagnostics and retry then start from the last accepted values. In a test at $\alpha_0=0.71$, this prevented an unphysical jump in a weakly populated level at the scattering-grid boundary. Failed or interrupted trials are excluded from detector ranking.
 
+## Updated distance reach
+
+The [four detector comparisons](figures/reach/energy4/README.md) use these changes together. The scan maxima are 115.93 kpc in the self-interacting networks, 6.97 Mpc in the 127-line free network and 6.76 Mpc in the 267-line free network. The [damping example](figures/reach/energy4/damping_check.pdf) reaches one billion years after the previous stop near year three. The [floor test](figures/reach/energy4/sensitivity.csv) shows that raising the floor can still change when very weakly sourced levels repopulate.
+
 ## Future work
 
 A useful next test is to derive separate forward and reverse quantum terms for the remaining signed horizon channels and check the convergence of rare repopulation events.[^future]

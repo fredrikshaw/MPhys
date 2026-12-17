@@ -1,0 +1,47 @@
+{
+  "case": "interacting",
+  "bose_enhancement": true,
+  "spectrum_order": 4,
+  "transition_model": "all-leading",
+  "n_transitions": 267,
+  "stop_repeated": true,
+  "stop_oscillations": true,
+  "wall_seconds_override": null,
+  "cells": 3217,
+  "grid": "interacting.csv",
+  "input_manifest_sha256": "54253ed6c15633065099f95a39f798d7e0c001557117f77fae6cc1649e8b9375",
+  "executable_sha256": {
+    "peaks-interacting-oscillations": "eac4cdd0811f11819b3ad5f45e734bc0fecabd9a829408cbb60cba6e53a13b1f"
+  },
+  "rerun_cells": 332,
+  "newly_completed_input_cells": 0,
+  "wall_limits_s": [
+    2.5,
+    2.6,
+    2.8,
+    3.0,
+    3.5,
+    5.0,
+    6.0,
+    8.0,
+    10.0,
+    12.0,
+    15.0,
+    16.0,
+    18.0,
+    20.0,
+    25.0
+  ],
+  "restart_safe_build_sha256": "f968428b9bab166fcdc3c9a6b2df9f24d4b1be468e2933de34bf678ca93c7cc8",
+  "statuses": {
+    "complete": 1601,
+    "repeated_bursts": 1076,
+    "resolved_oscillations": 102,
+    "wall_time_limit": 284,
+    "multilevel_rebounds": 60,
+    "stiff_progress_limit": 63,
+    "step_budget": 23,
+    "sample_budget": 8
+  },
+  "max_bosenova_ratio": 0.129348
+}

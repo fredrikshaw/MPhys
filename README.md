@@ -31,6 +31,15 @@ See the [rate derivation and sources](rates/gw/DERIVATION.md),
 [self-interacting comparison](figures/reach/interacting_multipoles/RESULTS.md) and
 [reproduction instructions](configs/reach/MULTIPOLES.md).
 
+## Current detector reach figures
+
+The [updated reach plots and scan notes](figures/reach/energy4/README.md) include the Bose terms, damping check and fourth-order spectrum. The links above document the previous multipole calculations, which supply the comparison curves. The two commands below redraw the current 127-line results without running the solver. Select `--model all-leading` for the 267-line comparison.
+
+```sh
+python scripts/figures/reach/plot_physics_update.py --case interacting --model multipole --no-tex
+python scripts/figures/reach/plot_physics_update.py --case free --model multipole --no-tex
+```
+
 ## Find a workflow
 
 | Task | Starting point | Inputs or outputs |
@@ -50,7 +59,7 @@ The default runs directory is `runs/` in a source checkout. Set `MPHYS_RUNS_DIR`
 
 ```sh
 python -m unittest discover -s tests
-python scripts/figures/reach/plot_channel_reach.py --no-tex --output-dir runs/preview
+python scripts/figures/reach/plot_physics_update.py --case free --model multipole --no-tex --output-dir runs/preview
 ```
 
 For publication typography, install LaTeX and omit `--no-tex`. For the continued-fraction plotting scripts use `python -m pip install -e '.[plots]'`. For spectra use `python -m pip install -e '.[axiverse]'` in an environment compatible with CYTools.

@@ -86,7 +86,7 @@ def run(alpha, out=OUT, method='BDF', smooth=False, late_tau=1e25, *,
     meta={'coupling_model':'qcd','alpha_0':alpha,'mass_solar':mass,'initial_spin':spin,'F_QCD_GeV':fa_phys,'fa_GeV':fa,'mu_eV':mu_eV,'time_unit_years':unit,'epsilon_seed':1/mass_planck**2,'max_n':8,'levels':levels,'initial_axions_per_level':1,'requested_end_years':end_years,'floor_regularization':smooth,'late_tau':late_tau,'method':method,'rate_bounds':'julia','SI_reference_spin':.95,'source_sha256':hashlib.sha256(Path(sim.__file__).read_bytes()).hexdigest(),'GW_distance_kpc':1.,'quartic_QCD_coefficient':.346}
     meta["transition_model"] = transition_model
     meta["bose_enhancement"] = True
-    meta["spectrum_order"] = 2
+    meta["spectrum_order"] = 4
     reserve_trajectory(prefix, meta)
     raw=sim.solve_ivp
     ts=[]; ys=[]; last=-1.; chunk=0; last_flush=time.monotonic()

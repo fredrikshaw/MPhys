@@ -9,6 +9,7 @@ from numpy.testing import assert_allclose
 
 from pbh_sr.evolution import self_interacting_superradiance as sim
 from pbh_sr.evolution.transition_terms import TransitionNetwork
+from pbh_sr.rates import spectrum
 
 
 class TransitionTests(TestCase):
@@ -36,7 +37,7 @@ class TransitionTests(TestCase):
             deps = eps * drift
             assert_allclose(deps, [flux, -flux], rtol=2e-15)
             assert_allclose(np.array([lj, li]) @ deps, -(li-lj)*flux, rtol=2e-15)
-            reduced_energy = 1 - (.43*.95)**2 / (2*np.array([nj, ni])**2)
+            reduced_energy = spectrum.energy(np.array([nj, ni]), np.array([lj, li]), .43*.95)
             assert_allclose(reduced_energy @ deps, -np.diff(reduced_energy)[0]*flux, rtol=1e-12)
 
     def test_coupled_jacobian(self):
@@ -79,7 +80,10 @@ class TransitionTests(TestCase):
         rate = sim.dimensionless_transition_rate(3, 2, 2, 1, .3, .98)
         expected = np.array([rate*.03, 0., -rate*.05, 0., 0.])
         assert_allclose(rhs, expected, rtol=5e-6)
-        assert_allclose(jac[:, 3], 8*expected/.98, rtol=5e-6)
+        step = 1e-6
+        slope = (sim.dimensionless_transition_rate(3, 2, 2, 1, .3, .98+step) -
+                 sim.dimensionless_transition_rate(3, 2, 2, 1, .3, .98-step))/(2*step)
+        assert_allclose(jac[:, 3], slope*expected/rate, rtol=5e-6)
         assert_allclose(jac[3:], 0.)
 
     def test_new_and_historical_archives(self):
@@ -103,6 +107,6 @@ class TransitionTests(TestCase):
             else:
                 self.assertEqual(restored.tr_pairs_idx, [(1, 0, 3, 2, 2, 1)])
                 self.assertTrue(np.all(angular > 0))
-                omega = restored.alpha**2 * (1/4-1/9) / 2
+                omega = spectrum.gap(3, 2, 2, 1, restored.alpha)
                 assert_allclose(energy, restored.alpha_0*omega*angular)
                 assert_allclose(restored.h_dimless_tr[0]**2, 8*angular/omega)

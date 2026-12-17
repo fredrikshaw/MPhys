@@ -5,6 +5,8 @@ from argparse import ArgumentParser
 from pathlib import Path
 
 import numpy as np
+from pbh_sr.rates import spectrum, multipoles
+from pbh_sr.evolution.transition_terms import transition_strain
 from pbh_sr.evolution import self_interacting_superradiance as sim
 from pbh_sr.evolution.native_grid import bundle_model, sweep_tag, physics
 from pbh_sr.storage.run_storage import number
@@ -13,6 +15,7 @@ from pbh_sr.storage.run_storage import number
 def rank_all(root, out_path, inputs):
     meta = json.loads((inputs/'manifest.json').read_text())
     model = bundle_model(meta)
+    order = physics(meta)["spectrum_order"]
     best = {}
     checked = set()
     for config in meta['alpha_inputs']:
@@ -41,7 +44,6 @@ def rank_all(root, out_path, inputs):
             checked.add((alpha,mass))
             x = 2*(q-lo)/(hi-lo)-1
             assert abs(x).max()<1+1e-10
-            a2 = (alpha*q)**2
             good = logs >= np.log(seed)+np.log1p(-1e-12)
             scale = mass*sim.M_SUN_PLANCK/sim.KPC_PLANCK
             one = (mass*sim.M_SUN_PLANCK)**-2 if physics(meta)["bose_enhancement"] else 0.
@@ -51,21 +53,33 @@ def rank_all(root, out_path, inputs):
                     continue
                 ni,li,mi = levels[i]
                 nj,lj,mj = levels[j]
-                w = a2/2*(1/nj**2-1/ni**2) if tr else 2*(1-a2/(2*ni**2))
+                w = (abs(spectrum.gap(ni,li,nj,lj,alpha*q,order)) if tr else
+                     2*spectrum.energy(ni,li,alpha*q,order))
                 rates = np.polynomial.chebyshev.chebval(x, coefs[k])
-                assert rates.min()>0 and w.min()>0
-                source = np.exp(logs[i]) * (np.exp(logs[j]) + (one if tr else 0.))
-                h = np.where(good[i]&good[j], scale*np.sqrt(source)*np.sqrt(8*rates/w), -1)
+                if order == 4:
+                    rates *= (multipoles.phase_correction(ni,li,nj,lj,alpha*q,model) if tr
+                              else spectrum.energy(ni,li,alpha*q,2)/(w/2))
+                assert np.isfinite(rates).all() and w.min()>=0
+                h = scale*transition_strain(np.exp(logs[i]),np.exp(logs[j]),rates,w,one if tr else 0.)
+                h[~(good[i] & good[j])] = -1
+                if h.max() <= 0:
+                    continue
                 z = h.argmax()
                 key = mass,tr
                 if key in best and best[key]['h_peak']>=h[z]:
                     continue
-                direct = (sim.dimensionless_transition_rate(ni,li,nj,lj,alpha,q[z],model=model) if tr
-                          else sim.dimensionless_annihilation_rate(ni,li,alpha,q[z]))
-                h_direct = scale*np.sqrt(source[z])*np.sqrt(8*direct/w[z])
-                chan = ''.join(map(str,levels[i]))
                 if tr:
-                    chan += '->' + ''.join(map(str,levels[j]))
+                    direct = multipoles.dimensionless_rate(ni,li,nj,lj,alpha,q[z],model,order)
+                else:
+                    direct = sim.dimensionless_annihilation_rate(ni,li,alpha,q[z])
+                    if order == 2:
+                        direct *= spectrum.energy(ni,li,alpha*q[z],4)/spectrum.energy(ni,li,alpha*q[z],2)
+                h_direct = scale*transition_strain(np.exp(logs[i,z]),np.exp(logs[j,z]),
+                                                    direct,w[z],one if tr else 0.)
+                upper, lower = (j, i) if rates[z] < 0 else (i, j)
+                chan = ''.join(map(str,levels[upper]))
+                if tr:
+                    chan += '->' + ''.join(map(str,levels[lower]))
                 best[key] = dict(mass_solar=mass, type='transition' if tr else 'annihilation', channel=chan,
                                  alpha_0=alpha,h_peak=h[z],t_peak_years=t[z],
                                  f_peak_Hz=w[z]*mu/(2*np.pi*sim.HBAR_EV_S),

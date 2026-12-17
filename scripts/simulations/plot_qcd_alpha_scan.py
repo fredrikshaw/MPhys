@@ -14,6 +14,7 @@ import numpy as np
 
 from pbh_sr.evolution import self_interacting_superradiance as sim
 from pbh_sr.evolution.comparison_gw_quadrature import compressed_angular_quadrature
+from pbh_sr.rates import multipoles, spectrum
 from pbh_sr.rates.ConvertedFunctions import ann_2p, ann_3d, trans_6g_5g
 from pbh_sr.evolution.plot_n8_occupation_comparison import styles
 
@@ -71,7 +72,8 @@ def load_run(folder, alpha, *, mass_solar=None, spin=None):
     declared = meta.get("actual_end_years")
     if declared is not None and not np.isclose(years[-1],declared,rtol=1e-7,atol=0):
         raise ValueError(f"Saved endpoint does not agree with metadata for {folder}")
-    return {"levels":levels,"t":years,"e":logs[:,unique],"q":mass[unique],"spin":spin[unique],
+    return {"bose":cfg.get("bose_enhancement",False), "order":cfg.get("spectrum_order",2),
+            "model":cfg.get("transition_model","legacy"), "levels":levels,"t":years,"e":logs[:,unique],"q":mass[unique],"spin":spin[unique],
             "alpha":alpha,"mass_solar":cfg["mass_solar"],"F_QCD_GeV":cfg["F_QCD_GeV"],
             "fa_GeV":cfg["fa_GeV"],"M0":M0,"stop":stop,"full":full,"status":status,"path":str(folder)}
 
@@ -92,15 +94,20 @@ def peak_strains(run):
     q, logs, levels = run["q"], run["e"], run["levels"]
     a0, M0 = run["alpha"], run["M0"]
     alpha = a0*q
-    w = np.stack([2*(1-alpha**2/8),2*(1-alpha**2/18),alpha**2/2*(1/5**2-1/6**2)])
+    order = run["order"]
+    w = np.stack([2*spectrum.energy(2,1,alpha,order), 2*spectrum.energy(3,2,alpha,order),
+                  spectrum.gap(6,4,5,4,alpha,order)])
     P = angular_powers(q,a0)
     rates = P/(a0**2*w*np.array([2,2,1])[:,None])
+    if run["model"] != "legacy":
+        rates[2] = multipoles.dimensionless_rate(6,4,5,4,a0,q,run["model"],order)
     pairs = [((2,1,1),(2,1,1)),((3,2,2),(3,2,2)),((6,4,4),(5,4,4))]
     values = []
     for k,(first,second) in enumerate(pairs):
         l1 = logs[levels.index(first)]
         l2 = logs[levels.index(second)]
-        h = np.exp((l1+l2)/2)*np.sqrt(8*rates[k]/w[k])*M0/sim.KPC_PLANCK
+        one = M0**-2 if run["bose"] and first != second else 0.
+        h = np.sqrt(np.exp(l1)*(np.exp(l2)+one))*np.sqrt(8*rates[k]/w[k])*M0/sim.KPC_PLANCK
         log_n_min = -2*np.log(M0)+np.log1p(-1e-12)
         eligible = (l1 >= log_n_min) & (l2 >= log_n_min)
         if not np.any(eligible) or not np.isfinite(h).all():

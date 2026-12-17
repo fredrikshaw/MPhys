@@ -85,7 +85,7 @@ class ScatteringTests(unittest.TestCase):
         drift,flux,_,_=rates.terms(logs,.97,.85,.2)
         deps=drift*np.exp(logs)
         m=np.array([s[2] for s in levels])
-        w=1-(.2*.97)**2/(2*np.array([s[0] for s in levels])**2)
+        w=np.array([si.spectrum.energy(n, l, .2*.97) for n,l,m in levels])
         scale=max(np.sum(abs(m*deps)),abs(flux[1])+abs(flux[3]),1e-100)
         self.assertLess(abs(m@deps+flux[1]+flux[3])/scale,1e-13)
         scale=max(np.sum(abs(w*deps)),(abs(flux[0])+abs(flux[2]))/.2,1e-100)

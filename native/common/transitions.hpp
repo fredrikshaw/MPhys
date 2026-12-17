@@ -41,7 +41,9 @@ inline void add_transitions(const std::vector<std::array<int, 2>>& pairs,
                             Rate rate, const double* pop, double one, double* f, Increment add) {
     for (std::size_t p=0; p<pairs.size(); ++p) {
         auto [i, j] = pairs[p];
-        const double c = rate(p), vi = c*pop[i], vj = c*pop[j];
+        double c = rate(p);
+        if(c<0.){std::swap(i,j);c=-c;}
+        const double vi = c*pop[i], vj = c*pop[j];
         const double source = vi*(one/pop[j]);
         f[i] -= c*(pop[j]+one);
         f[j] += vi + source;

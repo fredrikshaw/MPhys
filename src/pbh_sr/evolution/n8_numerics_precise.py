@@ -121,7 +121,7 @@ def comparison_integrator(sim, *, late_tau=1e25, late_rtol=1e-7, late_atol=1e-10
                 q = float(np.clip(y[-2], 1e-9, 1))
                 spin = float(np.clip(y[-1], 0, 0.99999))
                 alpha = alpha_0*q
-                close = [abs(sim.sr_margin(alpha, spin, m)) < 1e-3 for _, _, m in levels]
+                close = [abs(sim.sr_margin(alpha, spin, m, n, l)) < 1e-3 for n, l, m in levels]
                 if any(close):
                     # Evaluate the same horizon margin before rounding the
                     # affine q/spin coordinates to float64. Near saturation
@@ -137,16 +137,19 @@ def comparison_integrator(sim, *, late_tau=1e25, late_rtol=1e-7, late_atol=1e-10
                         for k, (n, l, m) in enumerate(levels):
                             if not close[k]:
                                 continue
+                            energy = sim.spectrum.energy(n, l, alpha_mp)
+                            frequency = alpha_mp*energy
                             product = mp.mpf(1)
                             for j in range(1, l+1):
-                                product *= j*j*(1-a_mp*a_mp)+(a_mp*m-2*rp*alpha_mp)**2
-                            exact = 2*rp*mp.mpf(sim._sr_C(n,l))*product*alpha_mp**(4*l+4)*(m*a_mp/(2*rp)-alpha_mp)
+                                product *= j*j*(1-a_mp*a_mp)+(a_mp*m-2*rp*frequency)**2
+                            exact = 2*rp*mp.mpf(sim._sr_C(n,l))*product*alpha_mp**(4*l+4)*(m*a_mp/(2*rp)-frequency)
                             correction[k] = float(exact)-sim.gamma_tilde_sr(alpha,spin,n,l,m,allow_absorption=True)
                     m_values = np.array([m for _, _, m in levels])
                     eps = np.exp(np.clip(y[:-2], floor, np.log(initial_spin/m_values)))
                     derivative[:-2] += correction
-                    derivative[-2] -= alpha_0*np.dot(correction,eps)
-                    derivative[-1] += np.dot(correction*eps,2*alpha_0*q*spin-m_values)/q**2
+                    energies = np.array([sim.spectrum.energy(n, l, alpha) for n, l, m in levels])
+                    derivative[-2] -= alpha_0*np.dot(correction*energies,eps)
+                    derivative[-1] += np.dot(correction*eps,2*alpha*energies*spin-m_values)/q**2
                     # Preserve the original negative-drift floor branch.
                     derivative[:-2][(y[:-2] <= floor) & (derivative[:-2] < 0)] = 0
                     derivative[:-2][floor_clamped] = 0

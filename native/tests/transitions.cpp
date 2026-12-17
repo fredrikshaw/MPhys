@@ -3,6 +3,7 @@
 #include <cassert>
 #include <sstream>
 #include "../common/transitions.hpp"
+#include "../common/spectrum.hpp"
 
 constexpr int N=3;
 using State=std::array<double, N+2>;
@@ -95,4 +96,26 @@ int main() {
             assert(!damped.multilevel(t+.2,1.e9));
         }
     }
+
+    // At a formal level crossing the energy ordering and Bose daughter swap.
+    ScalarSpectrum<N> spectrum;
+    spectrum.n[0]=8; spectrum.l[0]=spectrum.m[0]=1;
+    spectrum.n[1]=7; spectrum.l[1]=spectrum.m[1]=3;
+    spectrum.n[2]=2; spectrum.l[2]=spectrum.m[2]=1;
+    std::istringstream weights("0");
+    const std::vector<std::array<int,2>> edge{{0,1}};
+    spectrum.read_spectrum(weights,edge);
+    assert(spectrum.gap(0,1,.81)>0 && spectrum.gap(0,1,1.44)<0);
+    assert(spectrum.correction(N,1.44)<0);
+    assert(std::abs(spectrum.energy(2,.16)-(1.-.16/8.-17.*.16*.16/128.)) < 1.e-14);
+    double reverse[N]{};
+    add_transitions(edge, [](int){return -2.;}, pop, 1., reverse,
+                    [](int,int,double){});
+    assert(reverse[1]*pop[1]==-40 && std::abs(reverse[0]*pop[0]-40)<1.e-12);
+    spectrum.reference=2;
+    assert(spectrum.margin(2,1.e-28,.16)==1.e-28);
+    assert(spectrum.nearest(spectrum.threshold(0,.16),.16)==0);
+    double u=spectrum.threshold(0,.16)-spectrum.threshold(2,.16);
+    assert(spectrum.recenter(u,.16) && spectrum.reference==0);
+    assert(std::abs(u)<1.e-15);
 }

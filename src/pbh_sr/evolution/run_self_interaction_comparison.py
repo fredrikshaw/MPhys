@@ -100,6 +100,7 @@ def run_case(case, args):
         "peak_epsilon": dict(zip(("211", "311", "322", "544"), map(float, result.eps_all.max(axis=1)))),
         "elapsed_seconds": time.monotonic() - started,
         "transition_model": result.transition_model,
+        "spectrum_order": result.spectrum_order,
         "one_axion_epsilon": result.one_axion_epsilon,
         "bose_enhancement": bool(result.one_axion_epsilon),
         "model": "hydrogenic SR; tabulated quartic SI from Rates.zip; inherited GW strain conventions",

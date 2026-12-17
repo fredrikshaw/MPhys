@@ -8,6 +8,8 @@ For the general mass and current moments we follow [Enrico Cannizzaro, Thomas F.
 
 ## From wavefunctions to line power
 
+The following derivation defines the reference Bohr coefficients. In the updated evolution the emitted frequency and rate use the [fourth-order spectrum](../../PHYSICS_UPDATES.md). With $r=(\omega_a-\omega_b)/(\mu k_{ab}\alpha^2)$, multiply the quadrupole rate by $|r|^5$ and the octupole rate by $|r|^7$ before summing. The direction is set by the sign of $r$.
+
 Take $\hbar=c=1$, $r_g=GM$, $\alpha=\mu r_g$, $x=\mu\alpha r$, and two normalized hydrogenic levels $a,b$. The retained basis is $2\le n\le8$, $1\le\ell=m<n$. Four additional levels used for closure in the solver are outside the GW table. The hydrogenic spectrum gives a downward line only for $n_a>n_b$. At this order transitions within one $n$ are degenerate.
 
 $$

@@ -16,8 +16,8 @@ void write_checkpoint(const fs::path& dst,std::uint64_t fingerprint,double alpha
                       const BurstMonitor& monitor,double ratio,const std::string& kind) {
     fs::path tmp=dst;tmp+=".tmp";
     std::ofstream f(tmp);
-    f<<std::setprecision(17)<<"AXION_SR_CHECKPOINT 2 "<<N<<" "<<fingerprint<<" "<<kind<<"\n"
-     <<alpha<<" "<<mass<<" "<<1./fa<<" "<<tau<<" "<<step<<" "<<r.refm<<" "<<ratio<<"\n";
+    f<<std::setprecision(17)<<"AXION_SR_CHECKPOINT 3 "<<N<<" "<<fingerprint<<" "<<kind<<"\n"
+     <<alpha<<" "<<mass<<" "<<1./fa<<" "<<tau<<" "<<step<<" "<<r.reference<<" "<<ratio<<"\n";
     for(double z:y)f<<z<<" ";f<<"\n";
     for(bool b:r.parked)f<<int(b)<<" ";f<<"\n";
     const auto& e=monitor.first;
@@ -30,11 +30,11 @@ void load_checkpoint(const fs::path& src,std::uint64_t hash,double alpha,double 
     std::ifstream f(src);std::string magic,kind;int version,n,ref;std::uint64_t fingerprint;
     double a,m,g;
     f>>magic>>version>>n>>fingerprint>>kind>>a>>m>>g>>epoch>>step>>ref>>ratio;
-    if(!f||magic!="AXION_SR_CHECKPOINT"||version!=2||n!=N||fingerprint!=hash||
-       a!=alpha||m!=mass||g!=1./fa||!(epoch>0&&epoch<target)||!(step>=0)||ref<1||ref>14||
+    if(!f||magic!="AXION_SR_CHECKPOINT"||version!=3||n!=N||fingerprint!=hash||
+       a!=alpha||m!=mass||g!=1./fa||!(epoch>0&&epoch<target)||!(step>=0)||ref<0||ref>=N||
        kind=="bosenova_threshold" || !(ratio>=0 && ratio<1))
         throw std::runtime_error("incompatible, terminal, or invalid checkpoint");
-    r.refm=ref;
+    r.reference=ref;
     for(auto& z:y){f>>z;if(!std::isfinite(z))throw std::runtime_error("invalid checkpoint state");}
     for(auto& b:r.parked){int i=-1;f>>i;if(i!=0&&i!=1)throw std::runtime_error("invalid parked flag");b=i;}
     auto& e=mon.first;

@@ -30,7 +30,9 @@ from typing import Dict, List, Tuple, Optional
 
 from pbh_sr.paths import RUNS_DIR
 from pbh_sr.rates.leaver_superradiance import hydrogen_gamma
+from pbh_sr.rates import spectrum
 from pbh_sr.evolution.transition_terms import (
+    transition_strain, peak_frequency,
     TransitionNetwork, _check_tr_available, dimensionless_transition_rate, transition_fluxes,
 )
 from pbh_sr.rates.ParamCalculator import (
@@ -68,12 +70,12 @@ def rhat_plus(astar):
     """Dimensionless horizon  r̂₊ = 1 + √(1 − a*²)"""
     return 1.0 + np.sqrt(np.clip(1.0 - astar**2, 0.0, 1.0))
 
-def sr_margin(alpha, astar, m=1):
+def sr_margin(alpha, astar, m=1, n=2, l=1):
     """
-    Signed SR margin  m·Ω_H − α  where  Ω_H = a*/(2r̂₊).
+    Signed SR margin  m·Ω_H − α(ω_nlm/μ)  where  Ω_H = a*/(2r̂₊).
     Positive → SR active.  Zero → boundary.  Negative → SR off.
     """
-    return m * astar / (2.0 * rhat_plus(astar)) - alpha
+    return m * astar / (2.0 * rhat_plus(astar)) - alpha*spectrum.energy(n, l, alpha)
 
 def irreducible_mass(M, astar):
     """
@@ -92,8 +94,13 @@ def gamma_tilde_sr(alpha, astar, n=2, l=1, m=1):
     """
     if alpha <= 0.0 or astar <= 0.0:
         return 0.0
-    g = hydrogen_gamma(n, l, m, alpha, float(astar))
-    return g / alpha if g > 0.0 else 0.0
+    # The independent Detweiler kernel uses the same argument in the
+    # horizon margin and the radial prefactor. Only the former uses GMω.
+    E = spectrum.energy(n, l, alpha)
+    if E <= 0:
+        raise ValueError("Non-positive bound-state energy in the fourth-order spectrum")
+    g = hydrogen_gamma(n, l, m, alpha*E, float(astar))
+    return g / (alpha * E**(4*l+5)) if g > 0.0 else 0.0
 
 # ══════════════════════════════════════════════════════════════════════
 # Annihilation & transition availability checks (generic)
@@ -130,7 +137,7 @@ class DimensionlessResults:
 
     tau = mu*t, Mtil = M/M_initial, eps = N/(G*M_initial**2).
     ann_coeff_all and tr_coeff_matrix are G*M_initial**2 * Gamma/mu,
-    whereas g_sr_all is Gamma_sr/mu. No physical BH mass is stored.
+    whereas g_sr_all is Gamma_sr/mu. one_axion_epsilon fixes the mass when nonzero.
     h_dimless = h*d/(G*M_initial); strain conventions match the original code.
     """
     a_star_0: float
@@ -158,6 +165,7 @@ class DimensionlessResults:
     active_levels_t0: int
     dominant_level: Tuple[int, int, int]
 
+    spectrum_order: int = 2  # historical archives use the leading splitting
     one_axion_epsilon: float = 0.0
     transition_model: str = "legacy"  # default for archives predating the multipole tables
 
@@ -266,7 +274,9 @@ def dimensionless_annihilation_rate(n, l, alpha_0, Mtil):
     Its numerical value is then A after dividing by alpha_0.
     """
     alpha = alpha_0 * Mtil
-    omega = calc_omega_ann(r_g=Mtil, alpha=alpha, n=n)
+    omega = 2*alpha_0*spectrum.energy(n, l, alpha)
+    if omega <= 0:
+        raise ValueError("Non-positive annihilation frequency in the fourth-order spectrum")
     rate = calc_annihilation_rate(
         _level_string(n, l), alpha=alpha, omega=omega, G_N=1.0, r_g=Mtil)
     rate = float(rate) / alpha_0
@@ -318,6 +328,10 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
     levels = [(n, l, l) for l in range(1, max_n)
               for n in range(l+1, max_n+1)]
     count = len(levels)
+    n_arr = np.array([n for n, l, m in levels])
+    l_arr = np.array([l for n, l, m in levels])
+    if np.any(spectrum.energy(n_arr, l_arr, alpha_0) <= 0):
+        raise ValueError("Non-positive bound-state energy in the fourth-order spectrum")
     m_arr = np.array([m for n, l, m in levels])
     ann_available = {(n, l): _check_ann_available(n, l) for n, l, m in levels}
     transitions = TransitionNetwork(levels, transition_model, one)
@@ -350,8 +364,9 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
         sr = sr_rates(q, spin)
         dlogeps = sr - ann_rates(q)*eps
         transitions.add_log_drift(dlogeps, eps, tr_rates(q))
-        dq = -alpha_0*np.dot(sr, eps)
-        dspin = np.dot(sr*eps, 2.0*alpha_0*q*spin-m_arr)/q**2
+        E = spectrum.energy(n_arr, l_arr, alpha_0*q)
+        dq = -alpha_0*np.dot(sr*E, eps)
+        dspin = np.dot(sr*eps, 2.0*alpha_0*q*E*spin-m_arr)/q**2
         derivative = np.r_[dlogeps, dq, dspin]
         if not np.all(np.isfinite(derivative)):
             raise FloatingPointError("Non-finite dimensionless ODE derivative")
@@ -367,6 +382,10 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
         spin = float(np.clip(y[count+1], 0.0, 0.99999))
         alpha = alpha_0*q
         sr = sr_rates(q, spin)
+        E = spectrum.energy(n_arr, l_arr, alpha)
+        E_q = alpha_0*spectrum.denergy(n_arr, l_arr, alpha)
+        # D_i = d(α E_i)/dα, also used in the spin and Detweiler derivatives.
+        D = E + q*E_q
         sr_q = np.zeros(count)
         sr_spin = np.zeros(count)
         root = np.sqrt(1.0-spin**2)
@@ -375,25 +394,25 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
         omega_h = spin/(2.0*rp)
         omega_prime = 1.0/(2.0*rp)-spin*rp_prime/(2.0*rp**2)
         for i, (n, l, m) in enumerate(levels):
-            margin = m*omega_h-alpha
+            margin = m*omega_h-alpha*E[i]
             if sr[i] <= 0 or margin <= 0:
                 continue
             k = np.arange(1, l+1)
-            z = spin*m-2.0*rp*alpha
+            z = spin*m-2.0*rp*alpha*E[i]
             factors = k**2*(1.0-spin**2)+z**2
-            log_g_alpha = np.sum(-4.0*rp*z/factors)
+            log_g_alpha = np.sum(-4.0*rp*z*D[i]/factors)
             log_g_spin = np.sum((-2.0*k**2*spin
-                                 +2.0*z*(m-2.0*rp_prime*alpha))/factors)
+                                 +2.0*z*(m-2.0*rp_prime*alpha*E[i]))/factors)
             sr_q[i] = alpha_0*(sr[i]*((4*l+4)/alpha+log_g_alpha)
-                                       -sr[i]/margin)
+                                       -sr[i]*D[i]/margin)
             sr_spin[i] = (sr[i]*(rp_prime/rp+log_g_spin)
                           +sr[i]/margin*m*omega_prime)
 
         jac = np.zeros((count+2, count+2))
         jac[np.arange(count), np.arange(count)] = -ann_rates(q)*deps
         transitions.add_log_jacobian(jac, eps, tr_rates(q))
-        spin_factor = 2.0*alpha*spin-m_arr
-        jac[count, :count] = -alpha_0*sr*deps
+        spin_factor = 2.0*alpha*E*spin-m_arr
+        jac[count, :count] = -alpha_0*sr*E*deps
         jac[count+1, :count] = sr*deps*spin_factor/q**2
 
         # The remaining depletion-rate derivatives are smooth functions of q.
@@ -402,16 +421,16 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
         ann_q = (ann_rates(right)-ann_rates(left))/(right-left)
         tr_q = (tr_rates(right)-tr_rates(left))/(right-left)
         jac[:count, count] = sr_q-ann_q*eps
-        transitions.add_log_drift(jac[:count, count], eps, tr_q)
+        transitions.add_log_drift(jac[:count, count], eps, tr_q, direction=tr_rates(q))
         jac[:count, count+1] = sr_spin
-        jac[count, count] = -alpha_0*np.dot(sr_q, eps)
-        jac[count, count+1] = -alpha_0*np.dot(sr_spin, eps)
+        jac[count, count] = -alpha_0*np.dot(sr_q*E+sr*E_q, eps)
+        jac[count, count+1] = -alpha_0*np.dot(sr_spin*E, eps)
         spin_rhs = np.dot(sr*eps, spin_factor)/q**2
         jac[count+1, count] = (np.dot(sr_q*eps, spin_factor)/q**2
-                              +2.0*alpha_0*spin*np.dot(sr, eps)/q**2
+                              +2.0*alpha_0*spin*np.dot(sr*D, eps)/q**2
                               -2.0*spin_rhs/q)
         jac[count+1, count+1] = (np.dot(sr_spin*eps, spin_factor)/q**2
-                                +2.0*alpha*np.dot(sr, eps)/q**2)
+                                +2.0*alpha*np.dot(sr*E, eps)/q**2)
         jac[:, :count] *= (y[:count] < ln_eps_cap)[None, :]
         if one:
             jac[:, :count] *= (y[:count] > np.log(1e-150))[None, :]
@@ -430,7 +449,9 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
     dominant_level = levels[dom_idx]
     g_dom = initial_rates[dom_idx]
     dom_m = dominant_level[2]
-    astar_f = min(2.0*alpha_0*rhat_plus(a_star_0)/dom_m, a_star_0)
+    omega_dom = spectrum.energy(*dominant_level[:2], alpha_0)
+    threshold = alpha_0*omega_dom/dom_m
+    astar_f = min(4*threshold/(1+4*threshold**2), a_star_0)
 
     if tau_end is None:
         # Estimate growth from the dimensionless seed rather than N=1.
@@ -547,9 +568,8 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
             print(f"Preparing strains: {column+1}/{len(tau)} time samples "
                   f"({now-started:.0f}s elapsed)", flush=True)
             last_report = now
-    w_ann = np.array([2.0*(1.0-alpha**2/(2.0*n**2)) for n, l, m in levels])
-    w_ann_initial = np.array([2.0*(1.0-alpha_0**2/(2.0*n**2))
-                              for n, l, m in levels])
+    w_ann = 2*spectrum.energy(n_arr[:, None], l_arr[:, None], alpha)
+    w_ann_initial = 2*spectrum.energy(n_arr, l_arr, alpha_0)
     if np.any(w_ann <= 0):
         raise ValueError("Non-positive annihilation frequency in hydrogenic model")
     h_ann = eps*np.sqrt(8.0*ann/w_ann)
@@ -557,18 +577,16 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
     h_tr = np.empty_like(w_tr)
     w_tr_initial = np.empty(len(pairs))
     for p, (i, j, ni, li, nj, lj) in enumerate(pairs):
-        delta_n = 1.0/nj**2-1.0/ni**2
-        w_tr[p] = alpha**2/2.0*delta_n
-        w_tr_initial[p] = alpha_0**2/2.0*delta_n
-        # Preserve the existing simulation's transition-strain prefactor.
-        h_tr[p] = np.sqrt(eps[i])*np.sqrt(eps[j] + one)*np.sqrt(8.0*tr[p]/w_tr[p])
+        w_tr[p] = np.abs(spectrum.gap(ni, li, nj, lj, alpha))
+        w_tr_initial[p] = abs(spectrum.gap(ni, li, nj, lj, alpha_0))
+        h_tr[p] = transition_strain(eps[i], eps[j], tr[p], w_tr[p], one)
 
     print(f"Integration complete: {len(tau)} samples; "
           f"M/M_initial={q[-1]:.6f}, a_star={spin[-1]:.6f}")
     return DimensionlessResults(
         a_star_0=a_star_0, alpha_0=alpha_0, max_n=max_n,
         epsilon_seed=epsilon_seed, LEVELS=levels, ann_available=ann_available,
-        one_axion_epsilon=one, transition_model=transition_model, tr_pairs_idx=pairs, tau=tau, ln_eps_all=state[:count], eps_all=eps,
+        spectrum_order=4, one_axion_epsilon=one, transition_model=transition_model, tr_pairs_idx=pairs, tau=tau, ln_eps_all=state[:count], eps_all=eps,
         Mtil=q, astar=spin, g_sr_all=sr, ann_coeff_all=ann,
         tr_coeff_matrix=tr, h_dimless_all=h_ann, h_dimless_tr=h_tr,
         omega_ann_over_mu=w_ann, omega_tr_over_mu=w_tr,
@@ -583,7 +601,7 @@ def to_physical(results: DimensionlessResults, M_BH_solar: float,
 
     For stimulated-only runs, mu scales inversely with the chosen initial mass.
     N scales as mass**2, time as mass, strain as mass/distance, and frequency
-    as 1/mass. Frequencies in peak tables use initial alpha, as before.
+    as 1/mass. Peak tables use instantaneous frequencies for the updated spectrum.
     """
     if not isinstance(results, DimensionlessResults):
         raise TypeError("to_physical expects a DimensionlessResults object")
@@ -615,7 +633,8 @@ def to_physical(results: DimensionlessResults, M_BH_solar: float,
         lnN_all=results.ln_eps_all+np.log(norm), NORM=norm,
         eps_all=results.eps_all, Mtil=results.Mtil, astar=results.astar,
         t_yr=results.tau*time_unit/YEAR_S, N_all=N, alpha=results.alpha,
-        M_BH=M_BH, J_cloud=J_cloud, M_cloud=mu*N.sum(axis=0),
+        M_BH=M_BH, J_cloud=J_cloud, M_cloud=(mu*(results.omega_ann_over_mu*N).sum(axis=0)/2
+                                                if results.spectrum_order == 4 else mu*N.sum(axis=0)),
         J_BH=J_BH, J_total=J_total,
         dJ_frac=np.abs((J_total-J_total[0])/J_total[0]), M_irr=M_irr,
         E_rot=M_BH-M_irr, dM_irr=M_irr-M_irr[0],
@@ -658,6 +677,8 @@ def _dimensionless_filename(results):
     suffix = "" if results.transition_model == "legacy" else "_tr_" + results.transition_model
     if results.one_axion_epsilon:
         suffix += f"_bose{results.one_axion_epsilon!r}"
+    if results.spectrum_order != 2:
+        suffix += f"_E{results.spectrum_order}"
     return (f"dimless_alpha{float(results.alpha_0)!r}_a{float(results.a_star_0)!r}"
             f"_n{results.max_n}_seed{float(results.epsilon_seed)!r}{suffix}.npz")
 
@@ -666,7 +687,7 @@ def save_dimensionless(results, filepath=None):
     """Save dimensionless NPZ (schema 2), including seed and frequency ratios.
 
     Accepts either DimensionlessResults or a converted SimulationResults.
-    No reference PBH mass or physical frequency is needed in the archive.
+    A nonzero one_axion_epsilon binds this archive to its original PBH mass.
     """
     if isinstance(results, SimulationResults):
         results = results.dimensionless
@@ -697,6 +718,7 @@ def save_dimensionless(results, filepath=None):
         f'alpha_0={results.alpha_0!r}, a_star_0={results.a_star_0!r}, '
         f'max_n={results.max_n}, epsilon_seed={results.epsilon_seed!r}\n'
         f'transition_model={results.transition_model}\n'
+        f'spectrum_order={results.spectrum_order}; signed coefficients specify the physical transition direction.\n'
         f'one_axion_epsilon={results.one_axion_epsilon!r}. Nonzero sources require the original initial mass.\n'
         'tau=mu*t; q=M/M_initial; epsilon=N/(G*M_initial**2).\n'
         'Load with load_dimensionless(path), then to_physical(solution, M_solar).\n'
@@ -717,6 +739,7 @@ def load_dimensionless(filepath):
         fields = {name: data[name].copy()
                   for name in DimensionlessResults.__dataclass_fields__ if name in data}
     fields['transition_model'] = str(fields.get('transition_model', 'legacy'))
+    fields['spectrum_order'] = int(fields.get('spectrum_order', 2))
     fields['one_axion_epsilon'] = float(fields.get('one_axion_epsilon', 0.))
     for name in ('a_star_0', 'alpha_0', 'epsilon_seed', 'astar_f'):
         fields[name] = float(fields[name])
@@ -735,7 +758,7 @@ def rescale_to_mass(filepath, M_new_solar, r_kpc=1.0):
     """Return physical arrays at any mass/distance, with no ODE integration.
 
     Supports old archives with an explicit warning about their seed; new
-    schema-2 files are exactly rescalable at fixed dimensionless inputs.
+    only files with zero one_axion_epsilon can be rescaled at fixed dimensionless inputs.
     Use to_physical(load_dimensionless(path), mass) for plotting/peak tables.
     """
     _positive_finite('M_new_solar', M_new_solar)
@@ -828,7 +851,7 @@ def compute_peak_characteristics(results: SimulationResults):
             'peak_strain': h_max,
             'fwhm_yr': fwhm,
             't_peak_yr': t_peak,
-            'frequency_hz': f_gw_hz[k]
+            'frequency_hz': peak_frequency(results, k, idx_peak, OMEGA_PL_TO_HZ)
         })
 
     # ── Transition peaks ──────────────────────────────────────────────
@@ -857,12 +880,14 @@ def compute_peak_characteristics(results: SimulationResults):
                         fwhm = t_yr[blk[-1]] - t_yr[blk[0]]
                     break
 
+        if results.g_tr_matrix[p, idx_peak] < 0:
+            n_i, l_i, n_j, l_j = n_j, l_j, n_i, l_i
         tr_char.append({
             'label': f"|{n_i}{l_i}{l_i}⟩→|{n_j}{l_j}{l_j}⟩",
             'peak_strain': h_max,
             'fwhm_yr': fwhm,
             't_peak_yr': t_peak,
-            'frequency_hz': f_tr_hz[p]
+            'frequency_hz': peak_frequency(results, p, idx_peak, OMEGA_PL_TO_HZ, transition=True)
         })
 
     # Sort by decreasing peak strain
@@ -1164,7 +1189,10 @@ def plot_gw_transitions(results: SimulationResults, save_path=None):
         if h_tr_matrix[p].max() <= 0:
             continue
         col, ls, lw = level_style(n_i, l_i)
-        f_hz = f_tr_hz[p]
+        peak = int(np.argmax(h_tr_matrix[p]))
+        if results.g_tr_matrix[p, peak] < 0:
+            n_i, l_i, n_j, l_j = n_j, l_j, n_i, l_i
+        f_hz = peak_frequency(results, p, peak, OMEGA_PL_TO_HZ, transition=True)
         if f_hz >= 1e9: f_str = fr"$f={f_hz/1e9:.2g}$\,GHz"
         elif f_hz >= 1e6: f_str = fr"$f={f_hz/1e6:.2g}$\,MHz"
         elif f_hz >= 1e3: f_str = fr"$f={f_hz/1e3:.2g}$\,kHz"
@@ -1334,7 +1362,7 @@ def plot_diagnostics(results: SimulationResults, save_path=None):
 
 def run_alpha_sweep(M_BH_solar=None, a_star_0=0.69, max_n=8,
                     alpha_min=0.001, alpha_max=1.5, n_alpha_points=10,
-                    output_dir=None, epsilon_seed=1e-60,
+                    output_dir=None, epsilon_seed=None,
                     tau_end_factor=None, tau_end=None, decay_decades=3.0,
                     transition_model="multipole"):
     """Save dimensionless solutions on the existing linear alpha grid.
@@ -1360,6 +1388,8 @@ def run_alpha_sweep(M_BH_solar=None, a_star_0=0.69, max_n=8,
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     alpha_grid = np.linspace(alpha_min, alpha_max, n_alpha_points)
+    if epsilon_seed is None:
+        epsilon_seed = 1e-60 if M_BH_solar is None else (M_BH_solar*M_SUN_PLANCK)**-2
     print(f'Alpha sweep: {n_alpha_points} linearly spaced points, '
           f'a_star_0={a_star_0:g}, n<={max_n}, epsilon_seed={epsilon_seed:g}')
     all_results = []
@@ -1391,7 +1421,7 @@ def main():
     A_STAR_0 = 0.69
     ALPHA_0 = 0.10                 # single-run coupling
     MAX_N = 3
-    EPSILON_SEED = 1e-60           # fixed epsilon, NOT a one-particle seed
+    EPSILON_SEED = None            # one axion at a supplied mass, else fixed epsilon=1e-60
     TAU_END_FACTOR = None          # optional multiplier of the initial window
     TAU_END = 1e50                 # explicit tau endpoint; disables automatic tails
     DECAY_DECADES = 3.0            # follow significant levels below their peaks

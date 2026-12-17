@@ -44,7 +44,7 @@ def main():
     si = sim.SelfInteractionRates(levels, 8, fa)
     manifest_path = sim.SI_DATA_DIR / 'channels_nmax_8.json'
     meta = {
-        'bose_enhancement': not args.historical, 'spectrum_order': 2,
+        'bose_enhancement': not args.historical, 'spectrum_order': 2 if args.historical else 4, 'fit_spectrum_order': 2,
         'alphas': alphas.tolist(), 'mass_exponents': list(exponents),
         'masses_solar': [10.**exponent for exponent in exponents],
         'fa_GeV': fa, 'spin': spin, 'levels': levels,
@@ -57,6 +57,14 @@ def main():
         'SI_coverage_note': 'Under-grid rates extrapolated as power laws from first two positive points; channels above their grid are zero.',
         'alpha_inputs': []
     }
+    # Fit positive Bohr rates once. Apply the instantaneous fine-structure
+    # factors analytically in the solver, including zeroes and reversals.
+    def leading_ann(n, l, alpha0, q):
+        omega = pc.calc_omega_ann(q, alpha0*q, n)
+        level = f"{n}{'spdfghik'[l]}"
+        return float(pc.calc_annihilation_rate(level, alpha=alpha0*q, omega=omega,
+                                               G_N=1., r_g=q))/alpha0
+
     body = StringIO()
     for i, (indices,horizon,last) in enumerate(zip(si.indices,si.is_horizon,si.last)):
         print(*indices, int(horizon), last+1, file=body)
@@ -79,9 +87,9 @@ def main():
         print(f"Transition model {args.transition_model}, {len(pairs)} pairs", flush=True)
         for i,alpha in enumerate(alphas):
             def gw(q):
-                ann = [sim.dimensionless_annihilation_rate(n,l,alpha,q) if yes else 0.
+                ann = [leading_ann(n,l,alpha,q) if yes else 0.
                        for (n,l,_),yes in zip(levels,active)]
-                tr = [multipoles.dimensionless_rate(*levels[a][:2], *levels[b][:2], alpha, q, args.transition_model)
+                tr = [multipoles.leading_rate(*levels[a][:2], *levels[b][:2], alpha, q, args.transition_model)
                       for a,b in pairs]
                 return np.array(ann+tr)
 
@@ -110,7 +118,7 @@ def main():
             with tmp.open('w') as f:
                 def emit(*args):
                     print(*args,file=f)
-                emit(1., spin, 0., sim.M_SUN_PLANCK*sim.T_PL_S/(alpha*sim.YEAR_S), fa)
+                emit(1., spin, 0. if args.historical else 4., sim.M_SUN_PLANCK*sim.T_PL_S/(alpha*sim.YEAR_S), fa)
                 emit(*[np.log(sim.resolve_initial_seed(M_BH_solar=1.)[0])]*len(levels))
                 emit(len(levels),len(pairs),si.n_channels,degree,ql,qh)
                 for n,l,m in levels:
@@ -119,6 +127,9 @@ def main():
                     emit(a,b)
                 for coefficients in fit.T:
                     emit(*coefficients)
+                if not args.historical:
+                    emit(*(multipoles.octupole_weight(*levels[a][:2], *levels[b][:2],
+                                                       args.transition_model) for a,b in pairs))
                 f.write(tab_text)
             tmp.replace(dest)
             below = np.log(alpha)<si.grid[:,0]
@@ -133,7 +144,9 @@ def main():
                 SI_below_grid_at_start=count[0], SI_above_grid_at_start=count[1],
                 SI_inside_grid_at_start=int(si.n_channels-sum(count)),
                 initially_superradiant_indices=[k for k,(n,l,m) in enumerate(levels)
-                                               if sim.sr_margin(alpha,spin,m)>0]))
+                                               if (m*spin/(2*sim.rhat_plus(spin))-alpha
+                                                   if args.historical else
+                                                   sim.sr_margin(alpha,spin,m,n=n,l=l))>0]))
             print(f'{i} {alpha:.12g} {dest.name} degree {degree}, max GW error {np.max(rel):g}, SI below / above grid {count}', flush=True)
     tmp = out / 'manifest.tmp'
     tmp.write_text(json.dumps(meta,indent=2)+'\n')

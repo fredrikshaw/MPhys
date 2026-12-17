@@ -106,7 +106,7 @@ temporary Newton trial states; the accepted trajectory is checked.
 
 Signed horizon absorption is enabled. --no-absorption restores the original
 positive-growth-only SR prescription. The base SR growth formula is still
-the original hydrogenic approximation. The log-population Jacobian includes
+the analytic hydrogenic approximation with the fourth-order horizon margin. The log-population Jacobian includes
 scattering derivatives. Numerical occupations are bounded below by 1e-150.
 
 The default --transition-model multipole uses all nonzero hydrogenic mass
@@ -133,8 +133,7 @@ prescription represents a mean occupation source. It does not simulate
 quantum fluctuations or introduce a one-particle floor.
 
 Each GW line contributes -T epsilon_i (epsilon_j + epsilon_1) to the upper
-state and the
-opposite flux to the lower state. A change of m carries signed angular
+state and the opposite flux to the lower state. A change of m carries signed angular
 momentum away in gravitational waves. Transitions have no direct horizon
 term. For a DimensionlessResults object, .transition_fluxes() returns the
 energy and signed angular momentum carried by all these lines per unit
@@ -147,9 +146,21 @@ Not included: SI 3->1 relativistic emission, occupation-dependent frequency
 shifts, cloud self-gravity, accretion, or nonlinear bosenova collapse. A run
 stops at the approximate bosenova occupation threshold and records this in
 termination_reason; it must not be mistaken for a completed full-window run.
-SR mass exchange retains the original leading-rest-mass approximation; SI
-horizon/infinity energies use hydrogenic binding. This is not an exact
-relativistic energy-conservation model.
+The real frequency uses E_nl = omega_nlm/mu = 1 - alpha^2/(2 n^2)
++ alpha^4 (15/(8 n^4) - 3/[n^3(l+1/2)]). It enters the horizon margin
+m Omega_H - omega_nlm, the SR mass and spin exchange, the scattering energy
+balance, annihilation frequencies and transition gaps. The radial fits retain
+their original approximation. The new spectrum omits spin splitting and all
+occupation-dependent shifts. It is a low-alpha expansion whose high-alpha
+end should be interpreted with caution.
+
+Pairs are stored in descending n order to keep the table index stable. A
+negative transition coefficient means the physical direction is reversed
+at that instant. The lower-energy level receives the Bose factor. Strain
+uses the absolute rate and absolute gap and vanishes at exact degeneracy.
+Archive fields spectrum_order and one_axion_epsilon distinguish the new
+calculation from historical files. For old native sweeps use --historical
+when regenerating their input rates for measure_signal_peaks.
 
 Results and validation
 ----------------------
@@ -172,7 +183,8 @@ for its plotter. Each keeps the same coupling and mass structure. Generate
 the archives before running the plotting commands. The input data under
 rates_data/self_interactions/ must remain available independently of runs/.
 Peak times and widths use the saved log-time/adaptively refined samples;
-reported frequencies retain the original initial-frequency convention.
+new peak tables report the frequency at the measured strain peak.
+Historical tables retain their original initial-frequency convention.
 No coherent waveform phase is produced.
 
 New dimensionless NPZ files use schema 4 and include seed mode/reference mass,

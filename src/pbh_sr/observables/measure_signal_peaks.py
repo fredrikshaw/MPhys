@@ -12,7 +12,9 @@ import hashlib
 import json
 from pathlib import Path
 from pbh_sr.evolution.native_grid import bundle_model, sweep_tag, physics
+from pbh_sr.rates import spectrum, multipoles
 from pbh_sr.rates.multipoles import MODELS
+from pbh_sr.evolution.transition_terms import transition_strain
 from pbh_sr.paths import PROJECT_ROOT, RUNS_DIR
 from pbh_sr.storage.run_storage import run_prefix, artifact
 import subprocess
@@ -129,21 +131,28 @@ def archive_peaks(path, coupling, alpha, table, sim, all_episodes=False, *,
     seed_log = np.log(seed)
     eligible = logs >= seed_log + np.log1p(-1e-12)
     scale = mass * sim.M_SUN_PLANCK / sim.KPC_PLANCK
-    alpha_sq = (alpha * mass_ratio)**2
+    instant = alpha*mass_ratio
+    order = archived["spectrum_order"]
     label = [''.join(map(str, state)) for state in levels]
     for i, j, coefficients in processes:
-        ni, nj = levels[i][0], levels[j][0]
-        if i == j:
-            omega = 2 * (1 - alpha_sq / (2 * ni**2))
-            kind, channel = 'annihilation', label[i]
-        else:
-            omega = (alpha_sq / 2) * (1 / nj**2 - 1 / ni**2)
-            kind, channel = 'transition', f'{label[i]}->{label[j]}'
+        ni, li, _ = levels[i]
+        nj, lj, _ = levels[j]
         rate = chebval(x, coefficients)
-        if not np.all(rate > 0) or not np.all(omega > 0):
-            raise ValueError(f'Invalid rate or frequency for {channel} in {path}')
-        source = np.exp(logs[i]) * (np.exp(logs[j]) + (one if i != j else 0.))
-        h = scale * np.sqrt(source) * np.sqrt(8 * rate / omega)
+        if np.any(rate <= 0) or not np.all(np.isfinite(rate)):
+            raise ValueError(f'Invalid base rate in {path}')
+        if i == j:
+            omega = 2*spectrum.energy(ni, li, instant, order)
+            kind, channel = 'annihilation', label[i]
+            if order == 4:
+                rate *= spectrum.energy(ni, li, instant, 2) / (omega/2.)
+        else:
+            omega = abs(spectrum.gap(ni, li, nj, lj, instant, order))
+            kind = 'transition'
+            if order == 4:
+                rate *= multipoles.phase_correction(ni, li, nj, lj, instant, transition_model)
+        if np.any(omega < 0) or not np.all(np.isfinite(omega)):
+            raise ValueError(f'Invalid line frequency in {path}')
+        h = scale * transition_strain(np.exp(logs[i]), np.exp(logs[j]), rate, omega, one if i != j else 0.)
         both_eligible = eligible[i] & eligible[j]
         for rank, peak in enumerate(peak_indices(h, both_eligible, all_episodes), start=1):
             seed_limit = seed_log + np.log1p(1e-12)
@@ -151,6 +160,8 @@ def archive_peaks(path, coupling, alpha, table, sim, all_episodes=False, *,
             if rank > 1 and seed_only:
                 continue
             peak, left, right, censor_l, censor_r, count = peak_window(time, h, both_eligible, peak)
+            if i != j:
+                channel = f"{label[j]}->{label[i]}" if rate[peak] < 0 else f"{label[i]}->{label[j]}"
             row = dict(coupling=coupling, mass_solar=mass, alpha=alpha, kind=kind, channel=channel,
                        h_peak_1kpc=float(h[peak]), f_peak_hz=float(omega[peak] * f_unit),
                        t_peak_yr=float(time[peak]), duration_yr=float(right - left),

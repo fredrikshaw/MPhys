@@ -114,6 +114,8 @@ def main():
         jobs = [(*job[:4], args.seconds) for job in jobs]
     inputs = args.inputs.resolve()
     manifest = json.loads((inputs / "manifest.json").read_text())
+    if manifest.get('spectrum_order') != 4 or not manifest.get('bose_enhancement'):
+        parser.error("Regenerate inputs with the fourth-order generator before evolving")
     files = manifest["alpha_inputs"]
     for ia in sorted({job[1] for job in jobs}):
         name = f"input{ia-1}"
@@ -131,7 +133,7 @@ def main():
         for i in range(min(args.workers, len(subset))):
             tasks.append((solver, inputs, output / f"{method}_{i:03}", subset[i::args.workers]))
     output.mkdir(parents=True, exist_ok=False)
-    settings = dict(case=args.case, transition_model=manifest.get("transition_model", "legacy"),
+    settings = dict(case=args.case, bose_enhancement=True, spectrum_order=4, transition_model=manifest.get("transition_model", "legacy"),
                     n_transitions=len(manifest["transition_pairs"]),
                     stop_repeated=args.stop_repeated, stop_oscillations=args.stop_oscillations,
                     wall_seconds_override=args.seconds, cells=len(jobs),

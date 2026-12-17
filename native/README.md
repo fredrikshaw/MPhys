@@ -248,3 +248,9 @@ intervals remaining. These stops only describe the observed interval.
 See [the scan notes](../configs/reach/MULTIPOLES.md) for detector selection.
 
 For [the self-interacting comparison](../configs/reach/INTERACTING_MULTIPOLES.md), the interacting peak solver accepts optional relative and absolute tolerances after the CSV path. Defining `PBH_SR_TIGHT` also refines both time and population output intervals by a factor of five. The repeated-burst and smaller-oscillation checks use the same thresholds as the free-field builds. They leave the original horizon and bosenova events enabled.
+
+## Current rate file and checkpoint versions
+
+Recompile all four native programs and regenerate the input bundles after the fourth-order spectrum update. Keep the old bundles for reading their matching old populations. The `--historical` flag on the generator recreates that earlier data format for postprocessing. Do not evolve a new run using old-format data. The number in the third column of the first header line is now 4. The leading fitted GW coefficients are followed by one octupole fraction per transition, or the sentinel −1 for the older power formulas. The solver evaluates the signed fine-structure correction at the current mass.
+
+The spin coordinate is now measured relative to a particular threshold level rather than a single azimuthal number. Version 3 checkpoints save the reference level index. Older restart files must be used with the old program and its own rate files. The simulated histories retain their earlier file layout. New input and output metadata distinguish the spectrum and Bose factors. See [the physics updates](../PHYSICS_UPDATES.md).

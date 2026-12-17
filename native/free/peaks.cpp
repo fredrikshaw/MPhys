@@ -14,6 +14,7 @@
 #include <string>
 #include <vector>
 #include "../common/transitions.hpp"
+#include "../common/spectrum.hpp"
 #include <cvode/cvode.h>
 #include <cvode/cvode_ls.h>
 #include <nvector/nvector_serial.h>
@@ -27,8 +28,8 @@ constexpr double mass_unit=1.989e30/2.176e-8;
 using State=std::array<double,K>;
 using Matrix=std::array<double,K*K>;
 using Row=std::array<double,K+1>;
-struct Rates {
-    int n[N], l[N], m[N], nt, degree, refm=1;
+struct Rates : ScalarSpectrum<N> {
+    int nt, degree;
     double sr_c[N], limit[N], alpha0, seed, unit, qlo, qhi;
 
     bool parked[N]{};
@@ -56,11 +57,14 @@ struct Rates {
                 a[i]=t;
             }
         }
-        for(int i=0;i<width;i++)rates[i]=std::max(0.,x*a[i]-b[i]+coeff[i]);
+        for(int i=0;i<width;i++)rates[i]=std::max(0.,x*a[i]-b[i]+coeff[i])*correction(i,alpha0*alpha0*q*q);
     }
     Rates(const char* file, double alpha, double mass): alpha0(alpha) {
         std::ifstream in(file);double ignore;
-        for(int i=0;i<5+N;i++)in>>ignore;
+        double order;
+        in>>ignore>>ignore>>order;
+        if(!in || order!=4.)throw std::runtime_error("Regenerate version 4 input with rates/native/generate_inputs.py");
+        for(int i=0;i<2+N;i++)in>>ignore;
         int count,nc;
         in>>count>>nt>>nc>>degree>>qlo>>qhi;
         if(!in||count!=N||nc!=2934||qlo>=1||qhi<1)throw std::runtime_error("invalid rate table");
@@ -71,6 +75,7 @@ struct Rates {
             limit[i]=std::log(spin0/m[i]);
         }
         read_gw_table(in, n, nt, degree, pairs, polys);
+        read_spectrum(in,pairs);
         const int width = N+nt;
         rates.resize(width);
         work_a.resize(width);
@@ -81,38 +86,34 @@ struct Rates {
     double gw(int i,double q)const{
         double x=2*(q-qlo)/(qhi-qlo)-1,y=0,z=0;
         for(int j=degree;j>=1;j--){double w=std::fma(2*x,y,polys[i][j]-z);z=y;y=w;}
-        return std::max(0.,x*y-z+polys[i][0]);
+        return std::max(0.,x*y-z+polys[i][0])*correction(i,alpha0*alpha0*q*q);
     }
-    // Store Omega_H M / alpha minus the corotation value of a nearby m family.
+    // Store Omega_H M / alpha minus the corotation value of a nearby energy level.
     // This nonsingular coordinate retains sub-float64 corotation margins.
     double spin(const double*y) const {
-        double h=std::clamp(alpha0*y[N]*(y[N+1]+1./refm),0.,.49999);
+        double al=alpha0*y[N];
+        double h=std::clamp(al*(y[N+1]+threshold(reference,al*al)),0.,.49999);
         return 4*h/(1+4*h*h);
-    }
-    int best_ref(double v) const {
-        int best=1;
-        for(int i=0;i<N;i++)if(std::abs(v-1./m[i])<std::abs(v-1./best))best=m[i];
-        return best;
     }
     void eval(const double*y,double*f,Matrix*jac=nullptr,double* raw=nullptr) {
         double q=std::clamp(y[N],1e-9,1.),al=alpha0*q;
-        double v=y[N+1]+1./refm,h=std::clamp(al*v,0.,.49999);
+        double v=y[N+1]+threshold(reference,al*al),h=std::clamp(al*v,0.,.49999);
         double z4=4*h*h, a=4*h/(1+z4), rp=2/(1+z4);
-        double sfactor=(1+z4)*(1+z4)/(4*(1-z4)*al), qfactor=-v/q;
+        double sfactor=(1+z4)*(1+z4)/(4*(1-z4)*al), qfactor=-v/q-threshold_slope(q,al*al);
         update_gw(q);
         std::fill(f,f+K,0.);
         double pop[N],E[N],dq=0,dspin=0;
         if(jac)jac->fill(0.);
         auto add=[&](int i,int j,double s){if(jac)(*jac)[i*K+j]+=s;};
         for(int i=0;i<N;i++){
-            pop[i]=std::exp(std::clamp(y[i],floor_log,limit[i]));E[i]=1-al*al/(2*n[i]*n[i]);
-            double margin=al*(m[i]*y[N+1]+double(m[i]-refm)/refm);
+            pop[i]=std::exp(std::clamp(y[i],floor_log,limit[i]));E[i]=energy(i,al*al);
+            double margin=al*this->margin(i,y[N+1],al*al);
             double z=2*rp*margin,fact=1.;
             for(int j=1;j<=l[i];j++)fact*=j*j*(1-a*a)+z*z;
             double sr=2*rp*sr_c[i]*std::pow(al,4*l[i]+4)*fact*margin;
             double ann=rates[i]*pop[i], srD=sr*pop[i];
             f[i]=sr-ann;add(i,i,-ann);
-            double M=-alpha0*srD,S=srD*(2*al*a-m[i])/(q*q);dq+=M;dspin+=S;
+            double M=-alpha0*E[i]*srD,S=srD*(2*al*a*E[i]-m[i])/(q*q);dq+=M;dspin+=S;
             add(N,i,M);add(N+1,i,sfactor*S+qfactor*M);
         }
         const double one = std::exp(seed);
@@ -166,7 +167,7 @@ int solve(int argc,char**argv,Rates& r,int iAlpha,int exponent,int power,bool fu
     std::signal(SIGTERM,stop_handler);std::signal(SIGINT,stop_handler);
     const double alpha=std::stod(argv[3]),mass=std::stod(argv[4]),years=std::stod(argv[5]);
     const double maxsec=argc>6?std::stod(argv[6]):0,rt=argc>7?std::stod(argv[7]):3e-9,at=argc>8?std::stod(argv[8]):3e-8;
-    r.refm=1;
+    r.reference=0;
     std::fill(r.parked,r.parked+N,false);
     r.seed=-2*std::log(mass*mass_unit);
     r.unit=mass*mass_unit*5.391e-44/(alpha*3.156e7);
@@ -188,7 +189,8 @@ int solve(int argc,char**argv,Rates& r,int iAlpha,int exponent,int power,bool fu
     constexpr unsigned long max_samples = 500000;
     State state,abstol;
     state.fill(r.seed);state[N]=1.;
-    double initv=spin0/(2*(1+std::sqrt(1-spin0*spin0))*alpha);r.refm=r.best_ref(initv);state[N+1]=initv-1./r.refm;
+    double initv=spin0/(2*(1+std::sqrt(1-spin0*spin0))*alpha);r.reference=r.nearest(initv,alpha*alpha);
+    state[N+1]=initv-r.threshold(r.reference,alpha*alpha);
     abstol.fill(at);abstol[N]=1e-12;abstol[N+1]=1e-36;
     auto nv=N_VMake_Serial(K,state.data()),tol=N_VMake_Serial(K,abstol.data());
     auto cv=CVodeCreate(CV_BDF);auto matrix=SUNDenseMatrix(K,K);auto linear=SUNLinSol_Dense(nv,matrix);
@@ -327,8 +329,7 @@ int solve(int argc,char**argv,Rates& r,int iAlpha,int exponent,int power,bool fu
             for(int i=0;i<N;i++)if(hits[i]){r.parked[i]=hits[i]<0;state[i]=floor_log;}
             reset=true;
         }
-        double v=state[N+1]+1./r.refm;int m=r.best_ref(v);
-        if(m!=r.refm && std::abs(v-1./m)<.75*std::abs(state[N+1])){state[N+1]=v-1./m;r.refm=m;reset=true;}
+        if(r.recenter(state[N+1],alpha*alpha*state[N]*state[N]))reset=true;
         if(reset){
             CVodeGetLastStep(cv,&h);
             epoch=now;t=0;restarts++;

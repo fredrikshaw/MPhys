@@ -18,6 +18,25 @@ The solver measures crest-to-trough excursions in $\ln N$ in accepted states. It
 
 Time steps, the adaptive integrator and all population terms stay active throughout damping. No oscillation is averaged or extrapolated. Repeated undamped bursts, bosenova thresholds and resource limits can still yield a partial run, which carries its own reason and last time. A deliberate first-rebound diagnostic (`stop`) remains available. See [Cannizzaro, Spieksma and Witte, Fig. 11](https://arxiv.org/pdf/2611.15865#page=16) for why sensitivity to additional channels matters.
 
+## 3. Scalar bound energies through fourth order
+
+In the notation of [Baumann et al., Eqs. (2.28)–(2.29)](https://arxiv.org/pdf/1908.10370#page=13), $q=M/M_0$ and $\alpha=\alpha_0q$. The dimensionless real energy of a scalar mode is
+
+$$
+E_{n\ell}=\frac{\omega_{n\ell m}}{\mu}
+=1-\frac{\alpha^2}{2n^2}+
+\frac{\alpha^4}{n^4}\left(\frac{15}{8}-\frac{3n}{\ell+1/2}\right).
+$$
+
+The spin-dependent hyperfine term starts at order $\alpha^5$. There are no self-energy shifts. The expansion is a small-$\alpha$ approximation. The high-$\alpha$ tail of the historical grid is useful for comparison but has no guaranteed relativistic accuracy.
+
+* Superradiance uses $m\Omega_H-\omega_{n\ell m}$ with its sign intact. Energy transfer through the horizon uses $\omega$ per particle and angular momentum transfer uses $m$. The native solver tracks the spin residual relative to the nearest individual energy threshold, including its derivative as the mass changes.
+* Scattering uses $\omega_i+\omega_j-\omega_k$ for horizon energy and the signed nonzero-$m_X$ margin. The original scattering tables and their interpolation boundaries are retained. This does not recalculate their microscopic overlap integrals or resonance widths.
+* Annihilation uses $2\omega_i$. For fixed tabulated annihilation power the loss rate is rescaled by the inverse frequency. Transitions use $|\omega_i-\omega_j|$. A reversal of the signed splitting swaps which state receives the Bose term. The original pairs are retained and no new same-$n$ lines are assumed.
+* The quadrupole and octupole phase-space factors scale as the fifth and seventh powers of the splitting in the rate, from [Cannizzaro et al., Eqs. (C14)–(C18)](https://arxiv.org/pdf/2611.15865#page=28). This evaluates the leading multipole formulas at the corrected frequency, without claiming a complete fourth-order correction to the radiative amplitudes. The physical rest mass $\mu$ still sets $\alpha$ and converts the time coordinate.
+
+The native version-4 input stores leading Bohr coefficients plus a per-transition octupole fraction. The instantaneous frequency factors are applied analytically after interpolation, including near a zero of the splitting. Regenerate inputs and rebuild executables together. `--historical` on the input generator is for recovering the previous tables for archive analysis.
+
 ## Future work
 
 A useful next test is to derive separate forward and reverse quantum terms for the remaining signed horizon channels and check the convergence of rare repopulation events.[^future]

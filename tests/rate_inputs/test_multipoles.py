@@ -46,8 +46,10 @@ class TestMultipoles(unittest.TestCase):
             physical = mp.physical_rate(*key, alpha0*q, G*M0*q, G)
             T = mp.dimensionless_rate(*key, alpha0, q)
             self.assertAlmostEqual(physical*G*M0**2/(mu*T), 1., places=13)
-            self.assertAlmostEqual(T/mp.dimensionless_rate(*key, alpha0, 1.), q**(p-2))
-            self.assertAlmostEqual(T/mp.dimensionless_rate(*key, alpha0/2, q), 2.**p)
+            # Pure power-law scaling is exact for the leading (Bohr) model.
+            T = mp.leading_rate(*key, alpha0, q)
+            self.assertAlmostEqual(T/mp.leading_rate(*key, alpha0, 1.), q**(p-2))
+            self.assertAlmostEqual(T/mp.leading_rate(*key, alpha0/2, q), 2.**p)
 
     def test_partial_observations(self):
         with TemporaryDirectory() as tmp:

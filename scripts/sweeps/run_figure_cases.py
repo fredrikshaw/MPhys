@@ -10,6 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
+from pbh_sr.rates import spectrum, multipoles
 from pbh_sr.paths import RUNS_DIR
 from pbh_sr.evolution.native_grid import bundle_model, physics, physics_suffix
 from pbh_sr.evolution import self_interacting_superradiance as sim
@@ -72,14 +73,18 @@ def save_case(scratch, status, alpha, fa, end, levels, pairs, coefficients, lo, 
     for n in (2,3):
         i = levels.index((n,n-1,n-1))
         state = f"{n}{n-1}{n-1}"
-        w = 2 * (1 - (alpha*q)**2 / (2*n*n))
+        w = 2*spectrum.energy(n, n-1, alpha*q, options["spectrum_order"])
         rate = np.polynomial.chebyshev.chebval(x, coefficients[i])
+        if options["spectrum_order"] == 4:
+            rate *= spectrum.energy(n, n-1, alpha*q, 2) / (w/2)
         result[f"h_{state}_1kpc"] = scale * np.exp(logs[i]) * np.sqrt(8*rate/w)
         result[f"f_{state}_Hz"] = w * mu_eV / (2*np.pi*sim.HBAR_EV_S)
         result[f"eligible_{state}"] = logs[i] >= log_min
     i, j = levels.index((6,4,4)), levels.index((5,4,4))
-    w = (alpha*q)**2 / 2 * (1/25 - 1/36)
+    w = spectrum.gap(6,4,5,4,alpha*q,options["spectrum_order"])
     rate = np.polynomial.chebyshev.chebval(x, coefficients[len(levels) + pairs.index((i,j))])
+    if options["spectrum_order"] == 4:
+        rate *= multipoles.phase_correction(6,4,5,4,alpha*q, transition_model)
     one = seed if options["bose_enhancement"] else 0.
     result["h_644_to_544_1kpc"] = scale * np.sqrt(np.exp(logs[i])*(np.exp(logs[j])+one)) * np.sqrt(8*rate/w)
     result["f_644_to_544_Hz"] = w * mu_eV / (2*np.pi*sim.HBAR_EV_S)

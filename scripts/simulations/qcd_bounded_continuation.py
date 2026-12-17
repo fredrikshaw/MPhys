@@ -22,7 +22,7 @@ def run(source, target=DATA_ROOT, *, tag="bounded"):
     elif source.name.endswith("_input.json"):
         source = source.with_name(source.name[:-len("_input.json")])
     meta = json.loads(trajectory_file(source, "input.json").read_text())
-    if not meta.get("bose_enhancement", False) or meta.get("spectrum_order", 2) != 2:
+    if not meta.get("bose_enhancement", False) or meta.get("spectrum_order", 2) != 4:
         raise ValueError("Start a fresh run or resume with the original physics revision.")
     validate_qcd_metadata(meta)
     levels=list(map(tuple,meta['levels'])); floor=np.log(sim.EPS_FLOOR)

@@ -286,7 +286,14 @@ int solve(int argc,char**argv){
     unsigned same=0;double failed=-1;
     while(epoch+t<target && !interrupted){
         double prev=epoch+t;
+        // Before the first accepted step in a segment CVODE may use
+        // yout as scratch on a failed Newton iteration. Never pass those
+        // trial populations to a restart, the monitor or the strain code.
+        const bool first_step = t == 0.;
+        State initial_state;
+        if(first_step) initial_state=state;
         int code=CVode(cv,target-epoch,nv,&t,CV_ONE_STEP);
+        if(code<0 && first_step && t==0.) state=initial_state;
         double now=epoch+t;
         if(code<0){
             if(now>prev)emit_step(prev,now);

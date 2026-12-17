@@ -41,6 +41,10 @@ The native version-4 input stores leading Bohr coefficients plus a per-transitio
 
 The newly seeded daughter of a channel that abruptly becomes active can have a very large fractional growth rate while nearly empty. A test at $M_0=10^{-6}M_\odot$, $f_a=10^{16}$ GeV and $\alpha_0=0.71$ stalled near 14,385 years, at $\alpha=0.70799927$, the end of a tabulated grid. Reducing the solver tolerance or the order alone did not resolve the step. When a repeated failed step occurs, the code now limits the first local retry by $10^{-4}/\max_i|d\ln\epsilon_i/d\tau|$. This changes no populations and does not smooth or extrapolate the table. Two tolerance settings subsequently reached $10^9$ years.
 
+## Restart safety
+
+The initial Newton solve of a new integration segment can fail before advancing time. Its output array may then contain trial values, even when local time remains zero. Both native solvers now keep a copy of the input state for that first step and restore it on a rejection at local time zero. The stored population, diagnostics and retry then start from the last accepted values. In a test at $\alpha_0=0.71$, this prevented an unphysical jump in a weakly populated level at the scattering-grid boundary. Failed or interrupted trials are excluded from detector ranking.
+
 ## Future work
 
 A useful next test is to derive separate forward and reverse quantum terms for the remaining signed horizon channels and check the convergence of rare repopulation events.[^future]

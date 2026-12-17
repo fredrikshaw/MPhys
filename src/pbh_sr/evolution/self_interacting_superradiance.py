@@ -354,7 +354,8 @@ class DimensionlessResults:
     whereas g_sr_all is Gamma_sr/mu. seed_mass_solar records the reference mass for physical-count seeds.
     h_dimless = h*d/(G*M_initial); GW coefficients/strain conventions match the original code.
     si_fluxes are derivatives in tau; q-fluxes are energies divided by M0 and j-fluxes by GM0^2.
-    New runs use the fourth-order spectrum for SR mass exchange, scattering energies and GW gaps.
+    The GW gaps and scattering energies use the fourth-order spectrum.
+    Kerr runs use the real Kerr energy for the SR horizon flux.
     """
     a_star_0: float
     alpha_0: float
@@ -404,6 +405,7 @@ class DimensionlessResults:
     reference_mass_solar: float = 0.0        # initial mass supplied, including for fixed epsilon
 
     transition_model: str = "legacy"  # default for archives predating the multipole tables
+    sr_model: str = "analytic"
 
     def transition_fluxes(self):
         """Radiated energy and signed angular momentum per dimensionless time."""
@@ -620,9 +622,13 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
                       data_dir=None, rate_bounds="julia", solver_method="Radau",
                       samples_per_decade=100, max_log10_change=0.1,
                       max_spin_change=1e-3, early_step_efolds=0.25,
-                      M_BH_solar=None, initial_axions=None, transition_model="multipole", curvature_211=True):
+                      M_BH_solar=None, initial_axions=None, transition_model="multipole", curvature_211=True,
+                      sr_model="analytic"):
     """Integrate the normalized equations with an explicit seed convention.
 
+    sr_model chooses the historical signed rates, their occupation-normalized
+    analytic variant, or the signed Kerr table. The separate native reach
+    driver also supports the four spin-dependent escape coefficients.
     Finite fa_GeV requires explicit tau_end. The automatic annihilation-tail
     description below applies only to the free limit fa_GeV=np.inf.
 
@@ -673,6 +679,15 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
         _positive_finite('tau_end', tau_end)
 
     levels = _si_level_list(max_n, include_truncation_levels)
+    if sr_model not in ("analytic", "analytic-number", "kerr"):
+        raise ValueError("Choose analytic, analytic-number or kerr superradiance")
+    kerr = None
+    if sr_model == "kerr":
+        from pbh_sr.rates.kerr_sr import KerrScalarRates
+        if not (.01 <= alpha_0 <= 1.20 and a_star_0 <= .99):
+            raise ValueError("Kerr superradiance requires alpha_0 in [0.01,1.20] and spin <= 0.99")
+        kerr = KerrScalarRates(levels)
+    rate_scale = 2. if sr_model == "analytic-number" else 1.
     count = len(levels)
     si = SelfInteractionRates(levels, max_n, fa_GeV, data_dir=data_dir, bounds=rate_bounds, one_axion_epsilon=one)
     si.check_coverage(alpha_0)
@@ -699,8 +714,16 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
     def tr_rates(q):
         return transitions.rates(alpha_0, q)
 
+    @lru_cache(maxsize=32)
+    def kerr_values(q, spin):
+        # Extend the RHS to trial states only. Accepted samples are checked below.
+        rate, energy = kerr.evaluate(min(1.2, max(.007,alpha_0*q)), min(.99, max(0.,spin)))
+        return (rate if include_absorption else np.maximum(0., rate)), energy
+
     def sr_rates(q, spin):
-        return np.array([gamma_tilde_sr(alpha_0*q, spin, n, l, m, allow_absorption=include_absorption)
+        if kerr is not None:
+            return kerr_values(q, spin)[0]
+        return rate_scale*np.array([gamma_tilde_sr(alpha_0*q, spin, n, l, m, allow_absorption=include_absorption)
                          for n, l, m in levels])
 
     # Retain the original numerical ceiling for temporary solver guesses.
@@ -717,7 +740,8 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
         sr = sr_rates(q, spin)
         dlogeps = sr - ann_rates(q)*eps
         transitions.add_log_drift(dlogeps, eps, tr_rates(q))
-        E = spectrum.energy(n_arr, l_arr, alpha_0*q)
+        E = (kerr_values(q, spin)[1] if kerr is not None
+             else spectrum.energy(n_arr, l_arr, alpha_0*q))
         dq = -alpha_0*np.dot(sr*E, eps)
         dspin = np.dot(sr*eps, 2.0*alpha_0*q*E*spin-m_arr)/q**2
         si_drift, si_flux, _, _ = si.terms(safe_logs, q, spin, alpha_0)
@@ -742,30 +766,44 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
         spin = float(np.clip(y[count+1], 0.0, 0.99999))
         alpha = alpha_0*q
         sr = sr_rates(q, spin)
-        E = spectrum.energy(n_arr, l_arr, alpha)
-        E_q = alpha_0*spectrum.denergy(n_arr, l_arr, alpha)
-        # D_i = d(α E_i)/dα, also used in the spin and Detweiler derivatives.
-        D = E + q*E_q
-        sr_q = np.zeros(count)
-        sr_spin = np.zeros(count)
-        root = np.sqrt(1.0-spin**2)
-        rp = 1.0+root
-        rp_prime = -spin/root
-        omega_h = spin/(2.0*rp)
-        omega_prime = 1.0/(2.0*rp)-spin*rp_prime/(2.0*rp**2)
-        for i, (n, l, m) in enumerate(levels):
-            margin = m*omega_h-alpha*E[i]
-            if not include_absorption and margin <= 0:
-                continue
-            k = np.arange(1, l+1)
-            z = spin*m-2.0*rp*alpha*E[i]
-            factors = k**2*(1.0-spin**2)+z**2
-            log_g_alpha = np.sum(-4.0*rp*z*D[i]/factors)
-            log_g_spin = np.sum((-2.0*k**2*spin
-                                 +2.0*z*(m-2.0*rp_prime*alpha*E[i]))/factors)
-            pref = _sr_prefactor(alpha, spin, n, l, m)
-            sr_q[i] = alpha_0*pref*(margin*((4*l+4)/alpha+log_g_alpha)-D[i])
-            sr_spin[i] = pref*(margin*(rp_prime/rp+log_g_spin)+m*omega_prime)
+        E_spin = np.zeros(count)
+        if kerr is not None:
+            # Both rate and real energy vary with spin in the tabulated model.
+            E = kerr_values(q, spin)[1]
+            def difference(ql, sl, qr, sr_right, width):
+                left_rate, left_E = kerr_values(ql, sl)
+                right_rate, right_E = kerr_values(qr, sr_right)
+                return (right_rate-left_rate)/width, (right_E-left_E)/width
+            ql, qr = max(1e-9, q-1.e-7), min(1., q+1.e-7)
+            sl, ss = max(0., spin-1.e-7), min(.99999, spin+1.e-7)
+            sr_q,E_q = difference(ql,spin,qr,spin,qr-ql)
+            sr_spin,E_spin = difference(q,sl,q,ss,ss-sl)
+            D = E + q*E_q
+        else:
+            E = spectrum.energy(n_arr, l_arr, alpha)
+            E_q = alpha_0*spectrum.denergy(n_arr, l_arr, alpha)
+            # D_i = d(α E_i)/dα, also used in the spin and Detweiler derivatives.
+            D = E + q*E_q
+            sr_q = np.zeros(count)
+            sr_spin = np.zeros(count)
+            root = np.sqrt(1.0-spin**2)
+            rp = 1.0+root
+            rp_prime = -spin/root
+            omega_h = spin/(2.0*rp)
+            omega_prime = 1.0/(2.0*rp)-spin*rp_prime/(2.0*rp**2)
+            for i, (n, l, m) in enumerate(levels):
+                margin = m*omega_h-alpha*E[i]
+                if not include_absorption and margin <= 0:
+                    continue
+                k = np.arange(1, l+1)
+                z = spin*m-2.0*rp*alpha*E[i]
+                factors = k**2*(1.0-spin**2)+z**2
+                log_g_alpha = np.sum(-4.0*rp*z*D[i]/factors)
+                log_g_spin = np.sum((-2.0*k**2*spin
+                                     +2.0*z*(m-2.0*rp_prime*alpha*E[i]))/factors)
+                pref = rate_scale*_sr_prefactor(alpha, spin, n, l, m)
+                sr_q[i] = alpha_0*pref*(margin*((4*l+4)/alpha+log_g_alpha)-D[i])
+                sr_spin[i] = pref*(margin*(rp_prime/rp+log_g_spin)+m*omega_prime)
 
         jac = np.zeros((count+2, count+2))
         jac[np.arange(count), np.arange(count)] = -ann_rates(q)*deps
@@ -783,13 +821,13 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
         transitions.add_log_drift(jac[:count, count], eps, tr_q, direction=tr_rates(q))
         jac[:count, count+1] = sr_spin
         jac[count, count] = -alpha_0*np.dot(sr_q*E+sr*E_q, eps)
-        jac[count, count+1] = -alpha_0*np.dot(sr_spin*E, eps)
+        jac[count, count+1] = -alpha_0*np.dot(sr_spin*E + sr*E_spin, eps)
         spin_rhs = np.dot(sr*eps, spin_factor)/q**2
         jac[count+1, count] = (np.dot(sr_q*eps, spin_factor)/q**2
                               +2.0*alpha_0*spin*np.dot(sr*D, eps)/q**2
                               -2.0*spin_rhs/q)
         jac[count+1, count+1] = (np.dot(sr_spin*eps, spin_factor)/q**2
-                                +2.0*alpha*np.dot(sr*E, eps)/q**2)
+                                +2.0*alpha*np.dot(sr*(E+spin*E_spin), eps)/q**2)
         si_drift, si_flux, si_jac, bh_jac = si.terms(safe_logs, q, spin, alpha_0, with_jacobian=True)
         jac[:count, :count] += si_jac
         jac[count, :count] += bh_jac[0]
@@ -826,7 +864,8 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
     g_dom = initial_rates[dom_idx]
     dom_m = dominant_level[2]
     omega_dom = spectrum.energy(*dominant_level[:2], alpha_0)
-    threshold = alpha_0*omega_dom/dom_m
+    threshold = (alpha_0*kerr.threshold(alpha_0)[dom_idx] if kerr is not None
+                 else alpha_0*omega_dom/dom_m)
     astar_f = min(4*threshold/(1+4*threshold**2), a_star_0)
 
     if tau_end is None:
@@ -834,8 +873,7 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
         efolds = max(1.0, np.log(max(a_star_0, epsilon_seed)/epsilon_seed))
         efolds += 10*np.log(10.0)
         phase1 = efolds/g_dom
-        phase2 = [efolds/g for (n, l, m) in levels if m > dom_m
-                  for g in [gamma_tilde_sr(alpha_0, astar_f, n, l, m)]
+        phase2 = [efolds/g for (_, _, m), g in zip(levels, sr_rates(1., astar_f)) if m > dom_m
                   if g > 0 and g >= g_dom/1e40]
         # Leave margin for rates to slow as earlier levels spin down the BH.
         tau_end = 10.0*(phase1 + max(phase2, default=0.0))
@@ -970,6 +1008,8 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
         raise RuntimeError('Dense output left the physical state bounds; use smaller integration steps')
     print(f'Accepted solver steps: {solver_steps}; RHS evaluations: {solver_evaluations}; saved samples: {len(tau)}')
     q, spin = state[count:]
+    if kerr is not None and np.min(q*alpha_0)<.007:
+        raise ValueError("Accepted state outside the Kerr grid")
     state[:count] = np.maximum(state[:count], log_floor)
     eps = np.exp(state[:count])
     si.check_coverage(alpha_0*q)
@@ -1023,7 +1063,7 @@ def run_dimensionless(a_star_0=0.69, alpha_0=0.1, max_n=8,
         si_channel_labels=si.labels, si_fluxes=si_fluxes, termination_reason=termination_reason,
         a_star_0=a_star_0, alpha_0=alpha_0, max_n=max_n,
         epsilon_seed=epsilon_seed, LEVELS=levels, ann_available=ann_available,
-        transition_model=transition_model, tr_pairs_idx=pairs, tau=tau, ln_eps_all=state[:count], eps_all=eps,
+        sr_model=sr_model, transition_model=transition_model, tr_pairs_idx=pairs, tau=tau, ln_eps_all=state[:count], eps_all=eps,
         Mtil=q, astar=spin, g_sr_all=sr, ann_coeff_all=ann,
         tr_coeff_matrix=tr, h_dimless_all=h_ann, h_dimless_tr=h_tr,
         omega_ann_over_mu=w_ann, omega_tr_over_mu=w_tr,
@@ -1099,7 +1139,8 @@ def run_simulation(M_BH_solar=None, a_star_0=0.65, alpha_0=0.6,
                    data_dir=None, rate_bounds="julia", solver_method="Radau",
                       samples_per_decade=100, max_log10_change=0.1,
                       max_spin_change=1e-3, early_step_efolds=0.25,
-                      initial_axions=None, transition_model="multipole", curvature_211=True):
+                      initial_axions=None, transition_model="multipole", curvature_211=True,
+                      sr_model="analytic"):
     """Run with one initial axion per level at the supplied physical mass.
 
     To run without a physical mass, explicitly choose epsilon_seed; that mode
@@ -1117,7 +1158,7 @@ def run_simulation(M_BH_solar=None, a_star_0=0.65, alpha_0=0.6,
                                 samples_per_decade=samples_per_decade, max_log10_change=max_log10_change,
                                 max_spin_change=max_spin_change, early_step_efolds=early_step_efolds,
                                 M_BH_solar=M_BH_solar, initial_axions=initial_axions,
-                                transition_model=transition_model, curvature_211=curvature_211)
+                                transition_model=transition_model, curvature_211=curvature_211, sr_model=sr_model)
     if results is None or M_BH_solar is None:
         return results
     return to_physical(results, M_BH_solar)
@@ -1144,6 +1185,8 @@ def _solution_prefix(results, root=DATA_ROOT, *, mass_solar=None):
         tag += f"_E{results.spectrum_order}"
     if results.curvature_211:
         tag += "_curv211"
+    if results.sr_model != "analytic":
+        tag += "_sr_" + results.sr_model
     return run_prefix(root, alpha=results.alpha_0, mass_solar=mass_solar, fa_gev=results.fa_GeV,
                       max_n=results.max_n, spin=results.a_star_0, tag=tag)
 
@@ -1183,6 +1226,7 @@ def save_dimensionless(results, filepath=None, *, output_dir=DATA_ROOT):
         f'alpha_0={results.alpha_0!r}, a_star_0={results.a_star_0!r}, '
         f'max_n={results.max_n}, epsilon_seed={results.epsilon_seed!r}\n'
         f'transition_model={results.transition_model}\n'
+        f'sr_model={results.sr_model}\n'
         f'curvature_211={results.curvature_211}\n'
         f'spectrum_order={results.spectrum_order}; signed coefficients specify the physical transition direction.\n'
         f'one_axion_epsilon={results.one_axion_epsilon!r} (zero disables spontaneous terms)\n') +
@@ -1219,7 +1263,7 @@ def load_dimensionless(filepath):
         fields[name] = int(fields[name])
     for name in ('include_absorption', 'include_truncation_levels', 'curvature_211'):
         fields[name] = bool(fields[name])
-    for name in ('rate_bounds', 'termination_reason', 'output_sampling', 'seed_mode', 'transition_model'):
+    for name in ('rate_bounds', 'termination_reason', 'output_sampling', 'seed_mode', 'transition_model', 'sr_model'):
         fields[name] = str(fields[name])
     fields['LEVELS'] = [tuple(map(int, row)) for row in fields['LEVELS']]
     fields['ann_available'] = {
@@ -1977,7 +2021,8 @@ def export_run_results(dim, args, out=None, *, save_evolution=True, settings_fil
         'GW_annihilation_plot_policy':'population activity matches occupation plot; N>=1; no relative-strain cutoff',
         'GW_transition_pairs':dim.tr_pairs_idx,
         'transition_model':dim.transition_model,
-        'model':'tabulated quartic SI; hydrogenic SR; original annihilation rates and strain conventions',
+        'sr_model':dim.sr_model,
+        'model':f'tabulated quartic SI with {dim.sr_model} SR',
         'omitted':'SI 3->1, self-energy shifts, self-gravity, same-n transitions, nonlinear bosenova dynamics'},indent=2))
     print(f'Results: {prefix.parent/archive_name}')
     if args.show:
@@ -2037,6 +2082,8 @@ def main():
                         help='GW rate model (default multipole). Use legacy for original rates.')
     parser.add_argument('--flat-211', action='store_true',
                         help='Use the previous flat-space 211 annihilation rate for a new run')
+    parser.add_argument('--sr-model', choices=('analytic','analytic-number','kerr'), default='analytic',
+                        help='Horizon growth and absorption model')
     parser.add_argument('--no-absorption', action='store_true')
     parser.add_argument('--no-truncation-levels', action='store_true')
     parser.add_argument('--rate-bounds', choices=['julia', 'strict'], default='julia')
@@ -2072,7 +2119,7 @@ def main():
                             max_spin_change=args.max_spin_change,
                             early_step_efolds=args.early_step_efolds,
                             M_BH_solar=args.mass_solar, initial_axions=args.initial_axions,
-                            transition_model=args.transition_model, curvature_211=not args.flat_211)
+                            transition_model=args.transition_model, curvature_211=not args.flat_211, sr_model=args.sr_model)
     if dim is None:
         return
     export_run_results(dim, args)

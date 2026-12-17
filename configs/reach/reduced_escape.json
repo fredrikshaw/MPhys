@@ -395,15 +395,12 @@
     "native/common/spectrum.hpp": "03c2ae2e8b35f041f03fbefbcb15cf57c009e4cbfebe51f772885d96b1f9f6cc",
     "native/common/transitions.hpp": "178088e20369cd8ab33f42c48783e0bfcd9472dc4acda911e0006d43a3ba434d",
     "native/interacting/escape_grid.hpp": "38a18757601594e11fac9e8a18516dacefbaa0cde7609e0d61ef090f48d2b45d",
-    "native/interacting/peaks.cpp": "0980fd396155e417ec2c2115ec2c32a6ab297941824063b381d5204d7a724e8d",
-    "native/interacting/solver.cpp": "b37ce60ba002a0ffa59a721ce61f6157e6c78611d700227b52e77969c256d43e",
     "rates/native/generate_inputs.py": "b9882da66807b8dc6cae8e1f525619eb1a32159eed7967cec5378541cc60c350",
     "rates_data/gw/transitions_n8.csv": "d4722140336f115306ccb8d6eaabc8c8b19dbec366676dffd29810e5579f665d",
     "rates_data/self_interactions/channels_nmax_8.json": "8b7c434c8ba2a6feaa8501b65fc856a8ff10af794dfc926c950976627b648032",
     "rates_data/self_interactions/escape_grid/extended.csv": "906a393fcc7a772dd857ef30551741241eb8c772cb8d13091aaef9d1dcf527f0",
     "rates_data/self_interactions/provenance.json": "0e1edffa9c6cf9a9be22b67ab132952ddc21846df6d07eb8f29cfb0c96c103bc",
     "scripts/figures/reach/plot_reduced_reach.py": "ad39d9a21bf1098e04e009f36d9c98a8309b60e6ed0557de0f26f67025f3e68c",
-    "scripts/reach/retry_reduced.py": "8505d7d81de5e731e0f27f8bdb7ec81740f4c62eecdd6be0ac99dded443c1e91",
     "scripts/reach/summarise_physics_update.py": "da5508e55994ac123a032c14ede1a40f801bf26b4d6e807ad764b68b4d195f47",
     "scripts/reach/summarise_reduced.py": "e9904ef3dd673022473007fd1c5d7a83981558a6c8fc81b0711bbab5cbcaf5ee",
     "src/pbh_sr/detectors/channel_reach.py": "624b09e66b9cdfae45418bf84f895e8a814a205bb3e8dfbf30c220c5d48b8c90",
@@ -416,6 +413,9 @@
   "archived_source_sha256": {
     "native/free/solver.cpp": "ae24bf12a0446b7e801157b724269820f945d21fa728a376d881a8474bece16f",
     "native/free/peaks.cpp": "434b799126941b6edb967e6d69e752471550569528502ffa601f042108ae6209",
-    "scripts/sweeps/reach_grid.py": "1af95d33a679e7d16298a4bb919aad58dd4b22edb7a2dbbac7adc0b0c743b706"
+    "scripts/sweeps/reach_grid.py": "1af95d33a679e7d16298a4bb919aad58dd4b22edb7a2dbbac7adc0b0c743b706",
+    "native/interacting/peaks.cpp": "0980fd396155e417ec2c2115ec2c32a6ab297941824063b381d5204d7a724e8d",
+    "native/interacting/solver.cpp": "b37ce60ba002a0ffa59a721ce61f6157e6c78611d700227b52e77969c256d43e",
+    "scripts/reach/retry_reduced.py": "8505d7d81de5e731e0f27f8bdb7ec81740f4c62eecdd6be0ac99dded443c1e91"
   }
 }

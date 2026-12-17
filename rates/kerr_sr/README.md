@@ -1,6 +1,6 @@
 # Relativistic scalar superradiance in Kerr
 
-The [numerical tables](../../rates_data/superradiance/kerr) cover the 28 positive $m=\ell$ modes through $n=8$ and four closure modes (9,8,8), (11,10,10), (13,12,12), (15,14,14). The [new detector calculation](../../figures/reach/kerr_sr/README.md) is for the free field. Its matched comparison uses 20 of the 32 levels. No self-interacting reach calculation is part of this release.
+The [numerical tables](../../rates_data/superradiance/kerr) cover the 28 positive $m=\ell$ modes through $n=8$ and four closure modes (9,8,8), (11,10,10), (13,12,12), (15,14,14). The [new detector calculation](../../figures/reach/kerr_sr/README.md) is for the free field. Its matched comparison uses 20 of the 32 levels. The [interacting calculation](../../figures/reach/interacting_kerr/README.md) uses the same table with 29 evolved levels. See the [interacting guide](../../configs/reach/INTERACTING_KERR.md) for settings and validation.
 
 ## Convention and numerical method
 

@@ -30,6 +30,31 @@ def read(folder):
     return meta,table
 
 
+def sr_environment(info, grid=None):
+    """Keep the SR prescription when a single cell is retried from its seed."""
+    env=os.environ.copy()
+    for name in ("PBH_KERR_GRID","PBH_SR_NUMBER_RATE","PBH_ESCAPE_GRID","PBH_ESCAPE_FALLBACK"):
+        env.pop(name,None)
+    model=info.get("sr_model","analytic")
+    if model=="kerr":
+        if grid is None or hashlib.sha256(grid.read_bytes()).hexdigest()!=info.get("sr_sha256"):
+            raise ValueError("A Kerr retry requires the original --kerr-table")
+        env["PBH_KERR_GRID"]=str(grid.resolve())
+    elif model=="analytic-number":
+        env["PBH_SR_NUMBER_RATE"]="1"
+    elif model!="analytic":
+        raise ValueError("Unknown SR prescription")
+    return env
+
+
+def confirm_model(stem, env):
+    """An older binary can ignore environment variables. Check its markers."""
+    for name,ext in (("PBH_KERR_GRID",".csv.kerr"),("PBH_SR_NUMBER_RATE",".csv.number"),
+                     ("PBH_ESCAPE_GRID",".csv.flags")):
+        if name in env and not stem.with_suffix(ext).is_file():
+            raise ValueError(f"Missing solver record {stem.with_suffix(ext)}")
+
+
 def retry(args):
     folders={"reference":args.reference,"control":args.control,"corrected":args.corrected}
     tabs={k:read(v) for k,v in folders.items()}
@@ -57,8 +82,7 @@ def retry(args):
                 continue
             a,f,i,full,t=job.split()
             cells.append(f"{a} {f} {i} {full} {max(18.,2*float(t))}\n")
-        env=os.environ.copy()
-        env.pop("PBH_ESCAPE_GRID",None)
+        env=sr_environment(meta,args.kerr_table)
         env["PBH_EXPECT_LEVELS"]=str(meta.get("n_levels",32))
         if meta.get("escape_sha256"):
             env["PBH_ESCAPE_GRID"]=str(args.escape_grid.resolve())
@@ -75,6 +99,7 @@ def retry(args):
         with stem.with_suffix(".log").open("w") as log:
             subprocess.run([exe,stem.with_suffix(".csv")],input=data,env=env,
                            cwd=args.inputs,text=True,stdout=log,check=True)
+        confirm_model(stem,env)
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         list(pool.map(execute,tasks))
 
@@ -91,7 +116,7 @@ def failed_steps(args):
     if hashlib.sha256((args.inputs/"manifest.json").read_bytes()).hexdigest()!=info["input_manifest_sha256"]:
         raise ValueError("Unexpected rate bundles")
     dest.mkdir(exist_ok=False,parents=True)
-    env={**os.environ,"PBH_EXPECT_LEVELS":"29","PBH_ESCAPE_GRID":str(args.escape_grid.resolve()),
+    env={**sr_environment(info,args.kerr_table),"PBH_EXPECT_LEVELS":"29","PBH_ESCAPE_GRID":str(args.escape_grid.resolve()),
          "PBH_ESCAPE_FALLBACK":info["escape_fallback"]}
     keys=[k for k,(_,r,_) in runs.items() if r.split()[3] in ("unresolved_step","outside_physical_bounds")]
     if keys:
@@ -100,6 +125,7 @@ def failed_steps(args):
         with (dest/"steps.log").open("w") as log:
             subprocess.run([exe,(dest/"steps.csv").resolve(),"3e-11","3e-10"],cwd=args.inputs,
                            text=True,input=text,stdout=log,env=env,check=True)
+        confirm_model(dest/"steps",env)
     info.update(cells=len(keys),retry=True,rtol=3e-11,atol=3e-10,
                 executable_sha256={exe.name:hashlib.sha256(exe.read_bytes()).hexdigest()})
     (dest/"scan.json").write_text(json.dumps(info,indent=2)+"\n")
@@ -109,12 +135,12 @@ def select(base,other,dest,steps=None):
     meta,first=read(base)
     check,second=read(other)
     if not second.keys() <= first.keys() or any(meta.get(k)!=check.get(k) for k in
-            ("case","input_manifest_sha256","escape_sha256","escape_fallback","n_levels","n_transitions")):
+            ("case","input_manifest_sha256","escape_sha256","escape_fallback","n_levels","n_transitions","sr_model","sr_sha256")):
         raise ValueError("Incompatible reruns")
     step_keys=set()
     if steps:
         cfg,extra=read(steps)
-        if (any(cfg.get(k)!=meta.get(k) for k in ("n_levels","escape_sha256","input_manifest_sha256","escape_fallback"))
+        if (any(cfg.get(k)!=meta.get(k) for k in ("n_levels","escape_sha256","input_manifest_sha256","escape_fallback","sr_model","sr_sha256"))
                 or extra.keys() & second.keys() or not extra.keys()<=first.keys()):
             raise ValueError("Unexpected numerical retries")
         step_keys=set(extra)
@@ -175,6 +201,8 @@ if __name__=="__main__":
     failures=commands.add_parser("failures")
     for opt in ("corrected","escape-grid","bin-dir","inputs","output"):
         failures.add_argument("--"+opt,type=Path,required=True)
+    for cmd in (rerun,failures):
+        cmd.add_argument("--kerr-table",type=Path,help="Original binary SR grid for Kerr jobs")
     merge=commands.add_parser("select")
     merge.add_argument("--steps",type=Path)
     for opt in ("base","retry","dest"):

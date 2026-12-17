@@ -1,0 +1,9 @@
+{
+  "model": "kerr",
+  "rtol": 3e-10,
+  "atol": 3e-09,
+  "n_levels": 29,
+  "sr_sha256": "189233d12f7837d3d671a0057bcbac51b90c7c55b913acc9f1dce4a14686b8d9",
+  "escape_sha256": "906a393fcc7a772dd857ef30551741241eb8c772cb8d13091aaef9d1dcf527f0",
+  "executable_sha256": "7ff9585c9a1a8449777d7abd084e25013c57e2d7840e97ad869647bf0dd118e4"
+}

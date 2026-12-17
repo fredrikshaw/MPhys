@@ -34,7 +34,6 @@
     "src/pbh_sr/rates/ConvertedFunctions.py": "ce889535bd2656cfc3d2467a53f0b3e429fe0599356f40a738c9ac98541e688a",
     "scripts/reach/summarise_physics_update.py": "da5508e55994ac123a032c14ede1a40f801bf26b4d6e807ad764b68b4d195f47",
     "src/pbh_sr/detectors/channel_reach.py": "624b09e66b9cdfae45418bf84f895e8a814a205bb3e8dfbf30c220c5d48b8c90",
-    "native/interacting/solver.cpp": "b37ce60ba002a0ffa59a721ce61f6157e6c78611d700227b52e77969c256d43e",
     "data/reference/reach/curvature211/free-multipole/band_edges.csv": "e91df9bec09cbbb49e7112fb0f2960fb4293e8752e4beb3d4200cc3a40f2109a",
     "data/reference/reach/curvature211/free-multipole/best_reach_by_mass.csv": "5b5b18928bed63f87bb396aa0a1428d674da1664015311e44a05c4088a091af8",
     "data/reference/reach/curvature211/free-multipole/complete/band_edges.csv": "c5c28f20a3522f26cfe394440d8003eeb1c6c2f66ec049820f9bccbf608dac5d",
@@ -157,6 +156,7 @@
     "native/free/peaks.cpp": "9d544db2570e1a6631b9ee7d727b854303b999833ef1609c25cbba669f6724e1",
     "native/interacting/peaks.cpp": "bdfbaf1a7eeb2e405f365588690666de5035e429c587728fc5404592382723c3",
     "scripts/sweeps/reach_grid.py": "7a05889fa777d06f324ca56d36f7e670ba546b7c5ccbfcad9cbcb249e22b5b5e",
-    "native/free/solver.cpp": "ae24bf12a0446b7e801157b724269820f945d21fa728a376d881a8474bece16f"
+    "native/free/solver.cpp": "ae24bf12a0446b7e801157b724269820f945d21fa728a376d881a8474bece16f",
+    "native/interacting/solver.cpp": "b37ce60ba002a0ffa59a721ce61f6157e6c78611d700227b52e77969c256d43e"
   }
 }

@@ -77,8 +77,11 @@
     "rates_data/superradiance/kerr/outliers.in": "79e81c89a7471e5ee53ba345ac009c2ddde20209cb90aa99b29d465cbaccf6a8",
     "rates_data/superradiance/kerr/pilot.csv": "dc33e6df7a74420f7d04acb6f4a8c455eef61c719c3913b7ed619be793498ee2",
     "scripts/figures/reach/plot_kerr_sr.py": "da1e049659261d496fc6a8ff43b467f675184509d60f4752f95d02c73bde853a",
-    "scripts/sweeps/reach_grid.py": "0e9006133eeff21cb99654771e9307442af5ff79f444480da80959e60908b47b",
     "src/pbh_sr/evolution/superradiance_simulation.py": "0f205c21bf1432cfbdeffe22161e387eb7ce435bae4033025df3e3fa4206dcdf",
     "src/pbh_sr/rates/kerr_sr.py": "e05306bbb73dfaca1ec072fb1e79145d8f4b2bfd7f8b1c9642b3b524ce333b9f"
+  },
+  "solver_commit": "9d307c2803a6ddae924192559300417229571aa9",
+  "archived_source_sha256": {
+    "scripts/sweeps/reach_grid.py": "0e9006133eeff21cb99654771e9307442af5ff79f444480da80959e60908b47b"
   }
 }

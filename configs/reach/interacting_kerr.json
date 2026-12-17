@@ -1,0 +1,328 @@
+{
+  "free_commit": "9d307c2803a6ddae924192559300417229571aa9",
+  "model": "interacting",
+  "initial_spin": 0.69,
+  "initial_alpha": [
+    0.01,
+    1.2,
+    0.01
+  ],
+  "mass_log10": [
+    -14,
+    0,
+    0.125
+  ],
+  "fa_log10": [
+    13,
+    14,
+    15,
+    16
+  ],
+  "sr_model": "kerr",
+  "target_years": 1000000000.0,
+  "snr": 8,
+  "cap_years": 1,
+  "ring_up_veto": true,
+  "basis": "reduced",
+  "initial_axions": 1,
+  "sha256": {
+    "native/interacting/peaks.cpp": "176a3fdbbb59874a3570d9a4e984c9d28aa6688055dec6cbd388fd7e291f4add",
+    "native/interacting/solver.cpp": "016fba560330b0ecbdeedbe57086e86ad1ea30a4293b968a6c1206a3bdff4e84",
+    "src/pbh_sr/evolution/self_interacting_superradiance.py": "98271d3714297fa724f3a8a15459dc7af27d9fbc9e4d2c77c4184e4cd50c3557",
+    "scripts/sweeps/reach_grid.py": "b589895616908553eae63c98b877ac570129852987811da3a4ad55c274e23814",
+    "scripts/reach/retry_reduced.py": "fd2de448896a61780e3ceb3322536ee5f26d365ae49080172ab2f16c9bd8d853",
+    "native/interacting/model.hpp": "4e641c85deadfdfee8bfbad3bb9503b65528cfebb368617c6e017ef5d535fa18",
+    "scripts/reach/summarise_interacting_kerr.py": "66d56e783f2a69ca787a9bdd54121299400079c480099b2de06156de6d13a16c",
+    "scripts/figures/reach/plot_interacting_kerr.py": "7e688485a942e2bc649c4c78c7b590bea3fe323e09a2005b66fefeb7b81cb10d",
+    "scripts/reach/validate_interacting_kerr.py": "6f9edd817a29c736d2c2c8a3dccb54f6d0782cea4a5c906535668bfb441cc175",
+    "native/common/kerr_sr.hpp": "c3939851e5fe1bc4b74cdfcfa9a097475b2e385241f8551b9f0998ffdddad61f",
+    "native/common/reach_basis.hpp": "87f3a7e63edc33c72d6606b4ec93b6557cbab4c8489084aa73e585747452e61e",
+    "native/common/spectrum.hpp": "03c2ae2e8b35f041f03fbefbcb15cf57c009e4cbfebe51f772885d96b1f9f6cc",
+    "native/common/transitions.hpp": "178088e20369cd8ab33f42c48783e0bfcd9472dc4acda911e0006d43a3ba434d",
+    "native/common/peaks.hpp": "da0296a9b5771d5ed4e370346a975774f7a8ed2a6b44933fedb09506a9c3481a",
+    "native/common/burst_monitor.hpp": "a46119f1b9056ed78191a618d41390ba69f4db722de1ae9969c716c875faa0d3",
+    "native/interacting/escape_grid.hpp": "38a18757601594e11fac9e8a18516dacefbaa0cde7609e0d61ef090f48d2b45d",
+    "native/interacting/burst_policy.hpp": "2dcc5a916369d8cf4aa024a38fe3e7cc95d89e89eb17fdad368600cd391e0a6e",
+    "rates_data/self_interactions/escape_grid/extended.csv": "906a393fcc7a772dd857ef30551741241eb8c772cb8d13091aaef9d1dcf527f0",
+    "rates_data/superradiance/kerr/growth.bin": "189233d12f7837d3d671a0057bcbac51b90c7c55b913acc9f1dce4a14686b8d9",
+    "scripts/reach/summarise_reduced.py": "e9904ef3dd673022473007fd1c5d7a83981558a6c8fc81b0711bbab5cbcaf5ee",
+    "src/pbh_sr/rates/kerr_sr.py": "e05306bbb73dfaca1ec072fb1e79145d8f4b2bfd7f8b1c9642b3b524ce333b9f",
+    "src/pbh_sr/detectors/channel_reach.py": "624b09e66b9cdfae45418bf84f895e8a814a205bb3e8dfbf30c220c5d48b8c90",
+    "scripts/reach/check_kerr_thresholds.py": "f9c865c0507f46ad74fdb93556c381b0946c9a549490948cdf39d06eb8f5f978",
+    "data/reference/reach/interacting_kerr/kerr/threshold_summary.csv": "08bea42c183165c7f1fcdb5ad82849f97bba952305baae9f125a4378a65ca309",
+    "data/reference/reach/interacting_kerr/kerr/coverage.csv": "d082ea59261200068cc7ed54779e6dc62c122ef93a4f7eba6291fad97e027c60",
+    "data/reference/reach/interacting_kerr/kerr/edge_sources.csv": "a6f172522bff4ee2c87170d740bf4b2e9f616a5eb80ed0a121c8bbcb05b5bf12",
+    "data/reference/reach/interacting_kerr/kerr/band_edges.csv": "da66e6b07ae212a206adf7fc259cb5fbc54a4598413091a00b1c621bd448428f",
+    "data/reference/reach/interacting_kerr/kerr/best_reach_by_mass.csv": "c9c819b4588b5e09886743b82f424e071298e94218d7b6d4cde54f4d15f8e1c5",
+    "data/reference/reach/interacting_kerr/kerr/coverage.json": "a00d7bce3332498deb2297fb3a0127da8349ff884f2b6759d352f83954b65510",
+    "data/reference/reach/interacting_kerr/previous/coverage.csv": "e051b14dcddeeb924d4b465b9799fe3044434acd05090d82a73df32975a6efde",
+    "data/reference/reach/interacting_kerr/previous/edge_sources.csv": "837f2dc1d9d4e81a61508a513a811379c9b0d902d3d1e3e098639c8b50a290d8",
+    "data/reference/reach/interacting_kerr/previous/band_edges.csv": "fcad53976c50fbfc8569d7b9599aeec5fa27946ab8e21c74cc7d829db04cf203",
+    "data/reference/reach/interacting_kerr/previous/best_reach_by_mass.csv": "26aefc2e381251ef5bfc2e2fcc7bd167fc46bdd2bef21a8f434f208255293230",
+    "data/reference/reach/interacting_kerr/previous/coverage.json": "782317e72b036bfa8b68f87a95b61d960b0055f86e5e71f44c0edf34720cee32",
+    "data/reference/reach/interacting_kerr/checks/tight_checks.csv": "d35e3042021ce2868ae1c59bea8c3400146766f403d27afd9055ed149557c7a8",
+    "data/reference/reach/interacting_kerr/number/threshold_summary.csv": "e4d159c39fc441c150f43c76f85267d78ccd5a6063eec6cd53b19b306fd03eb2",
+    "data/reference/reach/interacting_kerr/number/coverage.csv": "af44f02d4dfaa8d145f7563272d472149ca0db8eb552917cb052366e90848b23",
+    "data/reference/reach/interacting_kerr/number/edge_sources.csv": "f394476b342201157e29f7d22fa11e7196ee77f2bc72eebffe636f008bac6bc1",
+    "data/reference/reach/interacting_kerr/number/band_edges.csv": "4808616dac01ccc3314c8d464b4a48783854ea99b92039f99e5010f311187f0c",
+    "data/reference/reach/interacting_kerr/number/best_reach_by_mass.csv": "edfa33d1acf41cb84bcb326140cae8dafef50256ae6370a4a0573c0a27661230",
+    "data/reference/reach/interacting_kerr/number/coverage.json": "f375123764b015a320660720892339f28a2f3f39acaeb8c027cbaa988357cd6e",
+    "data/reference/reach/interacting_kerr/fixed/peak_reaches.csv": "5b39c1409930551eb249e78b13f775f93af9b998f68771560a46d6babcdbb056",
+    "data/reference/reach/interacting_kerr/fixed/kerr/16.csv": "c9c819b4588b5e09886743b82f424e071298e94218d7b6d4cde54f4d15f8e1c5",
+    "data/reference/reach/interacting_kerr/fixed/kerr/15.csv": "5dbc804ebf23dff899d910919e588e969e92caa1329b1a2039233de59bfb47b9",
+    "data/reference/reach/interacting_kerr/fixed/kerr/14.csv": "469c6d4c89d9ba0d529dade5414c47322588587e30a52a50a31cae38ec98c10d",
+    "data/reference/reach/interacting_kerr/fixed/kerr/13.csv": "e9238ea82ead847d06aff09b3f69b1b00d5611f2a983846e9f0aec47284f062e",
+    "data/reference/reach/interacting_kerr/fixed/previous/16.csv": "26aefc2e381251ef5bfc2e2fcc7bd167fc46bdd2bef21a8f434f208255293230",
+    "data/reference/reach/interacting_kerr/fixed/previous/15.csv": "bef1b6d10d4ae89da206e048d360663fa53c741c6b2a5ee944c4d49d3b8aad7e",
+    "data/reference/reach/interacting_kerr/fixed/previous/14.csv": "34daf4a93156a17e5baed345ae4f17e87fefc107764d3d3571ed40ae068a943c",
+    "data/reference/reach/interacting_kerr/fixed/previous/13.csv": "c195e10babe758cbde338d205730a2c5071bc9d7baffd368ca2c6a2559a20775",
+    "data/reference/reach/interacting_kerr/checks/full/coverage.csv": "dfb1181f9e6698820dfb3cf1a11039d784d88d26b75a711c5e2c77d7185f6db7",
+    "data/reference/reach/interacting_kerr/checks/full/edge_sources.csv": "dc1b3ab14b540ea560a81f198b1d1c006d9fae7e832610b1340ed81bf72c9b3e",
+    "data/reference/reach/interacting_kerr/checks/full/band_edges.csv": "129c2eeb5363b44881334d3c8916671eadfc07c396c2da91116994e978f68241",
+    "data/reference/reach/interacting_kerr/checks/full/best_reach_by_mass.csv": "747094add97767bc6a153284c37657789115d406584a976008c4edab3705f126",
+    "data/reference/reach/interacting_kerr/checks/full/comparisons.csv": "51062154eabb86ba2826fe646189833ef319617390d4d1028aed5c4c8b2a8961",
+    "data/reference/reach/interacting_kerr/checks/full/coverage.json": "60ad5fa8ad1c8fdb35ef0d6988db3d26ced054bc4570e659d410e1b15d85f250",
+    "data/reference/reach/interacting_kerr/checks/count/coverage.csv": "d4131115a6ab330e58c31b108b64f1e703b3967eb233aac00a9d43e83c700671",
+    "data/reference/reach/interacting_kerr/checks/count/edge_sources.csv": "eb70b2a5ad619ac92a0ac8768c7aad8b15739d4cccf305797e7c848648be7a77",
+    "data/reference/reach/interacting_kerr/checks/count/band_edges.csv": "fb365d0ccda68e732fabea2527e03287114eaf8bce9e5ea24b013c80524037e2",
+    "data/reference/reach/interacting_kerr/checks/count/best_reach_by_mass.csv": "fc147d6cb4ccb24d190338b0a7be3c3c6f9ddc64d803cb98fc410eb49084365a",
+    "data/reference/reach/interacting_kerr/checks/count/comparisons.csv": "ba65e650e05279bbb4c28e1978d5a871fdfd530c8331fe2e290d857c2b9f5f64",
+    "data/reference/reach/interacting_kerr/checks/count/coverage.json": "31f58c3276a95e2921226e12892dc00ca0c33f91ba671df9032f66b7fb3d900b",
+    "data/reference/reach/interacting_kerr/previous/common_complete/edge_sources.csv": "ffd391b88c8f845f1816cc38c7ab298237133b5ac97eaea3511ed170e6cf0f43",
+    "data/reference/reach/interacting_kerr/previous/common_complete/band_edges.csv": "5c1e63873d032e0e7b9b526380fa0c76e1270bbbe30462acae036f8619ecae8d",
+    "data/reference/reach/interacting_kerr/previous/common_complete/best_reach_by_mass.csv": "184b8bdc66ef04f7fae3a4988d3a8878d3217b774edb3e58349a0d858e462610",
+    "data/reference/reach/interacting_kerr/previous/common_eligible/edge_sources.csv": "837f2dc1d9d4e81a61508a513a811379c9b0d902d3d1e3e098639c8b50a290d8",
+    "data/reference/reach/interacting_kerr/previous/common_eligible/band_edges.csv": "fcad53976c50fbfc8569d7b9599aeec5fa27946ab8e21c74cc7d829db04cf203",
+    "data/reference/reach/interacting_kerr/previous/common_eligible/best_reach_by_mass.csv": "26aefc2e381251ef5bfc2e2fcc7bd167fc46bdd2bef21a8f434f208255293230",
+    "data/reference/reach/interacting_kerr/previous/matched/edge_sources.csv": "11a8f7d300ef4a5e1b3cf38aae8fa7b4cca77d585c17e6f19d39fb84c0c12b1f",
+    "data/reference/reach/interacting_kerr/previous/matched/band_edges.csv": "70557039cdcc79a32e21223a04b5d89856781ecfa3a44c97bcd8cd16f94cab80",
+    "data/reference/reach/interacting_kerr/previous/matched/best_reach_by_mass.csv": "ff609956379e43f3c2b3681d12796dbb1bff5dfd3d9180e57070573065fcb385",
+    "data/reference/reach/interacting_kerr/kerr/complete/edge_sources.csv": "fe97bb43189a86ea28a658631fd91bd86b625d7242b69cd4a8f12a3d92c00ad7",
+    "data/reference/reach/interacting_kerr/kerr/complete/band_edges.csv": "5d5c955bce0426ee53670bf797599836d4df80c8afdc57d96f34c303e8795d81",
+    "data/reference/reach/interacting_kerr/kerr/complete/best_reach_by_mass.csv": "439d321742fd86af2b5bbaab9305a2dfc0a14039f02cd101316e86218995812e",
+    "data/reference/reach/interacting_kerr/kerr/common_complete/edge_sources.csv": "0e3e72dbbe64f5435049c71a5e1047fc449ae170ecb2a1983bdb4e6dcc53de60",
+    "data/reference/reach/interacting_kerr/kerr/common_complete/band_edges.csv": "d58ac503cf59a8bf41cab1707231830e408b229d734f1803880c43385228e5d4",
+    "data/reference/reach/interacting_kerr/kerr/common_complete/best_reach_by_mass.csv": "5396af8334222db150c9847586866038607c6d304a09bc9a1ef319452b55a753",
+    "data/reference/reach/interacting_kerr/kerr/no_fallback/edge_sources.csv": "4b7f0e4b1580e71338cd7d895b830fb1dba65ab56b50bb4406d059c6426cd24a",
+    "data/reference/reach/interacting_kerr/kerr/no_fallback/band_edges.csv": "29cf8a35f791a57a794e7d56e6cf69febf36a7783d04af0be24a60f7f7c25db3",
+    "data/reference/reach/interacting_kerr/kerr/no_fallback/best_reach_by_mass.csv": "c9c819b4588b5e09886743b82f424e071298e94218d7b6d4cde54f4d15f8e1c5",
+    "data/reference/reach/interacting_kerr/kerr/screened/edge_sources.csv": "e36d9e582ce2215042a28b864f9fac92a5d073964d9ce1132456b042f47c4ade",
+    "data/reference/reach/interacting_kerr/kerr/screened/band_edges.csv": "e19941be5d88e1597a4664d4819b0387152cd41c460a01234c87134d645d51a5",
+    "data/reference/reach/interacting_kerr/kerr/screened/best_reach_by_mass.csv": "74af4126ee9db5ee96475baa91b91f0ec2597d19b6c8b10955783caf52cc261f",
+    "data/reference/reach/interacting_kerr/kerr/common_eligible/edge_sources.csv": "a6f172522bff4ee2c87170d740bf4b2e9f616a5eb80ed0a121c8bbcb05b5bf12",
+    "data/reference/reach/interacting_kerr/kerr/common_eligible/band_edges.csv": "da66e6b07ae212a206adf7fc259cb5fbc54a4598413091a00b1c621bd448428f",
+    "data/reference/reach/interacting_kerr/kerr/common_eligible/best_reach_by_mass.csv": "c9c819b4588b5e09886743b82f424e071298e94218d7b6d4cde54f4d15f8e1c5",
+    "data/reference/reach/interacting_kerr/kerr/matched/edge_sources.csv": "68b0c23371113866b81d8d0fd22c18f9fae138e4afc75f1aee3362d1f8c3472d",
+    "data/reference/reach/interacting_kerr/kerr/matched/band_edges.csv": "70afbf088ad75ba6972a423271bc021f51b3547642699f93f10009ebd75151ed",
+    "data/reference/reach/interacting_kerr/kerr/matched/best_reach_by_mass.csv": "717a5f4b9b654f82ef5cf23789513f3775453ab5ea17088ec4a84a3268b128c8",
+    "data/reference/reach/interacting_kerr/checks/thresholds.csv": "fdc2d8aefcdf3c510cbcdbfad77bf25b11cb6712ef11fb5de5ef29fe9b7127f6",
+    "data/reference/reach/interacting_kerr/checks/threshold_settings.json": "f566c1e473804463dde7c3efb65363e33654797370addb87e4f6da6aac87f685",
+    "data/reference/reach/interacting_kerr/checks/full_threshold_examples.csv": "f14c79680f7eafbb5ad3a091f9a330181a781b6162bf8e943cdc536190651ef5",
+    "scripts/reach/compare_kerr_fa.py": "af9b28695d8edcb665429f2b0424f40806734f9d9c93617b80900fc12bc9d8a3"
+  },
+  "runs": {
+    "previous": {
+      "case": "interacting",
+      "curvature_211": true,
+      "bose_enhancement": true,
+      "spectrum_order": 4,
+      "transition_model": "multipole",
+      "n_transitions": 100,
+      "n_levels": 29,
+      "reduced": true,
+      "omitted": [
+        [
+          6,
+          1,
+          1
+        ],
+        [
+          7,
+          1,
+          1
+        ],
+        [
+          8,
+          1,
+          1
+        ]
+      ],
+      "escape_fallback": "stationary",
+      "escape_sha256": "906a393fcc7a772dd857ef30551741241eb8c772cb8d13091aaef9d1dcf527f0",
+      "stop_repeated": true,
+      "stop_oscillations": true,
+      "wall_seconds_override": null,
+      "cells": 54240,
+      "grid": "all_pairs",
+      "input_manifest_sha256": "0ef7178a74ab0bf4e1f217e52f322396aefd8a300e33339ed86063c8d0e753f3",
+      "executable_sha256": {
+        "peaks-interacting-oscillations-reduced": "e4e55159fd5676765282114c857f91d3150011991b17ca682abb1f9b2a37fe22"
+      },
+      "retried": 8,
+      "replaced": 8,
+      "retry_build": {
+        "peaks-interacting-oscillations-reduced": "f6a6de297456f013062fae3b4bb23825be60417dde4bd24e173c3f2f0703c856"
+      },
+      "numerical_retries": 0,
+      "recovered_steps": 0,
+      "statuses": {
+        "complete": 24618,
+        "repeated_bursts": 24094,
+        "wall_time_limit": 3096,
+        "resolved_oscillations": 1148,
+        "stiff_progress_limit": 937,
+        "multilevel_rebounds": 340,
+        "step_budget": 7
+      },
+      "flag_counts": {
+        "sensitive": 8948,
+        "broad": 33394,
+        "stationary": 2331,
+        "mixed_threshold": 1665,
+        "closed": 17248,
+        "outside": 0
+      },
+      "max_bosenova_ratio": 0.117256
+    },
+    "kerr": {
+      "case": "interacting",
+      "curvature_211": true,
+      "bose_enhancement": true,
+      "spectrum_order": 4,
+      "transition_model": "multipole",
+      "n_transitions": 100,
+      "sr_model": "kerr",
+      "sr_sha256": "189233d12f7837d3d671a0057bcbac51b90c7c55b913acc9f1dce4a14686b8d9",
+      "n_levels": 29,
+      "reduced": true,
+      "omitted": [
+        [
+          6,
+          1,
+          1
+        ],
+        [
+          7,
+          1,
+          1
+        ],
+        [
+          8,
+          1,
+          1
+        ]
+      ],
+      "escape_fallback": "stationary",
+      "escape_sha256": "906a393fcc7a772dd857ef30551741241eb8c772cb8d13091aaef9d1dcf527f0",
+      "stop_repeated": true,
+      "stop_oscillations": true,
+      "wall_seconds_override": null,
+      "cells": 54240,
+      "grid": "all_pairs",
+      "input_manifest_sha256": "0ef7178a74ab0bf4e1f217e52f322396aefd8a300e33339ed86063c8d0e753f3",
+      "executable_sha256": {
+        "peaks-interacting-oscillations-reduced": "f7eadffcabc8b626b699d867879597d435720fff7d907f0cd9bcf38b28dc5e68"
+      },
+      "reused_finished_cells": 4007,
+      "new_cells": 50233,
+      "reused_statuses": {
+        "complete": 1847,
+        "repeated_bursts": 1867,
+        "resolved_oscillations": 88,
+        "multilevel_rebounds": 11,
+        "bosenova_threshold": 194
+      },
+      "retried": 392,
+      "replaced": 362,
+      "retry_build": {
+        "peaks-interacting-oscillations-reduced": "f6a6de297456f013062fae3b4bb23825be60417dde4bd24e173c3f2f0703c856"
+      },
+      "numerical_retries": 6,
+      "recovered_steps": 6,
+      "statuses": {
+        "stiff_progress_limit": 975,
+        "complete": 24419,
+        "bosenova_threshold": 1093,
+        "repeated_bursts": 21567,
+        "wall_time_limit": 4689,
+        "step_budget": 57,
+        "resolved_oscillations": 1015,
+        "multilevel_rebounds": 425
+      },
+      "flag_counts": {
+        "sensitive": 9108,
+        "broad": 33549,
+        "stationary": 2802,
+        "mixed_threshold": 2553,
+        "closed": 17763,
+        "outside": 0
+      },
+      "max_bosenova_ratio": 1.0
+    },
+    "number": {
+      "case": "interacting",
+      "curvature_211": true,
+      "bose_enhancement": true,
+      "spectrum_order": 4,
+      "transition_model": "multipole",
+      "n_transitions": 100,
+      "sr_model": "analytic-number",
+      "sr_sha256": null,
+      "n_levels": 29,
+      "reduced": true,
+      "omitted": [
+        [
+          6,
+          1,
+          1
+        ],
+        [
+          7,
+          1,
+          1
+        ],
+        [
+          8,
+          1,
+          1
+        ]
+      ],
+      "escape_fallback": "stationary",
+      "escape_sha256": "906a393fcc7a772dd857ef30551741241eb8c772cb8d13091aaef9d1dcf527f0",
+      "stop_repeated": true,
+      "stop_oscillations": true,
+      "wall_seconds_override": null,
+      "cells": 3217,
+      "grid": "interacting.csv",
+      "input_manifest_sha256": "0ef7178a74ab0bf4e1f217e52f322396aefd8a300e33339ed86063c8d0e753f3",
+      "executable_sha256": {
+        "peaks-interacting-oscillations-reduced": "f6a6de297456f013062fae3b4bb23825be60417dde4bd24e173c3f2f0703c856"
+      },
+      "retried": 47,
+      "replaced": 43,
+      "retry_build": {
+        "peaks-interacting-oscillations-reduced": "f6a6de297456f013062fae3b4bb23825be60417dde4bd24e173c3f2f0703c856"
+      },
+      "numerical_retries": 0,
+      "recovered_steps": 0,
+      "statuses": {
+        "stiff_progress_limit": 47,
+        "complete": 1321,
+        "repeated_bursts": 1588,
+        "wall_time_limit": 140,
+        "step_budget": 9,
+        "resolved_oscillations": 97,
+        "multilevel_rebounds": 15
+      },
+      "flag_counts": {
+        "sensitive": 541,
+        "broad": 989,
+        "stationary": 65,
+        "mixed_threshold": 41,
+        "closed": 476,
+        "outside": 0
+      },
+      "max_bosenova_ratio": 0.166097
+    }
+  }
+}

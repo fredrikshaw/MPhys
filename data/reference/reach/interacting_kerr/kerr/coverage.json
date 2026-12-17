@@ -1,0 +1,75 @@
+{
+  "case": "interacting",
+  "curvature_211": true,
+  "bose_enhancement": true,
+  "spectrum_order": 4,
+  "transition_model": "multipole",
+  "n_transitions": 100,
+  "sr_model": "kerr",
+  "sr_sha256": "189233d12f7837d3d671a0057bcbac51b90c7c55b913acc9f1dce4a14686b8d9",
+  "n_levels": 29,
+  "reduced": true,
+  "omitted": [
+    [
+      6,
+      1,
+      1
+    ],
+    [
+      7,
+      1,
+      1
+    ],
+    [
+      8,
+      1,
+      1
+    ]
+  ],
+  "escape_fallback": "stationary",
+  "escape_sha256": "906a393fcc7a772dd857ef30551741241eb8c772cb8d13091aaef9d1dcf527f0",
+  "stop_repeated": true,
+  "stop_oscillations": true,
+  "wall_seconds_override": null,
+  "cells": 54240,
+  "grid": "all_pairs",
+  "input_manifest_sha256": "0ef7178a74ab0bf4e1f217e52f322396aefd8a300e33339ed86063c8d0e753f3",
+  "executable_sha256": {
+    "peaks-interacting-oscillations-reduced": "f7eadffcabc8b626b699d867879597d435720fff7d907f0cd9bcf38b28dc5e68"
+  },
+  "reused_finished_cells": 4007,
+  "new_cells": 50233,
+  "reused_statuses": {
+    "complete": 1847,
+    "repeated_bursts": 1867,
+    "resolved_oscillations": 88,
+    "multilevel_rebounds": 11,
+    "bosenova_threshold": 194
+  },
+  "retried": 392,
+  "replaced": 362,
+  "retry_build": {
+    "peaks-interacting-oscillations-reduced": "f6a6de297456f013062fae3b4bb23825be60417dde4bd24e173c3f2f0703c856"
+  },
+  "numerical_retries": 6,
+  "recovered_steps": 6,
+  "statuses": {
+    "stiff_progress_limit": 975,
+    "complete": 24419,
+    "bosenova_threshold": 1093,
+    "repeated_bursts": 21567,
+    "wall_time_limit": 4689,
+    "step_budget": 57,
+    "resolved_oscillations": 1015,
+    "multilevel_rebounds": 425
+  },
+  "flag_counts": {
+    "sensitive": 9108,
+    "broad": 33549,
+    "stationary": 2802,
+    "mixed_threshold": 2553,
+    "closed": 17763,
+    "outside": 0
+  },
+  "max_bosenova_ratio": 1.0
+}

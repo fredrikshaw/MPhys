@@ -1,0 +1,44 @@
+{
+  "case": "interacting",
+  "curvature_211": true,
+  "bose_enhancement": true,
+  "spectrum_order": 4,
+  "transition_model": "multipole",
+  "n_transitions": 127,
+  "sr_model": "kerr",
+  "sr_sha256": "189233d12f7837d3d671a0057bcbac51b90c7c55b913acc9f1dce4a14686b8d9",
+  "n_levels": 32,
+  "reduced": false,
+  "omitted": [],
+  "escape_fallback": "stationary",
+  "escape_sha256": "906a393fcc7a772dd857ef30551741241eb8c772cb8d13091aaef9d1dcf527f0",
+  "stop_repeated": true,
+  "stop_oscillations": true,
+  "wall_seconds_override": 30.0,
+  "cells": 113,
+  "grid": "winners",
+  "input_manifest_sha256": "0ef7178a74ab0bf4e1f217e52f322396aefd8a300e33339ed86063c8d0e753f3",
+  "executable_sha256": {
+    "peaks-interacting-oscillations": "3afecfa3386e66c04be461b14ad42735e4bd5173bc1dedb01e9d2e7eb7fae9d3"
+  },
+  "retried": 0,
+  "replaced": 0,
+  "retry_build": {
+    "peaks-interacting-oscillations": "3afecfa3386e66c04be461b14ad42735e4bd5173bc1dedb01e9d2e7eb7fae9d3"
+  },
+  "numerical_retries": 0,
+  "recovered_steps": 0,
+  "statuses": {
+    "repeated_bursts": 62,
+    "complete": 51
+  },
+  "flag_counts": {
+    "sensitive": 16,
+    "broad": 0,
+    "stationary": 0,
+    "mixed_threshold": 0,
+    "closed": 0,
+    "outside": 0
+  },
+  "max_bosenova_ratio": 0.106136
+}

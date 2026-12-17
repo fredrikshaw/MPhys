@@ -35,6 +35,15 @@ See the [rate derivation and sources](rates/gw/DERIVATION.md),
 
 ## Current detector reach
 
+The new [free-field](figures/reach/kerr_sr/README.md) and [self-interacting](figures/reach/interacting_kerr/README.md) reach calculations use [signed Kerr superradiance rates](rates/kerr_sr/README.md). Select `--sr-model kerr` in the native sweep driver for either case. See the [interacting workflow](configs/reach/INTERACTING_KERR.md) for the rate and escape options, controls and stopping criteria.
+
+```sh
+python scripts/figures/reach/plot_kerr_sr.py --output runs/redraw-free-kerr --no-tex
+python scripts/figures/reach/plot_interacting_kerr.py --output runs/redraw-interacting-kerr --no-tex
+```
+
+## Previous analytical growth rates
+
 The [reduced-level scans and comparisons](figures/reach/reduced_escape/README.md) use 20 levels for the free field and 29 for the interacting field. The native peak solvers retain the 32-level default. See the [scattering calculation](rates/self_interactions/escape_grid/README.md) and [reproduction guide](configs/reach/REDUCED.md) for the optional spin-dependent rates, numerical checks and run settings.
 
 Redraw the figures directly from the [saved reach tables](data/reference/reach/reduced_escape) after installing the project.

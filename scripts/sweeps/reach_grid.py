@@ -62,6 +62,26 @@ def project_levels(levels, case, reduced):
     return keep, omit
 
 
+def winners(path):
+    """Use only the interacting triples that won the reference search."""
+    points = set()
+    with path.open(newline="") as stream:
+        for row in csv.DictReader(stream):
+            if not row["max_kpc"]:
+                continue
+            x, f, m = float(row["alpha"]), float(row["fa_GeV"]), float(row["mass_solar"])
+            if not (math.isfinite(f) and f>0 and m>0):
+                raise ValueError(f"Invalid interacting source in {path}")
+            a, e, k = round(x*100), round(math.log10(f)), round(8*math.log10(m))
+            if not (1<=a<=120 and 13<=e<=16 and -112<=k<=0 and math.isclose(x,a/100)
+                    and math.isclose(f,10.**e) and math.isclose(m,10.**(k/8))):
+                raise ValueError(f"Source outside the interacting scan in {path}")
+            points.add((a,e,k))
+    if not points:
+        raise ValueError(f"No eligible winners in {path}")
+    return [("interacting", a, e, k, 20.) for a,e,k in sorted(points)]
+
+
 def neighbour_grid(jobs, tables):
     """Evaluate winning parameter choices one mass step to either side.
 
@@ -95,12 +115,14 @@ def run_worker(task):
         subprocess.run([solver, stem.with_suffix(".csv")], cwd=inputs, text=True,
                        input=jobs, stdout=log, check=True, env=env)
     if "PBH_SR_NUMBER_RATE" in env and not stem.with_suffix(".csv.number").is_file():
-        raise RuntimeError("Rebuild the free-field peak solver with SR model support")
+        raise RuntimeError("Rebuild the peak solver with SR model support")
     if "PBH_KERR_GRID" in env and not stem.with_suffix(".csv.kerr").is_file():
         raise RuntimeError("Rebuild the peak solver with Kerr SR support")
     if "PBH_ESCAPE_GRID" in env and not stem.with_suffix(".csv.flags").is_file():
         raise RuntimeError("Rebuild the interacting solver with escape grid support")
     statuses = [line.split() for line in stem.with_suffix(".log").read_text().splitlines()]
+    if any(row[3]=="interrupted" for row in statuses):
+        raise RuntimeError(f"Interrupted grid in {stem}.log")
     if [(int(a), int(f), int(k)) for f, a, k, *_ in statuses] != [job[:3] for job in cells]:
         raise RuntimeError(f"Incomplete or unordered native output in {stem}.log")
     return len(cells)
@@ -133,14 +155,14 @@ def main():
                         help="How to handle unavailable complex-frequency escape rates")
     parser.add_argument("--all-pairs", action="store_true", help="Run 120 alpha values and all four decay constants at each mass")
     parser.add_argument("--extra-only", action="store_true", help="Complement the historical interacting grid to the complete Cartesian grid")
+    parser.add_argument("--winners-from", type=Path,
+                        help="Reintegrate the triples in an interacting best_reach_by_mass.csv")
     args = parser.parse_args()
-    if args.sr_model != "analytic" and args.case != "free":
-        parser.error("The new SR options are implemented for the free-field grid")
     if args.escape_fallback == "stationary" and not args.escape_grid:
         parser.error("--escape-fallback stationary requires --escape-grid")
-    if args.case != "interacting" and (args.escape_grid or args.all_pairs or args.extra_only):
+    if args.case != "interacting" and (args.escape_grid or args.all_pairs or args.extra_only or args.winners_from):
         parser.error("The escape table and decay-constant grid apply only to the interacting case")
-    if (args.extra_only and args.all_pairs) or ((args.extra_only or args.all_pairs) and args.neighbour_of):
+    if sum(map(bool,(args.extra_only,args.all_pairs,args.neighbour_of,args.winners_from)))>1:
         parser.error("Choose one grid")
 
     if args.stop_oscillations and not args.stop_repeated:
@@ -161,6 +183,8 @@ def main():
             parser.error("All neighbouring points already belong to the comparison grid")
     if args.all_pairs or args.extra_only:
         jobs = cartesian_grid(jobs, extra_only=args.extra_only)
+    if args.winners_from:
+        jobs = winners(args.winners_from)
     jobs = jobs[:args.limit]
     if args.stop_repeated:
         binary = "oscillations" if args.stop_oscillations else "repeated"
@@ -213,7 +237,7 @@ def main():
                     escape_sha256=hashlib.sha256(args.escape_grid.read_bytes()).hexdigest() if args.escape_grid else None,
                     stop_repeated=args.stop_repeated, stop_oscillations=args.stop_oscillations,
                     wall_seconds_override=args.seconds, cells=len(jobs),
-                    grid="all_pairs" if args.all_pairs else "extra_only" if args.extra_only else "neighbours" if args.neighbour_of else config["grid"],
+                    grid="winners" if args.winners_from else "all_pairs" if args.all_pairs else "extra_only" if args.extra_only else "neighbours" if args.neighbour_of else config["grid"],
                     input_manifest_sha256=hashlib.sha256((inputs / "manifest.json").read_bytes()).hexdigest(),
                     executable_sha256={f.name: hashlib.sha256(f.read_bytes()).hexdigest()
                                        for f in set(t[0] for t in tasks)})

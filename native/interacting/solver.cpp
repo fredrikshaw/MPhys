@@ -1,177 +1,4 @@
-#include <algorithm>
-#include <array>
-#include <chrono>
-#include <cmath>
-#include <cstdint>
-#include <csignal>
-#include <filesystem>
-#include <fstream>
-#include <iomanip>
-#include <iostream>
-#include <stdexcept>
-#include <string>
-#include <vector>
-#include "../common/transitions.hpp"
-#include "../common/spectrum.hpp"
-#include <cvode/cvode.h>
-#include <cvode/cvode_ls.h>
-#include <nvector/nvector_serial.h>
-#include <sunmatrix/sunmatrix_dense.h>
-#include <sunlinsol/sunlinsol_dense.h>
-
-namespace fs = std::filesystem;
-constexpr int N=32, K=N+2;
-constexpr double floor_log=-345.38776394910684, spin0=.69;
-constexpr double mass_unit=1.989e30/2.176e-8;
-using State=std::array<double,K>;
-using Matrix=std::array<double,K*K>;
-using Row=std::array<double,K+1>;
-struct Channel {
-    int i,j,k,horizon,mout;
-    std::vector<double> x, value, slope;
-    double base, power;
-};
-struct Rates : ScalarSpectrum<N> {
-    bool curvature_211=false;
-    int nt, degree;
-    double sr_c[N], bounds[N], limit[N], fa=1e18, alpha0, seed, unit, qlo, qhi;
-    double baseq=NAN, blo=0, bhi=0;
-    bool parked[N]{};
-    std::vector<Channel> channels;
-    std::vector<std::array<int,2>> pairs;
-    std::vector<std::vector<double>> polys;
-    Rates(const char* file, double alpha, double mass, double decay): fa(decay), alpha0(alpha) {
-        std::ifstream in(file);double ignore;
-        double order;
-        in>>ignore>>ignore>>order;
-        if(!in || (order!=4. && order!=5.))throw std::runtime_error("Regenerate input with rates/native/generate_inputs.py");
-        // V5 carries the Schwarzschild 211 loss in the fit. Both formats
-        // use the same fourth-order divisor correction in spectrum.hpp.
-        curvature_211 = order==5.;
-        for(int i=0;i<2+N;i++)in>>ignore;
-        int count,nc;
-        in>>count>>nt>>nc>>degree>>qlo>>qhi;
-        if(!in||count!=N||nc!=2934||qlo>=1||qhi<1)throw std::runtime_error("invalid rate table");
-        seed=-2*std::log(mass*mass_unit);
-        unit=mass*mass_unit*5.391e-44/(alpha*3.156e7);
-        for(int i=0;i<N;i++) {
-            in>>n[i]>>l[i]>>m[i]>>sr_c[i];
-            bounds[i]=std::log(1024*M_PI*std::pow(fa/1.22e19,2)*std::pow(n[i]/2.,4)/(9*std::pow(alpha0,3)));
-            limit[i]=std::log(spin0/m[i]);
-        }
-        read_gw_table(in, n, nt, degree, pairs, polys);
-        read_spectrum(in,pairs);
-        channels.resize(nc);
-        for(auto& c:channels){
-            int w;in>>c.i>>c.j>>c.k>>c.horizon>>w;
-            if(!in || w<2)throw std::runtime_error("invalid channel record");
-            c.mout=m[c.i]+m[c.j]-m[c.k]; c.x.resize(w);c.value.resize(w);c.slope.resize(w);
-            for(int j=0;j<w;j++)in>>c.x[j]>>c.value[j]>>c.slope[j];
-        }
-        if(!in)throw std::runtime_error("incomplete rate table");
-        if(std::isinf(fa)) channels.clear();
-    }
-    void setup(double q) {
-        if(q>blo && q<=bhi && std::abs(q-baseq)<1e-4)return;
-        baseq=q;blo=0;bhi=2;
-        double x=std::log(alpha0*q),shift=4*std::log(1.22e19/fa)-4*std::log(q);
-        for(auto& c:channels){
-            if(x>c.x.back()){c.base=0;c.power=0;blo=std::max(blo,std::exp(c.x.back())/alpha0);continue;}
-            auto k=std::clamp(int(std::upper_bound(c.x.begin(),c.x.end(),x)-c.x.begin())-1,0,int(c.x.size())-2);
-            if(k>0)blo=std::max(blo,std::exp(c.x[k])/alpha0);
-            bhi=std::min(bhi,std::exp(c.x[k+1])/alpha0);
-            c.base=std::exp(c.value[k]+c.slope[k]*(x-c.x[k])+shift);c.power=c.slope[k]-4;
-        }
-    }
-    double gw(int i,double q)const{
-        double x=2*(q-qlo)/(qhi-qlo)-1,y=0,z=0;
-        for(int j=degree;j>=1;j--){double w=std::fma(2*x,y,polys[i][j]-z);z=y;y=w;}
-        return std::max(0.,x*y-z+polys[i][0])*correction(i,alpha0*alpha0*q*q);
-    }
-    // Store Omega_H M / alpha minus the corotation value of a nearby energy level.
-    // This nonsingular coordinate retains sub-float64 corotation margins.
-    double spin(const double*y) const {
-        double al=alpha0*y[N];
-        double h=std::clamp(al*(y[N+1]+threshold(reference,al*al)),0.,.49999);
-        return 4*h/(1+4*h*h);
-    }
-    void eval(const double*y,double*f,Matrix*jac=nullptr,double* raw=nullptr) {
-        double q=std::clamp(y[N],1e-9,1.),al=alpha0*q;
-        double v=y[N+1]+threshold(reference,al*al),h=std::clamp(al*v,0.,.49999);
-        double z4=4*h*h, a=4*h/(1+z4), rp=2/(1+z4);
-        double sfactor=(1+z4)*(1+z4)/(4*(1-z4)*al), qfactor=-v/q-threshold_slope(q,al*al);
-        setup(q);std::fill(f,f+K,0.);
-        double pop[N],E[N],dq=0,dspin=0;
-        if(jac)jac->fill(0.);
-        auto add=[&](int i,int j,double s){if(jac)(*jac)[i*K+j]+=s;};
-        for(int i=0;i<N;i++){
-            pop[i]=std::exp(std::clamp(y[i],floor_log,limit[i]));E[i]=energy(i,al*al);
-            double margin=al*this->margin(i,y[N+1],al*al);
-            double z=2*rp*margin,fact=1.;
-            for(int j=1;j<=l[i];j++)fact*=j*j*(1-a*a)+z*z;
-            double sr=2*rp*sr_c[i]*std::pow(al,4*l[i]+4)*fact*margin;
-            double ann=gw(i,q)*pop[i], srD=sr*pop[i];
-            f[i]=sr-ann;add(i,i,-ann);
-            double M=-alpha0*E[i]*srD,S=srD*(2*al*a*E[i]-m[i])/(q*q);dq+=M;dspin+=S;
-            add(N,i,M);add(N+1,i,sfactor*S+qfactor*M);
-        }
-        const double one = std::exp(seed);
-        add_transitions(pairs, [&](int p){ return gw(N+p,q); }, pop, one, f, add);
-        double logq=std::log1p((q-baseq)/baseq),hrad=rp/(1+std::sqrt(1-.95*.95));
-        for(const auto& c:channels){
-            if(c.base==0)continue;
-            int i=c.i,j=c.j,k=c.k;
-            double x=c.power*logq,C=c.base*(std::abs(x)<1e-4?1+x*(1+x*(.5+x/6)):std::exp(x));
-            if(c.horizon){
-                C*=hrad;
-                if(c.mout)C*=al*((E[i]+E[j]-E[k])-c.mout*v);
-            }
-            const auto flux = add_scattering(i,j,k,C,c.horizon,c.mout,pop,one,f,add);
-            if(c.horizon){
-                const double energy=alpha0*(E[i]+E[j]-E[k]);
-                const double M=energy*flux.events,S=c.mout*flux.events/(q*q)-2*a*M/q;
-                dq+=M;dspin+=S;
-                if(jac){
-                    for(int s:{i,j}){add(N,s,M);add(N+1,s,sfactor*S+qfactor*M);}
-                    const double dM=energy*flux.dlog_k,dS=c.mout*flux.dlog_k/(q*q)-2*a*dM/q;
-                    add(N,k,dM);add(N+1,k,sfactor*dS+qfactor*dM);
-                }
-            }
-        }
-        f[N]=dq;f[N+1]=sfactor*dspin+qfactor*dq;
-        for(int i=0;i<N;i++){
-            if(raw)raw[i]=f[i];
-            if(parked[i]){
-                f[i]=0;if(jac)std::fill(jac->begin()+i*K,jac->begin()+(i+1)*K,0.);
-            }
-            if(jac && (parked[i]||y[i]<floor_log || y[i]>limit[i]))for(int j=0;j<K;j++)(*jac)[j*K+i]=0;
-        }
-    }
-};
-int rhs(realtype,N_Vector y,N_Vector f,void*obj){
-    static_cast<Rates*>(obj)->eval(NV_DATA_S(y),NV_DATA_S(f));return 0;
-}
-int jac(realtype,N_Vector y,N_Vector,SUNMatrix A,void*obj,N_Vector,N_Vector,N_Vector){
-    auto& r=*static_cast<Rates*>(obj);const double* data=NV_DATA_S(y);
-    Matrix m;State f,yp,ym,fp,fm;r.eval(data,f.data(),&m);std::copy(data,data+K,yp.begin());ym=yp;
-    for(int j=N;j<K;j++){
-        double step=1e-7;yp[j]+=step;ym[j]-=step;
-        r.eval(yp.data(),fp.data());r.eval(ym.data(),fm.data());
-        for(int i=0;i<K;i++)m[i*K+j]=(fp[i]-fm[i])/(2*step);
-        yp[j]=ym[j]=data[j];
-    }
-    for(int i=0;i<K;i++)for(int k=0;k<K;k++)SM_ELEMENT_D(A,i,k)=m[i*K+k];return 0;
-}
-int rootfn(realtype,N_Vector y,realtype*root,void*obj){
-    auto& r=*static_cast<Rates*>(obj);const double* z=NV_DATA_S(y);State f,raw;
-    if(std::any_of(r.parked,r.parked+N,[](bool p){return p;}))r.eval(z,f.data(),nullptr,raw.data());
-    double threshold=1e10;
-    for(int i=0;i<N;i++){
-        root[i]=r.parked[i]?raw[i]:z[i]-floor_log;
-        threshold=std::min(threshold,r.bounds[i]-z[i]);
-    }
-    root[N]=threshold;return 0;
-}
+#include "model.hpp"
 #include "burst_policy.hpp"
 
 static volatile std::sig_atomic_t interrupted=0;
@@ -193,7 +20,17 @@ int solve(int argc,char**argv){
     const bool guard=policy!="off", resume=argc>=12 && std::string(argv[11])!="-";
     int order=argc>=13 ? std::stoi(argv[12]) : 5;
     if(order<1||order>5)throw std::runtime_error("BDF order must be 1 through 5");
+    const bool stationary=load_escape_rates();
     auto fingerprint=(guard||resume)?input_fingerprint(argv[1]):0;
+    // A restart must retain the SR model, table contents, and escape prescription.
+    // Preserve the historical hash if all new options are off.
+    if(guard || resume) {
+        if(const char* path=std::getenv("PBH_KERR_GRID"))
+            fingerprint=(fingerprint*1099511628211ULL)^input_fingerprint(path)^0x4b455252ULL;
+        if(std::getenv("PBH_SR_NUMBER_RATE"))fingerprint^=0x4e554d424552ULL;
+        if(const char* path=std::getenv("PBH_ESCAPE_GRID"))
+            fingerprint=(fingerprint*1099511628211ULL)^input_fingerprint(path)^(stationary?0x5347ULL:0x5247ULL);
+    }
     Rates r(argv[1],alpha,mass,fa); double target=years/r.unit;
     fs::path out=argv[2];fs::create_directories(out);
     if(fs::exists(out/"trajectory.bin"))throw std::runtime_error("output exists");
@@ -233,11 +70,16 @@ int solve(int argc,char**argv){
         events.open(out/"burst_events.csv");
         events<<"level,crest_yr,trough_yr,rebound_yr,crest_log_N,trough_log_N,rebound_log_N,spin,elapsed_s\n";
     }
+    unsigned flags=escape_grid.check(r.spin(state.data()),alpha*state[N]);
     auto status=[&](){
         traj.flush();std::ofstream f(out/"status.json.tmp");
         f<<std::setprecision(17)<<"{\"fa_GeV\":";
         if (std::isinf(r.fa)) f<<"null"; else f<<r.fa;
         f<<",\"curvature_211\":"<<(r.curvature_211?"true":"false")<<",\"bose_enhancement\":true,\"spectrum_order\":4,\"status\":\""<<reason<<"\",\"end_years\":"<<last_time*r.unit<<",\"end_tau\":"<<last_time<<",\"accepted_steps\":"<<steps<<",\"samples\":"<<samples<<",\"time_unit_years\":"<<r.unit<<",\"mass_ratio\":"<<last[N]<<",\"spin\":"<<last[N+1]<<",\"max_bosenova_ratio\":"<<last_ratio<<",\"restarts\":"<<restarts;
+        f<<",\"sr_model\":\""<<r.sr_model()<<"\",\"n_levels\":"<<N
+         <<",\"escape_grid\":"<<(escape_grid.enabled?"true":"false")
+         <<",\"stationary_fallback\":"<<(stationary?"true":"false")
+         <<",\"segment_escape_flags\":"<<flags;
         f<<",\"burst_policy\":\""<<policy<<"\",\"segment_start_years\":"<<start_tau*r.unit
          <<",\"bdf_max_order\":"<<order<<",\"segment_elapsed_s\":"<<std::chrono::duration<double>(std::chrono::steady_clock::now()-started).count()
          <<",\"segment_rebound_events\":"<<monitor.count;
@@ -289,6 +131,7 @@ int solve(int argc,char**argv){
     };
     unsigned same=0;double failed=-1;
     while(epoch+t<target && !interrupted){
+        if(!escape_grid.allowed(flags)){reason="rate_unavailable";break;}
         double prev=epoch+t;
         // Before the first accepted step in a segment CVODE may use
         // yout as scratch on a failed Newton iteration. Never pass those
@@ -307,6 +150,8 @@ int solve(int argc,char**argv){
         } else {
             steps++;
             if(!std::all_of(state.begin(),state.end(),[](double x){return std::isfinite(x);}) || state[N]<r.qlo || state[N]>1+1e-7 || r.spin(state.data())>spin0+1e-6){reason="outside_physical_bounds";break;}
+            flags|=escape_grid.check(r.spin(state.data()),alpha*state[N]);
+            if(!escape_grid.allowed(flags)){reason="rate_unavailable";break;}
             emit_step(prev,now);
             for(int i=0;i<N;i++)last_ratio=std::max(last_ratio,std::exp(state[i]-r.bounds[i]));
             if(now>=target||code==CV_TSTOP_RETURN){write(now,state.data());reason="complete";break;}
@@ -323,7 +168,6 @@ int solve(int argc,char**argv){
                       <<e.low_time*r.unit<<","<<now*r.unit<<","<<e.crest<<","<<e.trough<<","<<e.recovered
                       <<","<<e.spin<<","<<wall<<"\n";
                 // Keep the triggering level and period together in the terminal record.
-                if(train && policy=="continue")break;
                 if(train && policy=="continue")break;
             }
         }
@@ -376,9 +220,9 @@ int solve(int argc,char**argv){
         }
     }
     if(interrupted)reason="interrupted";
-    if(reason!="outside_physical_bounds")write(epoch+t,state.data());
+    if(reason!="outside_physical_bounds" && reason!="rate_unavailable")write(epoch+t,state.data());
     status();
-    if(guard && reason!="outside_physical_bounds" && reason!="complete" && reason!="bosenova_threshold"){
+    if(guard && reason!="rate_unavailable" && reason!="outside_physical_bounds" && reason!="complete" && reason!="bosenova_threshold"){
         double last_h=0;CVodeGetLastStep(cv,&last_h);
         write_checkpoint(out/"latest_checkpoint.bin",fingerprint,alpha,mass,fa,epoch+t,
                          std::max(0.,last_h),r,state,monitor,last_ratio,reason);

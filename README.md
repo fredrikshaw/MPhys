@@ -33,6 +33,17 @@ See the [rate derivation and sources](rates/gw/DERIVATION.md),
 [self-interacting comparison](figures/reach/interacting_multipoles/RESULTS.md) and
 [reproduction instructions](configs/reach/MULTIPOLES.md).
 
+## Current detector reach
+
+The [211 correction, example histories and updated detector bands](figures/reach/curvature211/README.md) use the same 32 levels and the same fourth-order frequencies as the earlier calculation. [Reproduction instructions](configs/reach/CURVATURE211.md).
+
+```sh
+python scripts/figures/reach/plot_physics_update.py --case interacting --model multipole --curvature-211 --no-tex
+python scripts/figures/reach/plot_physics_update.py --case free --model multipole --curvature-211 --no-tex
+```
+
+Choose `--model all-leading` for the larger network. Each comparison has its own output directory.
+
 ## Fourth-order detector reach before the 211 correction
 
 The [updated reach plots and scan notes](figures/reach/energy4/README.md) include the Bose terms, damping check and fourth-order spectrum. The links above document the previous multipole calculations, which supply the comparison curves. The two commands below redraw the earlier 127-line results without running the solver. Select `--model all-leading` for the 267-line comparison.

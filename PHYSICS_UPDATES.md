@@ -76,6 +76,10 @@ The initial Newton solve of a new integration segment can fail before advancing 
 
 The [four detector comparisons](figures/reach/energy4/README.md) use these changes together. The scan maxima are 115.93 kpc in the self-interacting networks, 6.97 Mpc in the 127-line free network and 6.76 Mpc in the 267-line free network. The [damping example](figures/reach/energy4/damping_check.pdf) reaches one billion years after the previous stop near year three. The [floor test](figures/reach/energy4/sensitivity.csv) shows that raising the floor can still change when very weakly sourced levels repopulate.
 
+## Detector reach with the 211 correction
+
+[The corrected scans and feedback check](figures/reach/curvature211/README.md) keep the fourth-order spectrum and compare only the change in the 211 loss. At the previous free-field maximum the stronger annihilation depletes the final state of the stimulated 322 to 211 transition. This allows 322 to grow before 422 reaches a large occupation. The peak reach for 211 annihilations alone increases even though the free-field maximum across all channels falls. See [the numerical comparison](figures/reach/curvature211/scan_summary.csv) for the two transition networks and the completed-only results.
+
 ## Future work
 
 A useful next test is to derive separate forward and reverse quantum terms for the remaining signed horizon channels and check the convergence of rare repopulation events.[^future]

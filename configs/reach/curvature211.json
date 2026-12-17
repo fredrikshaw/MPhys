@@ -38,6 +38,122 @@
     "scripts/reach/summarise_physics_update.py": "da5508e55994ac123a032c14ede1a40f801bf26b4d6e807ad764b68b4d195f47",
     "src/pbh_sr/detectors/channel_reach.py": "624b09e66b9cdfae45418bf84f895e8a814a205bb3e8dfbf30c220c5d48b8c90",
     "native/free/solver.cpp": "ae24bf12a0446b7e801157b724269820f945d21fa728a376d881a8474bece16f",
-    "native/interacting/solver.cpp": "b37ce60ba002a0ffa59a721ce61f6157e6c78611d700227b52e77969c256d43e"
+    "native/interacting/solver.cpp": "b37ce60ba002a0ffa59a721ce61f6157e6c78611d700227b52e77969c256d43e",
+    "data/reference/reach/curvature211/free-multipole/band_edges.csv": "e91df9bec09cbbb49e7112fb0f2960fb4293e8752e4beb3d4200cc3a40f2109a",
+    "data/reference/reach/curvature211/free-multipole/best_reach_by_mass.csv": "5b5b18928bed63f87bb396aa0a1428d674da1664015311e44a05c4088a091af8",
+    "data/reference/reach/curvature211/free-multipole/complete/band_edges.csv": "c5c28f20a3522f26cfe394440d8003eeb1c6c2f66ec049820f9bccbf608dac5d",
+    "data/reference/reach/curvature211/free-multipole/complete/best_reach_by_mass.csv": "5ee6f403f44d4312175f6aa6968d9dbacce8f31d48e5a7efb7ceeee5fa7a0767",
+    "data/reference/reach/curvature211/free-multipole/complete/edge_sources.csv": "a52f13de444c2dd3c3b3a1d48dd4d69afc2f6e319a933c73ec692d431bd30890",
+    "data/reference/reach/curvature211/free-multipole/coverage.csv": "13694e96b8e32a34189371f685844971cae0dcba40029458ba140b82a1537285",
+    "data/reference/reach/curvature211/free-multipole/edge_sources.csv": "3cdc6c4671ff483688169d66c60fb6d359a2e3a4e23fb355c6b3c08785246ce8",
+    "data/reference/reach/curvature211/free-multipole/coverage.json": "3313668753df2ddf246f25daa135e6b5a913e8b6ad865640773ef4451d62daa6",
+    "figures/reach/curvature211/free-multipole/annihilation_211.csv": "4ffe9e6d03404d9bce51aa23f40e70416a62f79f5031a785914c95c0c500798d",
+    "data/reference/reach/curvature211/interacting-multipole/alpha_004_to_035/band_edges.csv": "abcd3800c722fccccc9fd0cd3b9a61e1ec3b699c54ec9abf94569e3d974b6bb1",
+    "data/reference/reach/curvature211/interacting-multipole/alpha_004_to_035/best_reach_by_mass.csv": "4aaccf4c015d1bcf24448b76531b4f5bdb56bb679836bb42e6847ef338b5a6f4",
+    "data/reference/reach/curvature211/interacting-multipole/alpha_004_to_035/edge_sources.csv": "23be1df119c260cd5aa0cbc7e9d33ced496dbf5aa94784389da210eadb9b09d0",
+    "data/reference/reach/curvature211/interacting-multipole/band_edges.csv": "86e789dbd862d1a2d5aebf27dce93828dd3ad317eea7828d2af817ec012ff3e2",
+    "data/reference/reach/curvature211/interacting-multipole/best_reach_by_mass.csv": "1362917e5831ea895053403cbea883372330ce7e25aa65d1f45abcbb948a5891",
+    "data/reference/reach/curvature211/interacting-multipole/complete/band_edges.csv": "65831aa1893006b5781dfeb2980b3729624e1a2601b5ae3783183405d436fe08",
+    "data/reference/reach/curvature211/interacting-multipole/complete/best_reach_by_mass.csv": "4a583f004b763c3fc201f740396f51c48836fcb11a817d78ca99cfac6dfcbd20",
+    "data/reference/reach/curvature211/interacting-multipole/complete/edge_sources.csv": "d66bee3f79f22d847f66705cc202770b628177cfe739d0c7baeff67e5dbd60db",
+    "data/reference/reach/curvature211/interacting-multipole/coverage.csv": "35e88bff7d41281da03726db94b19a40dd3775c5bc6c1e8b178643ab87beed25",
+    "data/reference/reach/curvature211/interacting-multipole/edge_sources.csv": "f518a371b84dc65b2d896cfeb8ee8aa9113efd2aed10d90927c4cd47e308bfb0",
+    "data/reference/reach/curvature211/interacting-multipole/coverage.json": "f4f0b2d26f497c6a5f1b96bd1d45ca94c03e02b85f93c7a1b772f03cb7ed2d93",
+    "figures/reach/curvature211/interacting-multipole/annihilation_211.csv": "3b01fdbd48042596cf934f25156fc4aef7b6c1ff41c416f7db4fdca9dd2d5029",
+    "data/reference/reach/curvature211/free-all-leading/band_edges.csv": "0fa23eedd25acc136e06432e22eb18ca09bc7cf3e6fb6de2dc0f4015dda93412",
+    "data/reference/reach/curvature211/free-all-leading/best_reach_by_mass.csv": "2b80648888a227f100e32bce600b5738826841fa4a86f3b68795901257f02200",
+    "data/reference/reach/curvature211/free-all-leading/complete/band_edges.csv": "39acbdab3c67e2cc078e1b261fd33d6ed41939538aa52583c55e7808daad70b7",
+    "data/reference/reach/curvature211/free-all-leading/complete/best_reach_by_mass.csv": "00257e1d861adb6e90abdd190b004d11aa4a76e4258157cb0d9fadb822887f38",
+    "data/reference/reach/curvature211/free-all-leading/complete/edge_sources.csv": "5e05a4299691e894f1b4db8f933f323f61fc69b319e1504c81e9a9e691d1830a",
+    "data/reference/reach/curvature211/free-all-leading/coverage.csv": "02be96d31925c918adb172aff44106d1ad8fba1dd34cc27f66d4869bb8461b2a",
+    "data/reference/reach/curvature211/free-all-leading/edge_sources.csv": "bef5c66eba3cf0939b6a7af11e443cb63a954b4238c4156a684aa2497774bf87",
+    "data/reference/reach/curvature211/free-all-leading/coverage.json": "bfe8f57f91154d08779d2cc96d7ca3e2a0f5fe88f2e4ebab5a0b3c8331c79c5b",
+    "figures/reach/curvature211/free-all-leading/annihilation_211.csv": "a93090071c139140c7e415bab2865d743a199e288d7941db506968109a1e78e2",
+    "data/reference/reach/curvature211/interacting-all-leading/alpha_004_to_035/band_edges.csv": "8b8f7bae22a455a79f0a6370772545149c3cb1af9bd95807ca69db6521455298",
+    "data/reference/reach/curvature211/interacting-all-leading/alpha_004_to_035/best_reach_by_mass.csv": "928c6a9973d1d30a9ad0d83422b271fee19e8a680474c2b555628fcc0a84f94c",
+    "data/reference/reach/curvature211/interacting-all-leading/alpha_004_to_035/edge_sources.csv": "15fcb49c97b0d7d5a893f8abe9f179c9cb5ec1170c34ab659631cb5145bfe40c",
+    "data/reference/reach/curvature211/interacting-all-leading/band_edges.csv": "03246cbb90f6ab612d21e9581864a355154f1a76c21de58546520385473a55d2",
+    "data/reference/reach/curvature211/interacting-all-leading/best_reach_by_mass.csv": "82fe976c48b24dd61d17c931b26e3d8da94aa5899c43005a4bbf638a4098adc2",
+    "data/reference/reach/curvature211/interacting-all-leading/complete/band_edges.csv": "b9acde252bc618d7ae4a9f564045442c3553e69e0e72e3276e0009bb209bcd10",
+    "data/reference/reach/curvature211/interacting-all-leading/complete/best_reach_by_mass.csv": "38375253c7a31e9a05b07790ed2deab81545cc874459be952af00f35067fbb72",
+    "data/reference/reach/curvature211/interacting-all-leading/complete/edge_sources.csv": "94cc26423da40fa24455ed6245346b2952636a7ed0e864ea06bfb235d9cde5e0",
+    "data/reference/reach/curvature211/interacting-all-leading/coverage.csv": "8a09a9294c89993d22734d522516d91fb33b8a91e76492043f12f58b73cc4fbc",
+    "data/reference/reach/curvature211/interacting-all-leading/edge_sources.csv": "8a7bad0ccf51b8f7bc8e8250ad316bd4f3eca8c560e5700b7309b1654b0f5b26",
+    "data/reference/reach/curvature211/interacting-all-leading/coverage.json": "6e4e81b2631dc32a64b368750bbd301c1af09b807f9e565fcab4f91ba38097f8",
+    "figures/reach/curvature211/interacting-all-leading/annihilation_211.csv": "7c77b003d709617f8959fdeff2d71ce6629676f5fef18ac398138f52b26ef5dd",
+    "figures/reach/curvature211/scan_summary.csv": "4571182fcd6c0be1cf871b16c5d22d26dd60dae857b4adcca1a8cbfc78f682d6",
+    "figures/reach/curvature211/feedback.csv": "6cefb74b3e32a8de814f50c1e82675920a935b865a319e6199538d9086adde5d"
+  },
+  "physics_commit": "5ae7311992f18c292663239b32dadcf8d74d4125",
+  "runs": {
+    "free-multipole": {
+      "cells": 13560,
+      "n_transitions": 127,
+      "statuses": {
+        "repeated_bursts": 9939,
+        "complete": 3621
+      },
+      "max_bosenova_ratio": 0.0,
+      "input_manifest_sha256": "0ef7178a74ab0bf4e1f217e52f322396aefd8a300e33339ed86063c8d0e753f3",
+      "executable_sha256": {
+        "peaks-repeated": "a9ad3d25e26fb305747f6dd616ae9f71a6080efcc0250e0c54e04e760bec3dd6"
+      },
+      "retried_cells": 0
+    },
+    "interacting-multipole": {
+      "cells": 3217,
+      "n_transitions": 127,
+      "statuses": {
+        "complete": 1391,
+        "repeated_bursts": 1344,
+        "resolved_oscillations": 95,
+        "wall_time_limit": 298,
+        "multilevel_rebounds": 58,
+        "stiff_progress_limit": 31
+      },
+      "max_bosenova_ratio": 0.117234,
+      "input_manifest_sha256": "0ef7178a74ab0bf4e1f217e52f322396aefd8a300e33339ed86063c8d0e753f3",
+      "executable_sha256": {
+        "peaks-interacting-oscillations": "e6367addb522a15c844b4f2f84ebd986d9da3ec665e4bfc0f7e05de7f4f7fbd2"
+      },
+      "retried_cells": 50
+    },
+    "free-all-leading": {
+      "cells": 13560,
+      "n_transitions": 267,
+      "statuses": {
+        "complete": 5621,
+        "resolved_oscillations": 748,
+        "repeated_bursts": 6267,
+        "wall_time_limit": 921,
+        "multilevel_rebounds": 2,
+        "sample_budget": 1
+      },
+      "max_bosenova_ratio": 0.0,
+      "input_manifest_sha256": "b15117e6eb478cbb0e972451f9e538aeaf29222e42b6bd60f39d3c43c507c2a0",
+      "executable_sha256": {
+        "peaks-oscillations": "9043b8b9777db3ef475f8d2d5f3d5d9f9aa33a19b84992c6ef52b7c03e2ec5ba"
+      },
+      "retried_cells": 0
+    },
+    "interacting-all-leading": {
+      "cells": 3217,
+      "n_transitions": 267,
+      "statuses": {
+        "complete": 1604,
+        "repeated_bursts": 1068,
+        "resolved_oscillations": 103,
+        "wall_time_limit": 350,
+        "multilevel_rebounds": 66,
+        "step_budget": 2,
+        "stiff_progress_limit": 24
+      },
+      "max_bosenova_ratio": 0.129348,
+      "input_manifest_sha256": "b15117e6eb478cbb0e972451f9e538aeaf29222e42b6bd60f39d3c43c507c2a0",
+      "executable_sha256": {
+        "peaks-interacting-oscillations": "e6367addb522a15c844b4f2f84ebd986d9da3ec665e4bfc0f7e05de7f4f7fbd2"
+      },
+      "retried_cells": 35
+    }
   }
 }

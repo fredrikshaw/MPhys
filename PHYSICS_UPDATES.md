@@ -37,6 +37,10 @@ The spin-dependent hyperfine term starts at order $\alpha^5$. There are no self-
 
 The native version-4 input stores leading Bohr coefficients plus a per-transition octupole fraction. The instantaneous frequency factors are applied analytically after interpolation, including near a zero of the splitting. Regenerate inputs and rebuild executables together. `--historical` on the input generator is for recovering the previous tables for archive analysis.
 
+## Integration check at the boundary of a scattering table
+
+The newly seeded daughter of a channel that abruptly becomes active can have a very large fractional growth rate while nearly empty. A test at $M_0=10^{-6}M_\odot$, $f_a=10^{16}$ GeV and $\alpha_0=0.71$ stalled near 14,385 years, at $\alpha=0.70799927$, the end of a tabulated grid. Reducing the solver tolerance or the order alone did not resolve the step. When a repeated failed step occurs, the code now limits the first local retry by $10^{-4}/\max_i|d\ln\epsilon_i/d\tau|$. This changes no populations and does not smooth or extrapolate the table. Two tolerance settings subsequently reached $10^9$ years.
+
 ## Future work
 
 A useful next test is to derive separate forward and reverse quantum terms for the remaining signed horizon channels and check the convergence of rare repopulation events.[^future]

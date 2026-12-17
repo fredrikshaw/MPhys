@@ -337,7 +337,18 @@ int solve(int argc,char**argv, Rates &r,int iAlpha, int exponent,int power,bool 
             CVodeGetLastStep(cv,&h);
             epoch=now;t=0;restarts++;
             CVodeReInit(cv,0,nv);setroots();CVodeSetStopTime(cv,target-epoch);
-            CVodeSetInitStep(cv,std::min({h>0?h*.1:1.,1.,(target-epoch)*.1}));
+            double start=std::min({h>0?h*.1:1.,1.,(target-epoch)*.1});
+            // An SI table may switch on next to the final representable
+            // mass step. A newly seeded, almost empty daughter can then
+            // have a huge logarithmic slope. Limit only the initial local
+            // step on a failed retry. The physical state is not changed.
+            if(code<0 && same>=1){
+                State slope;
+                r.eval(state.data(),slope.data());
+                for(int i=0;i<N;i++)if(std::isfinite(slope[i]) && slope[i]!=0.)
+                    start=std::min(start,1.e-4/std::abs(slope[i]));
+            }
+            CVodeSetInitStep(cv,start);
         }
         if(first_here) {
             write(now,state.data());

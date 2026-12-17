@@ -35,6 +35,16 @@ See the [rate derivation and sources](rates/gw/DERIVATION.md),
 
 ## Current detector reach
 
+The [reduced-level scans and comparisons](figures/reach/reduced_escape/README.md) use 20 levels for the free field and 29 for the interacting field. The native peak solvers retain the 32-level default. See the [scattering calculation](rates/self_interactions/escape_grid/README.md) and [reproduction guide](configs/reach/REDUCED.md) for the optional spin-dependent rates, numerical checks and run settings.
+
+Redraw the figures directly from the [saved reach tables](data/reference/reach/reduced_escape) after installing the project.
+
+```sh
+python scripts/figures/reach/plot_reduced_reach.py --tables data/reference/reach/reduced_escape --output runs/redraw-reduced --no-tex
+```
+
+## Full 32-level reference with the 211 correction
+
 The [211 correction, example histories and updated detector bands](figures/reach/curvature211/README.md) use the same 32 levels and the same fourth-order frequencies as the earlier calculation. [Reproduction instructions](configs/reach/CURVATURE211.md).
 
 ```sh

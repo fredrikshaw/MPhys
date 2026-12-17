@@ -1,0 +1,418 @@
+{
+  "initial_spin": 0.69,
+  "max_n": 8,
+  "signed_absorption": true,
+  "seed_axions": 1,
+  "bose_enhancement": true,
+  "spectrum_order": 4,
+  "self_energy": false,
+  "target_years": 1000000000,
+  "reference_distance_kpc": 1,
+  "SNR": 8,
+  "cap_years": 1,
+  "ring_up_veto": true,
+  "curvature_211": true,
+  "bundle_version": 5,
+  "reference_commit": "3b523b7d7e63b21b3636f125559a42bcec92d1d9",
+  "escape_grid_commit": "8135134db44657ed10911c399a56a4705d56e8f6",
+  "transition_model": "multipole",
+  "rates_updated": 4,
+  "runs": {
+    "free": {
+      "case": "free",
+      "curvature_211": true,
+      "bose_enhancement": true,
+      "spectrum_order": 4,
+      "transition_model": "multipole",
+      "n_transitions": 59,
+      "n_levels": 20,
+      "reduced": true,
+      "omitted": [
+        [
+          5,
+          1,
+          1
+        ],
+        [
+          6,
+          1,
+          1
+        ],
+        [
+          6,
+          3,
+          3
+        ],
+        [
+          7,
+          1,
+          1
+        ],
+        [
+          7,
+          3,
+          3
+        ],
+        [
+          8,
+          1,
+          1
+        ],
+        [
+          8,
+          2,
+          2
+        ],
+        [
+          8,
+          4,
+          4
+        ],
+        [
+          9,
+          8,
+          8
+        ],
+        [
+          11,
+          10,
+          10
+        ],
+        [
+          13,
+          12,
+          12
+        ],
+        [
+          15,
+          14,
+          14
+        ]
+      ],
+      "escape_sha256": null,
+      "stop_repeated": true,
+      "stop_oscillations": false,
+      "wall_seconds_override": 3.0,
+      "cells": 13560,
+      "grid": "free_restarts.csv",
+      "input_manifest_sha256": "0ef7178a74ab0bf4e1f217e52f322396aefd8a300e33339ed86063c8d0e753f3",
+      "executable_sha256": {
+        "peaks-repeated-reduced": "4ece467b6d3bae2a0d8d69802fa14536fac03c2743ea27d64339249a8c9353a1"
+      },
+      "statuses": {
+        "repeated_bursts": 9939,
+        "complete": 3621
+      },
+      "max_bosenova_ratio": 0.0
+    },
+    "reference": {
+      "case": "interacting",
+      "curvature_211": true,
+      "bose_enhancement": true,
+      "spectrum_order": 4,
+      "transition_model": "multipole",
+      "n_transitions": 127,
+      "stop_repeated": true,
+      "stop_oscillations": true,
+      "wall_seconds_override": null,
+      "cells": 3217,
+      "grid": "interacting.csv",
+      "input_manifest_sha256": "0ef7178a74ab0bf4e1f217e52f322396aefd8a300e33339ed86063c8d0e753f3",
+      "executable_sha256": {
+        "peaks-interacting-oscillations": "e6367addb522a15c844b4f2f84ebd986d9da3ec665e4bfc0f7e05de7f4f7fbd2"
+      },
+      "retried_cells": 50,
+      "replaced_cells": 50,
+      "retried": 101,
+      "replaced": 101,
+      "retry_build": {
+        "peaks-interacting-oscillations": "cf06a9c784b045973a40479d2806633fe4a9cfb7eafd762022e92b8d86f435c3"
+      },
+      "statuses": {
+        "complete": 1408,
+        "repeated_bursts": 1409,
+        "resolved_oscillations": 95,
+        "wall_time_limit": 210,
+        "multilevel_rebounds": 58,
+        "stiff_progress_limit": 33,
+        "step_budget": 4
+      },
+      "flag_counts": {
+        "sensitive": 0,
+        "broad": 0,
+        "stationary": 0,
+        "mixed_threshold": 0,
+        "closed": 0,
+        "outside": 0
+      },
+      "max_bosenova_ratio": 0.117234
+    },
+    "control": {
+      "case": "interacting",
+      "curvature_211": true,
+      "bose_enhancement": true,
+      "spectrum_order": 4,
+      "transition_model": "multipole",
+      "n_transitions": 100,
+      "n_levels": 29,
+      "reduced": true,
+      "omitted": [
+        [
+          6,
+          1,
+          1
+        ],
+        [
+          7,
+          1,
+          1
+        ],
+        [
+          8,
+          1,
+          1
+        ]
+      ],
+      "escape_sha256": null,
+      "stop_repeated": true,
+      "stop_oscillations": true,
+      "wall_seconds_override": null,
+      "cells": 3217,
+      "grid": "interacting.csv",
+      "input_manifest_sha256": "0ef7178a74ab0bf4e1f217e52f322396aefd8a300e33339ed86063c8d0e753f3",
+      "executable_sha256": {
+        "peaks-interacting-oscillations-reduced": "0052e39503a83129c7be8fd71d28170f453f88cec027a2f68a528854cf9d7069"
+      },
+      "retried": 35,
+      "replaced": 35,
+      "retry_build": {
+        "peaks-interacting-oscillations-reduced": "e4e55159fd5676765282114c857f91d3150011991b17ca682abb1f9b2a37fe22"
+      },
+      "statuses": {
+        "complete": 1409,
+        "repeated_bursts": 1411,
+        "resolved_oscillations": 95,
+        "wall_time_limit": 197,
+        "step_budget": 17,
+        "stiff_progress_limit": 34,
+        "multilevel_rebounds": 54
+      },
+      "flag_counts": {
+        "sensitive": 0,
+        "broad": 0,
+        "stationary": 0,
+        "mixed_threshold": 0,
+        "closed": 0,
+        "outside": 0
+      },
+      "max_bosenova_ratio": 0.117234
+    },
+    "matched": {
+      "case": "interacting",
+      "curvature_211": true,
+      "bose_enhancement": true,
+      "spectrum_order": 4,
+      "transition_model": "multipole",
+      "n_transitions": 100,
+      "n_levels": 29,
+      "reduced": true,
+      "omitted": [
+        [
+          6,
+          1,
+          1
+        ],
+        [
+          7,
+          1,
+          1
+        ],
+        [
+          8,
+          1,
+          1
+        ]
+      ],
+      "escape_fallback": "stationary",
+      "escape_sha256": "906a393fcc7a772dd857ef30551741241eb8c772cb8d13091aaef9d1dcf527f0",
+      "stop_repeated": true,
+      "stop_oscillations": true,
+      "wall_seconds_override": null,
+      "cells": 3217,
+      "grid": "interacting.csv",
+      "input_manifest_sha256": "0ef7178a74ab0bf4e1f217e52f322396aefd8a300e33339ed86063c8d0e753f3",
+      "executable_sha256": {
+        "peaks-interacting-oscillations-reduced": "e4e55159fd5676765282114c857f91d3150011991b17ca682abb1f9b2a37fe22"
+      },
+      "retried": 66,
+      "replaced": 66,
+      "retry_build": {
+        "peaks-interacting-oscillations-reduced": "e4e55159fd5676765282114c857f91d3150011991b17ca682abb1f9b2a37fe22"
+      },
+      "statuses": {
+        "complete": 1410,
+        "repeated_bursts": 1483,
+        "wall_time_limit": 204,
+        "resolved_oscillations": 77,
+        "stiff_progress_limit": 27,
+        "multilevel_rebounds": 15,
+        "step_budget": 1
+      },
+      "flag_counts": {
+        "sensitive": 498,
+        "broad": 988,
+        "stationary": 65,
+        "mixed_threshold": 35,
+        "closed": 476,
+        "outside": 0
+      },
+      "max_bosenova_ratio": 0.117234
+    },
+    "interacting": {
+      "case": "interacting",
+      "curvature_211": true,
+      "bose_enhancement": true,
+      "spectrum_order": 4,
+      "transition_model": "multipole",
+      "n_transitions": 100,
+      "n_levels": 29,
+      "reduced": true,
+      "omitted": [
+        [
+          6,
+          1,
+          1
+        ],
+        [
+          7,
+          1,
+          1
+        ],
+        [
+          8,
+          1,
+          1
+        ]
+      ],
+      "escape_fallback": "stationary",
+      "escape_sha256": "906a393fcc7a772dd857ef30551741241eb8c772cb8d13091aaef9d1dcf527f0",
+      "stop_repeated": true,
+      "stop_oscillations": true,
+      "wall_seconds_override": null,
+      "cells": 54240,
+      "grid": "all_pairs",
+      "input_manifest_sha256": "0ef7178a74ab0bf4e1f217e52f322396aefd8a300e33339ed86063c8d0e753f3",
+      "executable_sha256": {
+        "peaks-interacting-oscillations-reduced": "e4e55159fd5676765282114c857f91d3150011991b17ca682abb1f9b2a37fe22"
+      },
+      "retried": 78,
+      "replaced": 78,
+      "retry_build": {
+        "peaks-interacting-oscillations-reduced": "e4e55159fd5676765282114c857f91d3150011991b17ca682abb1f9b2a37fe22"
+      },
+      "numerical_retries": 9,
+      "recovered_steps": 9,
+      "statuses": {
+        "complete": 24616,
+        "repeated_bursts": 24094,
+        "wall_time_limit": 3104,
+        "resolved_oscillations": 1148,
+        "stiff_progress_limit": 937,
+        "multilevel_rebounds": 340,
+        "step_budget": 1
+      },
+      "flag_counts": {
+        "sensitive": 8948,
+        "broad": 33394,
+        "stationary": 2331,
+        "mixed_threshold": 1665,
+        "closed": 17248,
+        "outside": 0
+      },
+      "max_bosenova_ratio": 0.117256
+    }
+  },
+  "sha256": {
+    "configs/reach/interacting.csv": "635b4153786ddac884bb76c6d0aec8159a8f5c936a9e123ae4470a08d20ea497",
+    "data/reference/reach/pbhbounds_remnant_event_radius.csv": "8a14856d4a1bd1f491f4d4f0b272062e92368801c0acee095bf5d6993dab3aed",
+    "data/reference/reach/reduced_escape/checks/boundary/peak_check.csv": "4d5e2a05a809675513017d5506f21a3bcc7951aa87a68e0dae86c8785d7d5405",
+    "data/reference/reach/reduced_escape/checks/control_at_winners/comparisons.csv": "8d87f7555fe8cb7914dcdcb983d1f8f3e83f010540d2f0dc4cd973ea40f7997b",
+    "data/reference/reach/reduced_escape/checks/full_basis_dense/comparisons.csv": "f5be93dca57dac4ada84bdec6bf7b44f4cf3ef89ca25a9a50bc431d6fe9ce344",
+    "data/reference/reach/reduced_escape/checks/full_basis_matched/comparisons.csv": "f8162a4bb671e19f3d86e9762e3f62501b419525198b6e146c63762b71283d37",
+    "data/reference/reach/reduced_escape/checks/validation/diagnostics.csv": "73dbe31bc5d0fece900a6b107e018ec36e749e726b98cd0febf6e0fa5b5e49ab",
+    "data/reference/reach/reduced_escape/complete/band_edges.csv": "a3378af2bc2f0a9b426d4cb40ae63d6fef295f14f6e2c2846ad123601ca1bc31",
+    "data/reference/reach/reduced_escape/complete/best_reach_by_mass.csv": "e8f4f6d393d23aac8bdaa7a36e15567c04cd8dae4be72e5529fe12a409b43e5b",
+    "data/reference/reach/reduced_escape/complete/edge_sources.csv": "6f7c103de4dcc75fa8c9fcb7d0c00b890ff698c43530c5531422cbc6b4da27b2",
+    "data/reference/reach/reduced_escape/control/band_edges.csv": "0b934e3061df83a6dfefb448a9b7dcf2de5c44fa038217c0f9c832a36b3d99f6",
+    "data/reference/reach/reduced_escape/control/best_reach_by_mass.csv": "5be70a97a42f33057818b741b2bb1f4e516fc728ce2a688e8c7cfb2cc5fc2e32",
+    "data/reference/reach/reduced_escape/control/coverage.csv": "eccd745de193f8a221f8cf4c4913f101db6b3a8bbf6c616d4b913d26bcfb29c0",
+    "data/reference/reach/reduced_escape/control/coverage.json": "bf747243b05f5d27ccc16b42d28f72cd2aab29a514f3f23ea2a46dba5be0aa41",
+    "data/reference/reach/reduced_escape/control/edge_sources.csv": "e605233fcb7db860f4258c10bf99f4bc0c211d973fe51e4246f4f041d892ee6e",
+    "data/reference/reach/reduced_escape/free/band_edges.csv": "99352adb7ed54c10b2cc0739338ee7f8db256f69a8de674a7b230d03e3b5108f",
+    "data/reference/reach/reduced_escape/free/best_reach_by_mass.csv": "03c77a8a1796bec1fda89b6811ed890a8623068551cdbcea4718af754157b709",
+    "data/reference/reach/reduced_escape/free/complete/band_edges.csv": "d4de7e3a30d3076859fedf4bc7d05e2d2b99c46a358981bdcf6731bb846cb50b",
+    "data/reference/reach/reduced_escape/free/complete/best_reach_by_mass.csv": "9da68a6cd9672efd610ef4e53f52c56d96865ed0c04f4019ee307b599e763a39",
+    "data/reference/reach/reduced_escape/free/complete/edge_sources.csv": "8143c736d26e25b70826722abb9fd819467e76a6bc6e60260f6f41c425a7843d",
+    "data/reference/reach/reduced_escape/free/coverage.csv": "20522aff8243bce564ff8504de9125daf75b759dbb1ea311c1769f09e867cce9",
+    "data/reference/reach/reduced_escape/free/coverage.json": "2e4428beebdf51e8049507c1b3383aadad4e8eb420cf5a28e5bc5b5684675357",
+    "data/reference/reach/reduced_escape/free/edge_sources.csv": "5da81142376b212c6b7df86472f1b949e5ea932ce23f25d800bbb73f95d6f85d",
+    "data/reference/reach/reduced_escape/interacting/band_edges.csv": "056e90c677182457abe03516762420f9918d6283db74b77a6858ba2345f8943d",
+    "data/reference/reach/reduced_escape/interacting/best_reach_by_mass.csv": "f0b756dd2916037ff5525c728650e14ed9e29cc29d07220eb33051a40c9caef7",
+    "data/reference/reach/reduced_escape/interacting/coverage.csv": "c0dbd80c18937b6304c8972ca6285dfcbe64a1bacaa238b94bbcbdc20f3089f1",
+    "data/reference/reach/reduced_escape/interacting/coverage.json": "a0edba6fad5fcc0c58b500888d4ba338782b39b05ff910930ad4fe909ecb4890",
+    "data/reference/reach/reduced_escape/interacting/edge_sources.csv": "ee689c23439d05e45561b6854afdf44b10010b252aa3704093b4af3a4fb87d78",
+    "data/reference/reach/reduced_escape/matched/band_edges.csv": "265ff480b2cecb4059a423040ce66e85bf928445ece0b983fcb12c39bbffd929",
+    "data/reference/reach/reduced_escape/matched/best_reach_by_mass.csv": "548072065e73ddd226ce48b62ceed0ad2cea0f9509aacc99a3d081392393a97b",
+    "data/reference/reach/reduced_escape/matched/coverage.csv": "acfe344af78ef5aeffdeaf2ff25f2211a56b14190bac9d4ad4848d8c8f4df081",
+    "data/reference/reach/reduced_escape/matched/coverage.json": "74dab0659513bc2f415cae42648a4af95accc59c074f947d15781385ebd36715",
+    "data/reference/reach/reduced_escape/matched/edge_sources.csv": "4658a70cb20f433bfeaae30bd1d31a81618a5f1acf613c437e7f63b85da78546",
+    "data/reference/reach/reduced_escape/no_fallback/band_edges.csv": "a59ebfc7d6999cbcad967e7d705190ceac593d68b7268e3ebad6f3f1e50021e7",
+    "data/reference/reach/reduced_escape/no_fallback/best_reach_by_mass.csv": "f0b756dd2916037ff5525c728650e14ed9e29cc29d07220eb33051a40c9caef7",
+    "data/reference/reach/reduced_escape/no_fallback/edge_sources.csv": "f4e63332982ef8d124068b5d81b2f0d1f70b6c0c73a1fadfd3d50df0e048baab",
+    "data/reference/reach/reduced_escape/paired_new/band_edges.csv": "90ff97e0970a09b0ce714d2b0f153348816d6d5f30e809f6c3ff1097f9103d26",
+    "data/reference/reach/reduced_escape/paired_new/best_reach_by_mass.csv": "e4159fee0a901771c6b4ebc8d5f8b5a824ff9ecf6c81b821ccd4515b9d9a141c",
+    "data/reference/reach/reduced_escape/paired_new/edge_sources.csv": "d17f394ef1fa86dd904e7a9fe807e48ba17c7ab2d678ee6044546e4e4dffe357",
+    "data/reference/reach/reduced_escape/paired_old/band_edges.csv": "df88129acc4b5059b802c09acc5c2febfc09fc92309f2db1370221e6687c7202",
+    "data/reference/reach/reduced_escape/paired_old/best_reach_by_mass.csv": "b8d362ca0d23804e82a116e142bfb4b4f4caf82268126ae2e0eec40829b74e87",
+    "data/reference/reach/reduced_escape/paired_old/edge_sources.csv": "018c573da24b425a5ac5637f0c7b358b4d07a54b00cf7aef28168bdfe4b3723d",
+    "data/reference/reach/reduced_escape/reference/band_edges.csv": "e8c390a1e48b3899a89ac0e766ae07492a03510265e94b215b6b0d2bd270ed0f",
+    "data/reference/reach/reduced_escape/reference/best_reach_by_mass.csv": "78d056d89defbd8eb5859934403c95cc2648ffbc3dd3d5a2530c190a6521493d",
+    "data/reference/reach/reduced_escape/reference/coverage.csv": "7eee7c9eb9001077aacd69d373490e12bf557ec3a70c018276e519d21d38d809",
+    "data/reference/reach/reduced_escape/reference/coverage.json": "b54672089ba26dabf20a60ff52fd01aa635e40c463edf7186c219590e3bf406a",
+    "data/reference/reach/reduced_escape/reference/edge_sources.csv": "0fab67f8872958d43c6c31faf15aedc5eb7392700564b649df2243ab26066621",
+    "data/reference/reach/reduced_escape/screened/band_edges.csv": "af61f77735f9f17bad1a2a27adda2f44ab8414b872dab794c553a426fe7fa008",
+    "data/reference/reach/reduced_escape/screened/best_reach_by_mass.csv": "3af6873e11df548481293ce3d2eee59d215cad40b75cf509cc4fae90d6188b6f",
+    "data/reference/reach/reduced_escape/screened/edge_sources.csv": "2922ff8284500e925a8f72a61044859972351954faed7eb91b8663b3bf7b7a51",
+    "figures/reach/curvature211/feedback.csv": "6cefb74b3e32a8de814f50c1e82675920a935b865a319e6199538d9086adde5d",
+    "figures/reach/curvature211/free-all-leading/annihilation_211.csv": "a93090071c139140c7e415bab2865d743a199e288d7941db506968109a1e78e2",
+    "figures/reach/curvature211/free-multipole/annihilation_211.csv": "4ffe9e6d03404d9bce51aa23f40e70416a62f79f5031a785914c95c0c500798d",
+    "figures/reach/curvature211/interacting-all-leading/annihilation_211.csv": "7c77b003d709617f8959fdeff2d71ce6629676f5fef18ac398138f52b26ef5dd",
+    "figures/reach/curvature211/interacting-multipole/annihilation_211.csv": "3b01fdbd48042596cf934f25156fc4aef7b6c1ff41c416f7db4fdca9dd2d5029",
+    "figures/reach/curvature211/scan_summary.csv": "4571182fcd6c0be1cf871b16c5d22d26dd60dae857b4adcca1a8cbfc78f682d6",
+    "native/common/burst_monitor.hpp": "a46119f1b9056ed78191a618d41390ba69f4db722de1ae9969c716c875faa0d3",
+    "native/common/peaks.hpp": "da0296a9b5771d5ed4e370346a975774f7a8ed2a6b44933fedb09506a9c3481a",
+    "native/common/reach_basis.hpp": "87f3a7e63edc33c72d6606b4ec93b6557cbab4c8489084aa73e585747452e61e",
+    "native/common/spectrum.hpp": "03c2ae2e8b35f041f03fbefbcb15cf57c009e4cbfebe51f772885d96b1f9f6cc",
+    "native/common/transitions.hpp": "178088e20369cd8ab33f42c48783e0bfcd9472dc4acda911e0006d43a3ba434d",
+    "native/free/peaks.cpp": "434b799126941b6edb967e6d69e752471550569528502ffa601f042108ae6209",
+    "native/free/solver.cpp": "ae24bf12a0446b7e801157b724269820f945d21fa728a376d881a8474bece16f",
+    "native/interacting/escape_grid.hpp": "38a18757601594e11fac9e8a18516dacefbaa0cde7609e0d61ef090f48d2b45d",
+    "native/interacting/peaks.cpp": "0980fd396155e417ec2c2115ec2c32a6ab297941824063b381d5204d7a724e8d",
+    "native/interacting/solver.cpp": "b37ce60ba002a0ffa59a721ce61f6157e6c78611d700227b52e77969c256d43e",
+    "rates/native/generate_inputs.py": "b9882da66807b8dc6cae8e1f525619eb1a32159eed7967cec5378541cc60c350",
+    "rates_data/gw/transitions_n8.csv": "d4722140336f115306ccb8d6eaabc8c8b19dbec366676dffd29810e5579f665d",
+    "rates_data/self_interactions/channels_nmax_8.json": "8b7c434c8ba2a6feaa8501b65fc856a8ff10af794dfc926c950976627b648032",
+    "rates_data/self_interactions/escape_grid/extended.csv": "906a393fcc7a772dd857ef30551741241eb8c772cb8d13091aaef9d1dcf527f0",
+    "rates_data/self_interactions/provenance.json": "0e1edffa9c6cf9a9be22b67ab132952ddc21846df6d07eb8f29cfb0c96c103bc",
+    "scripts/figures/reach/plot_reduced_reach.py": "ad39d9a21bf1098e04e009f36d9c98a8309b60e6ed0557de0f26f67025f3e68c",
+    "scripts/reach/retry_reduced.py": "8505d7d81de5e731e0f27f8bdb7ec81740f4c62eecdd6be0ac99dded443c1e91",
+    "scripts/reach/summarise_physics_update.py": "da5508e55994ac123a032c14ede1a40f801bf26b4d6e807ad764b68b4d195f47",
+    "scripts/reach/summarise_reduced.py": "e9904ef3dd673022473007fd1c5d7a83981558a6c8fc81b0711bbab5cbcaf5ee",
+    "scripts/sweeps/reach_grid.py": "1af95d33a679e7d16298a4bb919aad58dd4b22edb7a2dbbac7adc0b0c743b706",
+    "src/pbh_sr/detectors/channel_reach.py": "624b09e66b9cdfae45418bf84f895e8a814a205bb3e8dfbf30c220c5d48b8c90",
+    "src/pbh_sr/rates/ConvertedFunctions.py": "ce889535bd2656cfc3d2467a53f0b3e429fe0599356f40a738c9ac98541e688a",
+    "src/pbh_sr/rates/ParamCalculator.py": "6f617d09228afd3d9fcc36f88a8ba9678e6f8eb387641ca99e7ee1fbfc0ee838",
+    "src/pbh_sr/rates/multipoles.py": "bb05368089ded28ba355a18bcefafc57a2f57892cbe56e10bb22475cd8de3b04",
+    "src/pbh_sr/rates/spectrum.py": "9ac3025c661a054cc843e8ffc3563e48b6050660d5abde0e2fb782bb6282c9b5"
+  }
+}

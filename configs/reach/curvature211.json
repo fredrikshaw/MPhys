@@ -30,11 +30,8 @@
     "native/common/transitions.hpp": "178088e20369cd8ab33f42c48783e0bfcd9472dc4acda911e0006d43a3ba434d",
     "native/common/burst_monitor.hpp": "a46119f1b9056ed78191a618d41390ba69f4db722de1ae9969c716c875faa0d3",
     "rates/native/generate_inputs.py": "b9882da66807b8dc6cae8e1f525619eb1a32159eed7967cec5378541cc60c350",
-    "native/free/peaks.cpp": "9d544db2570e1a6631b9ee7d727b854303b999833ef1609c25cbba669f6724e1",
-    "native/interacting/peaks.cpp": "bdfbaf1a7eeb2e405f365588690666de5035e429c587728fc5404592382723c3",
     "src/pbh_sr/rates/ParamCalculator.py": "6f617d09228afd3d9fcc36f88a8ba9678e6f8eb387641ca99e7ee1fbfc0ee838",
     "src/pbh_sr/rates/ConvertedFunctions.py": "ce889535bd2656cfc3d2467a53f0b3e429fe0599356f40a738c9ac98541e688a",
-    "scripts/sweeps/reach_grid.py": "7a05889fa777d06f324ca56d36f7e670ba546b7c5ccbfcad9cbcb249e22b5b5e",
     "scripts/reach/summarise_physics_update.py": "da5508e55994ac123a032c14ede1a40f801bf26b4d6e807ad764b68b4d195f47",
     "src/pbh_sr/detectors/channel_reach.py": "624b09e66b9cdfae45418bf84f895e8a814a205bb3e8dfbf30c220c5d48b8c90",
     "native/free/solver.cpp": "ae24bf12a0446b7e801157b724269820f945d21fa728a376d881a8474bece16f",
@@ -155,5 +152,11 @@
       },
       "retried_cells": 35
     }
+  },
+  "solver_commit": "5ae7311992f18c292663239b32dadcf8d74d4125",
+  "archived_source_sha256": {
+    "native/free/peaks.cpp": "9d544db2570e1a6631b9ee7d727b854303b999833ef1609c25cbba669f6724e1",
+    "native/interacting/peaks.cpp": "bdfbaf1a7eeb2e405f365588690666de5035e429c587728fc5404592382723c3",
+    "scripts/sweeps/reach_grid.py": "7a05889fa777d06f324ca56d36f7e670ba546b7c5ccbfcad9cbcb249e22b5b5e"
   }
 }

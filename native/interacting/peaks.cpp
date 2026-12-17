@@ -14,8 +14,7 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
-#include "../common/transitions.hpp"
-#include "../common/spectrum.hpp"
+#include "../common/reach_basis.hpp"
 #include <cvode/cvode.h>
 #include <cvode/cvode_ls.h>
 #include <nvector/nvector_serial.h>
@@ -23,13 +22,17 @@
 #include <sunlinsol/sunlinsol_dense.h>
 
 namespace fs = std::filesystem;
-constexpr int N=32, K=N+2;
+constexpr int N=reach_levels(true), K=N+2;
 constexpr double floor_log=-345.38776394910684, spin0=.69;
 constexpr double mass_unit=1.989e30/2.176e-8;
 using State=std::array<double,K>;
 using Matrix=std::array<double,K*K>;
 using Row=std::array<double,K+1>;
+#include "escape_grid.hpp"
+static EscapeGrid escape_grid;
+static std::ofstream grid_log;
 struct Channel {
+    int escape=-1;
     int i,j,k,horizon,mout;
     std::vector<double> x, value, slope;
     double base, power;
@@ -52,27 +55,38 @@ struct Rates : ScalarSpectrum<N> {
         // V5 carries the Schwarzschild 211 loss in the fit. Both formats
         // use the same fourth-order divisor correction in spectrum.hpp.
         curvature_211 = order==5.;
-        for(int i=0;i<2+N;i++)in>>ignore;
+        for(int i=0;i<2+table_levels;i++)in>>ignore;
         int count,nc;
         in>>count>>nt>>nc>>degree>>qlo>>qhi;
-        if(!in||count!=N||nc!=2934||qlo>=1||qhi<1)throw std::runtime_error("invalid rate table");
+        if(!in||count!=table_levels||nc!=2934||qlo>=1||qhi<1)throw std::runtime_error("invalid rate table");
         seed=-2*std::log(mass*mass_unit);
         unit=mass*mass_unit*5.391e-44/(alpha*3.156e7);
+        const LevelMap remap=read_basis<true>(in,*this);
         for(int i=0;i<N;i++) {
-            in>>n[i]>>l[i]>>m[i]>>sr_c[i];
             bounds[i]=std::log(1024*M_PI*std::pow(fa/1.22e19,2)*std::pow(n[i]/2.,4)/(9*std::pow(alpha0,3)));
             limit[i]=std::log(spin0/m[i]);
         }
-        read_gw_table(in, n, nt, degree, pairs, polys);
-        read_spectrum(in,pairs);
-        channels.resize(nc);
-        for(auto& c:channels){
+        channels.reserve(nc);
+        auto code=[&](int i){return n[i]*100+l[i]*10+m[i];};
+        std::array<int,4> found{};
+        for(int record=0;record<nc;record++){
+            Channel c{};
             int w;in>>c.i>>c.j>>c.k>>c.horizon>>w;
             if(!in || w<2)throw std::runtime_error("invalid channel record");
-            c.mout=m[c.i]+m[c.j]-m[c.k]; c.x.resize(w);c.value.resize(w);c.slope.resize(w);
+            c.x.resize(w);c.value.resize(w);c.slope.resize(w);
             for(int j=0;j<w;j++)in>>c.x[j]>>c.value[j]>>c.slope[j];
+            c.i=remap.at(c.i); c.j=remap.at(c.j); c.k=remap.at(c.k);
+            if(c.i<0 || c.j<0 || c.k<0) continue;
+            c.mout=m[c.i]+m[c.j]-m[c.k];
+            if(escape_grid.enabled && !c.horizon) {
+                c.escape=EscapeGrid::process(code(c.i),code(c.j),code(c.k));
+                if(c.escape>=0) ++found[c.escape];
+            }
+            channels.push_back(std::move(c));
         }
         if(!in)throw std::runtime_error("incomplete rate table");
+        if(escape_grid.enabled && found!=std::array<int,4>{1,1,1,1})
+            throw std::runtime_error("Missing or duplicate escape channel");
         if(std::isinf(fa)) channels.clear();
     }
     void setup(double q) {
@@ -81,6 +95,7 @@ struct Rates : ScalarSpectrum<N> {
         double x=std::log(alpha0*q),shift=4*std::log(1.22e19/fa)-4*std::log(q);
         active.clear();
         for(auto& c:channels){
+            if(c.escape>=0){c.base=1.; c.power=0.; active.push_back(&c); continue;}
             if(x>c.x.back()){c.base=0;c.power=0;blo=std::max(blo,std::exp(c.x.back())/alpha0);continue;}
             auto k=std::clamp(int(std::upper_bound(c.x.begin(),c.x.end(),x)-c.x.begin())-1,0,int(c.x.size())-2);
             if(k>0)blo=std::max(blo,std::exp(c.x[k])/alpha0);
@@ -127,6 +142,7 @@ struct Rates : ScalarSpectrum<N> {
             const auto& c=*ptr;
             int i=c.i,j=c.j,k=c.k;
             double x=c.power*logq,C=c.base*(std::abs(x)<1e-4?1+x*(1+x*(.5+x/6)):std::exp(x));
+            if(c.escape>=0) C=escape_grid.sample(a,al,c.escape).value*std::pow(1.22e19/fa/q,4);
             if(c.horizon){
                 C*=hrad;
                 if(c.mout)C*=al*((E[i]+E[j]-E[k])-c.mout*v);
@@ -281,7 +297,9 @@ int solve(int argc,char**argv, Rates &r,int iAlpha, int exponent,int power,bool 
         }
     };
     unsigned same=0;double failed=-1;
+    unsigned flags=escape_grid.check(spin0,alpha);
     while(epoch+t<target && !interrupted){
+        if(!escape_grid.allowed(flags)){reason="rate_unavailable";break;}
         double prev=epoch+t;
         // Before the first accepted step in a segment CVODE may use
         // yout as scratch on a failed Newton iteration. Never pass those
@@ -300,6 +318,8 @@ int solve(int argc,char**argv, Rates &r,int iAlpha, int exponent,int power,bool 
         } else {
             steps++;
             if(!std::all_of(state.begin(),state.end(),[](double x){return std::isfinite(x);}) || state[N]<r.qlo || state[N]>1+1e-7 || r.spin(state.data())>spin0+1e-6){reason="outside_physical_bounds";break;}
+            flags|=escape_grid.check(r.spin(state.data()),alpha*state[N]);
+            if(!escape_grid.allowed(flags)){reason="rate_unavailable";break;}
             emit_step(prev,now);
             for(int i=0;i<N;i++)last_ratio=std::max(last_ratio,std::exp(state[i]-r.bounds[i]));
             if(now>=target||code==CV_TSTOP_RETURN){write(now,state.data());reason="complete";break;}
@@ -383,9 +403,10 @@ int solve(int argc,char**argv, Rates &r,int iAlpha, int exponent,int power,bool 
         }
     }
     if(interrupted)reason="interrupted";
-    if(reason!="outside_physical_bounds")write(epoch+t,state.data());
+    if(reason!="outside_physical_bounds" && reason!="rate_unavailable")write(epoch+t,state.data());
     status();
     CVodeFree(&cv);SUNLinSolFree(linear);SUNMatDestroy(matrix);N_VDestroy(nv);N_VDestroy(tol);N_VDestroy(interp);
+    if(escape_grid.enabled) grid_log<<exponent<<" "<<iAlpha<<" "<<power<<" "<<flags<<std::endl;
     emit(r,mass,iAlpha,std::to_string(exponent),power,reason,last_ratio,full);
     std::cout<<exponent<<" "<<iAlpha<<" "<<power<<" "<<reason<<" "<<last_time*r.unit<<" "<<samples<<" "<<last_ratio<<std::endl;
     return 0;
@@ -394,6 +415,12 @@ int main(int argc,char**argv){
     try {
         if(argc<2 || argc>4)throw std::runtime_error("usage: peaks OUTPUT.csv [rtol atol] < jobs");
         report_file.exceptions(std::ios::failbit | std::ios::badbit);
+        const auto *policy=std::getenv("PBH_ESCAPE_FALLBACK");
+        escape_grid.load(std::getenv("PBH_ESCAPE_GRID"),policy && std::string(policy)=="stationary");
+        if(escape_grid.enabled) {
+            grid_log.exceptions(std::ios::failbit | std::ios::badbit);
+            grid_log.open(std::string(argv[1])+".flags");
+        }
         report_file.open(argv[1]);
         report_file<<std::setprecision(17);
         report_file<<"fa,ia,k,channel,h,f,width,peak,lc,rc,last,count,status,end\n";

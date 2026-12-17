@@ -9,6 +9,7 @@ import csv
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import subprocess
 
@@ -31,6 +32,34 @@ def grid(config):
     else:
         for r in rows:
             yield ("interacting", int(r["ia"]), int(r["fa"]), int(r["k"]), float(r["seconds"]))
+
+
+def cartesian_grid(jobs, *, extra_only=False):
+    """Keep the historical jobs and budgets as a prefix, then add missing triples."""
+    seen = {job[1:4] for job in jobs}
+    # Interleave small and large alpha so stiff cells are spread across workers.
+    order = [ia for i in range(1, 61) for ia in (i, 121-i)]
+    extra = [("interacting", ia, fa, k, 3.) for ia in order
+             for fa in range(13, 17) for k in range(-112, 1) if (ia, fa, k) not in seen]
+    if len(extra) + len(jobs) != 54240:
+        raise ValueError("Duplicate or out-of-range interacting cells")
+    return extra if extra_only else jobs + extra
+
+
+def project_levels(levels, case, reduced):
+    """Report and check the native basis selected by the executable."""
+    levels = [tuple(level) for level in levels]
+    omit = set()
+    if reduced:
+        omit.update({(6, 1, 1), (7, 1, 1), (8, 1, 1)})
+        if case == "free":
+            omit.update({(5, 1, 1), (8, 2, 2), (6, 3, 3), (7, 3, 3), (8, 4, 4)})
+            omit.update(level for level in levels if level[0] > 8)
+    keep = {i for i, level in enumerate(levels) if level not in omit}
+    expected = (20 if case == "free" else 29) if reduced else 32
+    if len(keep) != expected or len(set(levels)) != 32:
+        raise ValueError("Unexpected native level list")
+    return keep, omit
 
 
 def neighbour_grid(jobs, tables):
@@ -59,12 +88,14 @@ def neighbour_grid(jobs, tables):
 
 
 def run_worker(task):
-    solver, inputs, stem, cells = task
+    solver, inputs, stem, cells, env = task
     jobs = "".join(f"{ia} {fa} {k} 1 {seconds}\n" for ia, fa, k, seconds in cells)
     stem.with_suffix(".jobs").write_text(jobs)
     with stem.with_suffix(".log").open("w") as log:
         subprocess.run([solver, stem.with_suffix(".csv")], cwd=inputs, text=True,
-                       input=jobs, stdout=log, check=True)
+                       input=jobs, stdout=log, check=True, env=env)
+    if "PBH_ESCAPE_GRID" in env and not stem.with_suffix(".csv.flags").is_file():
+        raise RuntimeError("Rebuild the interacting solver with escape grid support")
     statuses = [line.split() for line in stem.with_suffix(".log").read_text().splitlines()]
     if [(int(a), int(f), int(k)) for f, a, k, *_ in statuses] != [job[:3] for job in cells]:
         raise RuntimeError(f"Incomplete or unordered native output in {stem}.log")
@@ -86,7 +117,22 @@ def main():
     parser.add_argument("--seconds", type=float, help="Override the wall time in seconds per cell")
     parser.add_argument("--neighbour-of", type=Path, nargs="+", metavar="BEST_CSV",
                         help="Only test unsampled neighbours of winners from these interacting grids")
+    parser.add_argument("--reduced", action="store_true", help="Use the compiled 20-level free or 29-level interacting model")
+    parser.add_argument("--escape-grid", type=Path, nargs="?",
+                        const=RATES_DATA / "self_interactions" / "escape_grid" / "extended.csv",
+                        help="Use four spin-dependent SI escape coefficients from escape.csv")
+    parser.add_argument("--escape-fallback",choices=("stop","stationary"),default="stop",
+                        help="How to handle unavailable complex-frequency escape rates")
+    parser.add_argument("--all-pairs", action="store_true", help="Run 120 alpha values and all four decay constants at each mass")
+    parser.add_argument("--extra-only", action="store_true", help="Complement the historical interacting grid to the complete Cartesian grid")
     args = parser.parse_args()
+    if args.escape_fallback == "stationary" and not args.escape_grid:
+        parser.error("--escape-fallback stationary requires --escape-grid")
+    if args.case != "interacting" and (args.escape_grid or args.all_pairs or args.extra_only):
+        parser.error("The escape table and decay-constant grid apply only to the interacting case")
+    if (args.extra_only and args.all_pairs) or ((args.extra_only or args.all_pairs) and args.neighbour_of):
+        parser.error("Choose one grid")
+
     if args.stop_oscillations and not args.stop_repeated:
         parser.error("--stop-oscillations also requires --stop-repeated")
     if args.seconds is not None and not 0 < args.seconds < float("inf"):
@@ -103,6 +149,8 @@ def main():
         jobs = neighbour_grid(jobs, args.neighbour_of)
         if not jobs:
             parser.error("All neighbouring points already belong to the comparison grid")
+    if args.all_pairs or args.extra_only:
+        jobs = cartesian_grid(jobs, extra_only=args.extra_only)
     jobs = jobs[:args.limit]
     if args.stop_repeated:
         binary = "oscillations" if args.stop_oscillations else "repeated"
@@ -124,20 +172,30 @@ def main():
                 or hashlib.sha256((inputs / name).read_bytes()).hexdigest() != files[ia-1]["input_sha256"]):
             parser.error(f"Check {name} or regenerate the inputs with --reach-grid")
     output = (args.output or RUNS_DIR / "reach_peaks" / args.case).resolve()
+    keep, omit = project_levels(manifest["levels"], args.case, args.reduced)
+    env = os.environ.copy()
+    env["PBH_EXPECT_LEVELS"] = str(len(keep))
+    env.pop("PBH_ESCAPE_GRID", None)
+    env["PBH_ESCAPE_FALLBACK"] = args.escape_fallback
+    if args.escape_grid:
+        env["PBH_ESCAPE_GRID"] = str(args.escape_grid.resolve(strict=True))
     tasks = []
     for method in sorted({job[0] for job in jobs}):
-        solver = (args.bin_dir / ("peaks-" + method)).resolve()
+        solver = (args.bin_dir / ("peaks-" + method + ("-reduced" if args.reduced else ""))).resolve()
         if not solver.is_file():
             parser.error(f"Compile {solver} as described in native/README.md")
         subset = [job[1:] for job in jobs if job[0] == method]
         for i in range(min(args.workers, len(subset))):
-            tasks.append((solver, inputs, output / f"{method}_{i:03}", subset[i::args.workers]))
+            tasks.append((solver, inputs, output / f"{method}_{i:03}", subset[i::args.workers], env))
     output.mkdir(parents=True, exist_ok=False)
     settings = dict(case=args.case, curvature_211=bool(manifest.get("curvature_211",False)), bose_enhancement=True, spectrum_order=4, transition_model=manifest.get("transition_model", "legacy"),
-                    n_transitions=len(manifest["transition_pairs"]),
+                    n_transitions=sum(i in keep and j in keep for i,j in manifest["transition_pairs"]),
+                    n_levels=len(keep), reduced=args.reduced, omitted=sorted(omit),
+                    escape_fallback=args.escape_fallback if args.escape_grid else None,
+                    escape_sha256=hashlib.sha256(args.escape_grid.read_bytes()).hexdigest() if args.escape_grid else None,
                     stop_repeated=args.stop_repeated, stop_oscillations=args.stop_oscillations,
                     wall_seconds_override=args.seconds, cells=len(jobs),
-                    grid="neighbours" if args.neighbour_of else config["grid"],
+                    grid="all_pairs" if args.all_pairs else "extra_only" if args.extra_only else "neighbours" if args.neighbour_of else config["grid"],
                     input_manifest_sha256=hashlib.sha256((inputs / "manifest.json").read_bytes()).hexdigest(),
                     executable_sha256={f.name: hashlib.sha256(f.read_bytes()).hexdigest()
                                        for f in set(t[0] for t in tasks)})

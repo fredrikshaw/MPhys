@@ -1,0 +1,32 @@
+{
+  "by_detector": {
+    "pairs": 860,
+    "median_abs_pct": 0.0,
+    "max_abs_pct": 298795946.0712539,
+    "max_abs_mass": 0.00017782794100389227,
+    "above_10pct": 273,
+    "channel_changes": 189,
+    "old_max_kpc": 115.93425522649271,
+    "new_max_kpc": 115.93425522649271,
+    "max_change_pct": 0.0,
+    "new_max_mass": 1.0,
+    "new_max_alpha": 0.38,
+    "new_max_channel": "544->322",
+    "new_max_detector": "ligo_o4a"
+  },
+  "by_mass": {
+    "pairs": 113,
+    "median_abs_pct": 0.0,
+    "max_abs_pct": 19876.9388759736,
+    "max_abs_mass": 0.0001333521432163324,
+    "above_10pct": 33,
+    "channel_changes": 27,
+    "old_max_kpc": 115.93425522649271,
+    "new_max_kpc": 115.93425522649271,
+    "max_change_pct": 0.0,
+    "new_max_mass": 1.0,
+    "new_max_alpha": 0.38,
+    "new_max_channel": "544->322",
+    "new_max_detector": "ligo_o4a"
+  }
+}

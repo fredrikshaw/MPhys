@@ -1,0 +1,87 @@
+{
+  "case": "free",
+  "curvature_211": true,
+  "bose_enhancement": true,
+  "spectrum_order": 4,
+  "transition_model": "multipole",
+  "n_transitions": 59,
+  "n_levels": 20,
+  "reduced": true,
+  "omitted": [
+    [
+      5,
+      1,
+      1
+    ],
+    [
+      6,
+      1,
+      1
+    ],
+    [
+      6,
+      3,
+      3
+    ],
+    [
+      7,
+      1,
+      1
+    ],
+    [
+      7,
+      3,
+      3
+    ],
+    [
+      8,
+      1,
+      1
+    ],
+    [
+      8,
+      2,
+      2
+    ],
+    [
+      8,
+      4,
+      4
+    ],
+    [
+      9,
+      8,
+      8
+    ],
+    [
+      11,
+      10,
+      10
+    ],
+    [
+      13,
+      12,
+      12
+    ],
+    [
+      15,
+      14,
+      14
+    ]
+  ],
+  "escape_sha256": null,
+  "stop_repeated": true,
+  "stop_oscillations": false,
+  "wall_seconds_override": 3.0,
+  "cells": 13560,
+  "grid": "free_restarts.csv",
+  "input_manifest_sha256": "0ef7178a74ab0bf4e1f217e52f322396aefd8a300e33339ed86063c8d0e753f3",
+  "executable_sha256": {
+    "peaks-repeated-reduced": "4ece467b6d3bae2a0d8d69802fa14536fac03c2743ea27d64339249a8c9353a1"
+  },
+  "statuses": {
+    "repeated_bursts": 9939,
+    "complete": 3621
+  },
+  "max_bosenova_ratio": 0.0
+}

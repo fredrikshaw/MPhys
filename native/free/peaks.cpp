@@ -13,8 +13,7 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
-#include "../common/transitions.hpp"
-#include "../common/spectrum.hpp"
+#include "../common/reach_basis.hpp"
 #include <cvode/cvode.h>
 #include <cvode/cvode_ls.h>
 #include <nvector/nvector_serial.h>
@@ -22,7 +21,7 @@
 #include <sunlinsol/sunlinsol_dense.h>
 
 namespace fs = std::filesystem;
-constexpr int N=32, K=N+2;
+constexpr int N=reach_levels(false), K=N+2;
 constexpr double floor_log=-345.38776394910684, spin0=.69;
 constexpr double mass_unit=1.989e30/2.176e-8;
 using State=std::array<double,K>;
@@ -68,18 +67,16 @@ struct Rates : ScalarSpectrum<N> {
         // V5 carries the Schwarzschild 211 loss in the fit. Both formats
         // use the same fourth-order divisor correction in spectrum.hpp.
         curvature_211 = order==5.;
-        for(int i=0;i<2+N;i++)in>>ignore;
+        for(int i=0;i<2+table_levels;i++)in>>ignore;
         int count,nc;
         in>>count>>nt>>nc>>degree>>qlo>>qhi;
-        if(!in||count!=N||nc!=2934||qlo>=1||qhi<1)throw std::runtime_error("invalid rate table");
+        if(!in||count!=table_levels||nc!=2934||qlo>=1||qhi<1)throw std::runtime_error("invalid rate table");
         seed=-2*std::log(mass*mass_unit);
         unit=mass*mass_unit*5.391e-44/(alpha*3.156e7);
+        read_basis<false>(in,*this);
         for(int i=0;i<N;i++) {
-            in>>n[i]>>l[i]>>m[i]>>sr_c[i];
             limit[i]=std::log(spin0/m[i]);
         }
-        read_gw_table(in, n, nt, degree, pairs, polys);
-        read_spectrum(in,pairs);
         const int width = N+nt;
         rates.resize(width);
         work_a.resize(width);

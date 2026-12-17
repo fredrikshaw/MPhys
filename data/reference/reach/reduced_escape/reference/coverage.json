@@ -1,0 +1,42 @@
+{
+  "case": "interacting",
+  "curvature_211": true,
+  "bose_enhancement": true,
+  "spectrum_order": 4,
+  "transition_model": "multipole",
+  "n_transitions": 127,
+  "stop_repeated": true,
+  "stop_oscillations": true,
+  "wall_seconds_override": null,
+  "cells": 3217,
+  "grid": "interacting.csv",
+  "input_manifest_sha256": "0ef7178a74ab0bf4e1f217e52f322396aefd8a300e33339ed86063c8d0e753f3",
+  "executable_sha256": {
+    "peaks-interacting-oscillations": "e6367addb522a15c844b4f2f84ebd986d9da3ec665e4bfc0f7e05de7f4f7fbd2"
+  },
+  "retried_cells": 50,
+  "replaced_cells": 50,
+  "retried": 101,
+  "replaced": 101,
+  "retry_build": {
+    "peaks-interacting-oscillations": "cf06a9c784b045973a40479d2806633fe4a9cfb7eafd762022e92b8d86f435c3"
+  },
+  "statuses": {
+    "complete": 1408,
+    "repeated_bursts": 1409,
+    "resolved_oscillations": 95,
+    "wall_time_limit": 210,
+    "multilevel_rebounds": 58,
+    "stiff_progress_limit": 33,
+    "step_budget": 4
+  },
+  "flag_counts": {
+    "sensitive": 0,
+    "broad": 0,
+    "stationary": 0,
+    "mixed_threshold": 0,
+    "closed": 0,
+    "outside": 0
+  },
+  "max_bosenova_ratio": 0.117234
+}

@@ -2,7 +2,7 @@
 
 [Tables and checks](../../../rates_data/self_interactions/escape_grid/) cover 120 values of $\alpha$ from 0.01 through 1.20 and 100 values of $\tilde a$ from 0 through 0.99. Both steps are 0.01. Each pair has four rows for the processes $322+322\to211+\infty$, $322+544\to211+\infty$, $544+544\to211+\infty$ and $544+544\to311+\infty$. Here $\infty$ denotes an escaping axion. These are quartic contact contributions only. No gravitational self-interaction, interference term or gravitational wave power enters this calculation.
 
-This is a research dataset. The production solver still reads its original 2,934 scattering tables. Only the four processes above were recomputed. The extension covers damped levels outside the domain used for the published tables. A converged continued fraction alone does not establish that a rate equation describes a broad resonance.
+This is a research dataset. The native peak solver uses the original scattering tables by default. The [optional escape grid](../../../configs/reach/REDUCED.md) replaces four rates and adds lower-coupling coverage for evolving black holes. Only the four processes above were recomputed. The extension covers damped levels outside the domain used for the published tables. A converged continued fraction alone does not establish that a rate equation describes a broad resonance.
 
 ## Using the results
 
@@ -62,7 +62,7 @@ julia --project=julia/figure5/julia_env "$s/upstream_check.jl" "$AXION_SR" "$d/r
 
 For $544\to322$, $h_{\rm peak}(1\,{\rm kpc})\simeq1.04533\times10^{-23}$, $f\simeq67.86$ Hz, $t_{\rm peak}\simeq18.392$ yr and FWHM $\simeq0.00804$ yr. Relative to the baseline at the same tolerances, the peak changed by at most 0.00065% and $h_{\rm peak}\sqrt{\rm FWHM}$ by at most 0.00106%. The sign changes with solver tolerances. This test cannot exclude changes from other missing channels or from a new maximization across masses and couplings.
 
-This optional case study uses the local fourth-order, 267-transition solver at `c6275ae95a89f90826f742b89028e7993d25d440`. That separate development history is not part of this branch. To reproduce it with access to that revision, set `MODEL` to its checkout, `INPUT` to its all-leading `input37` rate bundle produced with `--reach-grid --transition-model all-leading`, and `SUNDIALS_PREFIX` to SUNDIALS 5.2.0. The script checks both file hashes and builds in temporary storage.
+This optional case study uses the fourth-order, 267-transition solver at [c6275ae](https://github.com/fredrikshaw/MPhys/commit/c6275ae95a89f90826f742b89028e7993d25d440). To reproduce the check, set `MODEL` to its checkout, `INPUT` to its all-leading `input37` rate bundle produced with `--reach-grid --transition-model all-leading`, and `SUNDIALS_PREFIX` to SUNDIALS 5.2.0. The script checks both file hashes and builds in temporary storage.
 
 ```sh
 python3 "$s/case_study/reproduce.py" "$MODEL/native/interacting/peaks.cpp" "$INPUT" "$d/escape.csv" "$SUNDIALS_PREFIX" "$out/peak_check.csv"

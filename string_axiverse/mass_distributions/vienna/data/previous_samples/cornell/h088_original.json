@@ -1,0 +1,31 @@
+{
+  "source": {
+    "catalogue": "KS Cornell full favorable N-lattice population",
+    "counts_revision": "79879a2ab3d0159f0a4ce668a73ec550f8c9dc8e",
+    "catalogue_total": 277140,
+    "catalogue_favorable": 149220,
+    "favorable_selected": 100,
+    "complete_query": true
+  },
+  "sample_sha256": "ea26b5c4a844d0248559c68f14066c2fd623b140a84b466bd21a88b9ea3958a1",
+  "status": {
+    "status": "partial",
+    "geometries": 316,
+    "saved_geometries": 316,
+    "target_geometries": 1000,
+    "represented_polytopes": 58,
+    "requested_polytopes": 100,
+    "mass_file": "h088_masses.npz"
+  },
+  "metrics": {
+    "polytopes": 58,
+    "geometries": 316,
+    "finite_positive_modes": 9585,
+    "modes_within_cutoffs": 9270,
+    "peak_log10_ev": 23.083960914255176,
+    "peak_density": 0.07065090066975445,
+    "partial": true
+  },
+  "archive_sha256": "5cdad18b18a98aa771477c4a4c0eec03c63c9a35c29d94f406fa12a0cde932f5",
+  "mass_sha256": "c48197d8606eeff0a63afa56453cecb12ccc6255c62a14e5fc7cd986a506e642"
+}

@@ -1,0 +1,81 @@
+{
+  "controls": {
+    "53": {
+      "selected_sample_sha256": "a74ec4b0788c607e42a03d9382dbc573ec701878a5a5007a3043c71f1dc53981",
+      "prefix_sha256": "f15349055ac0070bac522ed2773ddcddd62fcd5a29534fac42ad465fa5834041",
+      "exact_ordered_matches": 100
+    },
+    "55": {
+      "selected_sample_sha256": "c317394711936e5011c97334fd7452ed96e6f7e6c82f2fef13dcc5010b574c4a",
+      "prefix_sha256": "c9f0530857e49ef061bdd3a0dc7be5d490f7880bcff4a75095f1e01d4d3c48b8",
+      "exact_ordered_matches": 100
+    },
+    "60": {
+      "selected_sample_sha256": "c43c2da1838b4c4ec7750ee167ae9fd9c07a23951196c223d6da2cd162e45ca8",
+      "prefix_sha256": "e870543a80db1e64b6d9ef6387889e2f827cdd1da74cc1470b3066ef4a03ad08",
+      "exact_ordered_matches": 100
+    },
+    "80": {
+      "selected_sample_sha256": "614a5c71ec7ec6f2ff4337ebd5838ef5c531f7980b68bf7f8eb6cffd31851b3a",
+      "prefix_sha256": "51ccedd5dcbf40f75462b91576f49400b2703b917d3895a0cda47dda3c78a302",
+      "exact_ordered_matches": 100
+    },
+    "85": {
+      "selected_sample_sha256": "55e315e9275d6f2defa43a28fd1b7be6e6f6468d58dea53565edeb9e23c0ec0d",
+      "prefix_sha256": "10bb3f666d2391c9291aa51691730843c239757823750fe75da2795df85556bd",
+      "exact_ordered_matches": 100
+    },
+    "86": {
+      "selected_sample_sha256": "e786df00cec27564ad2e9c7bf5e5bb020593b44959ce4c14767a050df12e567c",
+      "prefix_sha256": "13753e45eac83f5420ffa92328acf95976a941ae7253ec23486b64bfdd2c9ed5",
+      "exact_ordered_matches": 100
+    },
+    "87": {
+      "selected_sample_sha256": "a3533943de99b1a145645a5e4facea77fd50fe655cf22df2864b866678bbf056",
+      "prefix_sha256": "89741326e0220034113bd9b322ac34fc0610d39072cb3bbacb90e3cf932b0d98",
+      "exact_ordered_matches": 100
+    },
+    "29": {
+      "selected_sample_sha256": "7ccaed8849d9cf3fb620c59c3e62f9cbb88412a704acf964064158f40976b59a",
+      "prefix_sha256": "1752c3b434a2a8fb6b9677f22bac1a232904142508b7049fa86c085a38a500a8",
+      "exact_ordered_matches": 100
+    },
+    "31": {
+      "selected_sample_sha256": "3495eee6f57338ab038694e3156a4f7d8e8874fd724125e06754d86f4a809989",
+      "prefix_sha256": "c4daabfb79d512de129bf824eb219ea0d5bc0cebda415860f3a1e97ef50501ce",
+      "exact_ordered_matches": 100
+    },
+    "9": {
+      "selected_sample_sha256": "c4ef765521907d6e300d37da6dec2c9cd5087843212c9e4c57959c6afe99a328",
+      "prefix_sha256": "c3ff9bfec4e473be2bfca91fed8dd2fa10a68703ebf54848abd86335e22fe602",
+      "exact_ordered_matches": 100
+    },
+    "11": {
+      "selected_sample_sha256": "7c770c68217b7bfa414fd39a8afc8811ab1708430b78e8ea6862931356bb8505",
+      "prefix_sha256": "c4ae221bc51cec4783b5eeae80833cce2019790fb2481eaa1ce7afd69fd55614",
+      "exact_ordered_matches": 100
+    },
+    "14": {
+      "selected_sample_sha256": "d97449b14a9a238c2313a0ab0ab8944ddb159fa5a1e9e629feec0cade9086a3c",
+      "prefix_sha256": "54180742a67c7005b3f464729ac7156925adb82d6c087451053534f55fa5b9fc",
+      "exact_ordered_matches": 100
+    },
+    "16": {
+      "selected_sample_sha256": "5cede0d425dba7d6fd33b3a63945ac9e1a3de23f72f25ebaf2cc573842ad092c",
+      "prefix_sha256": "6f36a367990adfa16c3a8833fd5866d5610ba450e20612c70a5db31c1fe6620f",
+      "exact_ordered_matches": 100
+    },
+    "24": {
+      "selected_sample_sha256": "e09d6fd2b113720e36fa0cf8394c5945894cd6b21b1822ed5267c64988949d21",
+      "prefix_sha256": "c8dc32c357da2006bde77969b7a0645f1c324caef4850d2dde4ebe72bddd7abb",
+      "exact_ordered_matches": 100
+    },
+    "26": {
+      "selected_sample_sha256": "31b62a935c300a02ea4b7985db6da9a471fe6df01442e601a73bac918117937e",
+      "prefix_sha256": "0bd369abe6c3ce21f1d75345156ba643e5251df370e3b00543b01ada64f26a7c",
+      "exact_ordered_matches": 100
+    }
+  },
+  "dataset_revision": "60c0e119a03608418df538191f65da3f43b5b819",
+  "ordering": "Official PALP 2.21 Hodge CGI extraction: ascending min(h11,h12), then difference; continuing source representative vertex-count order and stable rows inside each bucket; stored-side representatives are detected with vertex_count<=facet_count; queried orientation emitted via PALP dual normal form as needed."
+}

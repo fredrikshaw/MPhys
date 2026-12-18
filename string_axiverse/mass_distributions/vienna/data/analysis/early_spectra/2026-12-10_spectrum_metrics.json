@@ -1,0 +1,443 @@
+{
+  "1": {
+    "polytopes": 5,
+    "geometries": 5,
+    "finite_positive_modes": 5,
+    "modes_within_cutoffs": 1,
+    "peak_log10_ev": 26.254252109946588,
+    "peak_density": 0.27924611520227216,
+    "partial": false
+  },
+  "2": {
+    "polytopes": 36,
+    "geometries": 48,
+    "finite_positive_modes": 93,
+    "modes_within_cutoffs": 68,
+    "peak_log10_ev": 25.096844213106866,
+    "peak_density": 0.12073235774267456,
+    "partial": false
+  },
+  "3": {
+    "polytopes": 100,
+    "geometries": 221,
+    "finite_positive_modes": 607,
+    "modes_within_cutoffs": 540,
+    "peak_log10_ev": 24.040080481209728,
+    "peak_density": 0.09330090266420293,
+    "partial": false
+  },
+  "4": {
+    "polytopes": 100,
+    "geometries": 313,
+    "finite_positive_modes": 1223,
+    "modes_within_cutoffs": 1178,
+    "peak_log10_ev": 23.88911423379585,
+    "peak_density": 0.057247383335935986,
+    "partial": false
+  },
+  "5": {
+    "polytopes": 100,
+    "geometries": 621,
+    "finite_positive_modes": 2969,
+    "modes_within_cutoffs": 2895,
+    "peak_log10_ev": 13.975663986951286,
+    "peak_density": 0.042658719449567076,
+    "partial": false
+  },
+  "6": {
+    "polytopes": 99,
+    "geometries": 901,
+    "finite_positive_modes": 5228,
+    "modes_within_cutoffs": 5028,
+    "peak_log10_ev": 22.02719718235804,
+    "peak_density": 0.03543137960515176,
+    "partial": true
+  },
+  "7": {
+    "polytopes": 100,
+    "geometries": 977,
+    "finite_positive_modes": 6499,
+    "modes_within_cutoffs": 6297,
+    "peak_log10_ev": 14.478884811664205,
+    "peak_density": 0.03314697390858848,
+    "partial": true
+  },
+  "8": {
+    "polytopes": 99,
+    "geometries": 990,
+    "finite_positive_modes": 7381,
+    "modes_within_cutoffs": 7113,
+    "peak_log10_ev": 14.176952316836452,
+    "peak_density": 0.028725149194009,
+    "partial": true
+  },
+  "9": {
+    "polytopes": 98,
+    "geometries": 980,
+    "finite_positive_modes": 8171,
+    "modes_within_cutoffs": 7727,
+    "peak_log10_ev": 12.717611925168978,
+    "peak_density": 0.028923392615824016,
+    "partial": true
+  },
+  "10": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 9093,
+    "modes_within_cutoffs": 8628,
+    "peak_log10_ev": 18.051752667125957,
+    "peak_density": 0.03240945434241493,
+    "partial": false
+  },
+  "11": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 9753,
+    "modes_within_cutoffs": 9164,
+    "peak_log10_ev": 17.447887677470447,
+    "peak_density": 0.030725962927490073,
+    "partial": false
+  },
+  "12": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 10124,
+    "modes_within_cutoffs": 9465,
+    "peak_log10_ev": 20.165280130920227,
+    "peak_density": 0.025754483555857924,
+    "partial": false
+  },
+  "13": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 11109,
+    "modes_within_cutoffs": 10428,
+    "peak_log10_ev": 18.504651409367586,
+    "peak_density": 0.026612862405830995,
+    "partial": false
+  },
+  "14": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 11774,
+    "modes_within_cutoffs": 10959,
+    "peak_log10_ev": 19.360126811379555,
+    "peak_density": 0.027206735639256248,
+    "partial": false
+  },
+  "15": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 11868,
+    "modes_within_cutoffs": 11116,
+    "peak_log10_ev": 20.01431388350635,
+    "peak_density": 0.02815614311446086,
+    "partial": false
+  },
+  "16": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 13003,
+    "modes_within_cutoffs": 12186,
+    "peak_log10_ev": 21.32268802775995,
+    "peak_density": 0.03090120389662734,
+    "partial": false
+  },
+  "17": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 13124,
+    "modes_within_cutoffs": 12155,
+    "peak_log10_ev": 20.819467203047026,
+    "peak_density": 0.028455278504024354,
+    "partial": false
+  },
+  "18": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 13542,
+    "modes_within_cutoffs": 12640,
+    "peak_log10_ev": 21.6246205225877,
+    "peak_density": 0.028487097160702662,
+    "partial": false
+  },
+  "19": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 14367,
+    "modes_within_cutoffs": 13459,
+    "peak_log10_ev": 24.342012976037484,
+    "peak_density": 0.028244935232342037,
+    "partial": false
+  },
+  "20": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 14332,
+    "modes_within_cutoffs": 13408,
+    "peak_log10_ev": 24.694267553336527,
+    "peak_density": 0.03454433326935134,
+    "partial": false
+  },
+  "21": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 14902,
+    "modes_within_cutoffs": 13990,
+    "peak_log10_ev": 24.49297922345136,
+    "peak_density": 0.03220897180486557,
+    "partial": false
+  },
+  "22": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 15887,
+    "modes_within_cutoffs": 14894,
+    "peak_log10_ev": 24.29169089356619,
+    "peak_density": 0.03438598579097528,
+    "partial": false
+  },
+  "23": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 17311,
+    "modes_within_cutoffs": 16319,
+    "peak_log10_ev": 24.14072464615231,
+    "peak_density": 0.03355031376174088,
+    "partial": false
+  },
+  "24": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 16876,
+    "modes_within_cutoffs": 15872,
+    "peak_log10_ev": 24.54330130592265,
+    "peak_density": 0.035386254489038906,
+    "partial": false
+  },
+  "25": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 18153,
+    "modes_within_cutoffs": 17201,
+    "peak_log10_ev": 24.593623388393944,
+    "peak_density": 0.03558815123231508,
+    "partial": false
+  },
+  "26": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 17284,
+    "modes_within_cutoffs": 16090,
+    "peak_log10_ev": 23.989758398738434,
+    "peak_density": 0.03330248052454141,
+    "partial": false
+  },
+  "27": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 18147,
+    "modes_within_cutoffs": 17023,
+    "peak_log10_ev": 24.191046728623604,
+    "peak_density": 0.034395898201951665,
+    "partial": false
+  },
+  "28": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 18465,
+    "modes_within_cutoffs": 17293,
+    "peak_log10_ev": 24.09040256368102,
+    "peak_density": 0.03555187097335653,
+    "partial": false
+  },
+  "29": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 19094,
+    "modes_within_cutoffs": 17850,
+    "peak_log10_ev": 23.989758398738434,
+    "peak_density": 0.0348593705291087,
+    "partial": false
+  },
+  "30": {
+    "polytopes": 100,
+    "geometries": null,
+    "finite_positive_modes": 12684,
+    "modes_within_cutoffs": 11999,
+    "peak_log10_ev": 24.29169089356619,
+    "peak_density": 0.05924376173326132,
+    "partial": false
+  },
+  "31": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 18965,
+    "modes_within_cutoffs": 17800,
+    "peak_log10_ev": 23.989758398738434,
+    "peak_density": 0.037120574368978795,
+    "partial": false
+  },
+  "32": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 21206,
+    "modes_within_cutoffs": 20095,
+    "peak_log10_ev": 23.989758398738434,
+    "peak_density": 0.039574639936099054,
+    "partial": false
+  },
+  "33": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 19661,
+    "modes_within_cutoffs": 18493,
+    "peak_log10_ev": 24.14072464615231,
+    "peak_density": 0.040209290281762775,
+    "partial": false
+  },
+  "34": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 19683,
+    "modes_within_cutoffs": 18428,
+    "peak_log10_ev": 24.241368811094897,
+    "peak_density": 0.041841182926836966,
+    "partial": false
+  },
+  "35": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 20871,
+    "modes_within_cutoffs": 19587,
+    "peak_log10_ev": 24.040080481209728,
+    "peak_density": 0.03844312394131007,
+    "partial": false
+  },
+  "36": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 20173,
+    "modes_within_cutoffs": 19076,
+    "peak_log10_ev": 24.392335058508774,
+    "peak_density": 0.04264827446364864,
+    "partial": false
+  },
+  "37": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 21799,
+    "modes_within_cutoffs": 20541,
+    "peak_log10_ev": 24.040080481209728,
+    "peak_density": 0.04195446404639188,
+    "partial": false
+  },
+  "38": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 20729,
+    "modes_within_cutoffs": 19479,
+    "peak_log10_ev": 24.241368811094897,
+    "peak_density": 0.04169663408000394,
+    "partial": false
+  },
+  "39": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 21471,
+    "modes_within_cutoffs": 20171,
+    "peak_log10_ev": 24.09040256368102,
+    "peak_density": 0.042347881641813356,
+    "partial": false
+  },
+  "40": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 21727,
+    "modes_within_cutoffs": 20471,
+    "peak_log10_ev": 24.191046728623604,
+    "peak_density": 0.04197322548490861,
+    "partial": false
+  },
+  "45": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 22110,
+    "modes_within_cutoffs": 20867,
+    "peak_log10_ev": 24.241368811094897,
+    "peak_density": 0.04718036639740265,
+    "partial": false
+  },
+  "50": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 24540,
+    "modes_within_cutoffs": 23121,
+    "peak_log10_ev": 24.14072464615231,
+    "peak_density": 0.04761025239100368,
+    "partial": false
+  },
+  "55": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 25871,
+    "modes_within_cutoffs": 24414,
+    "peak_log10_ev": 24.14072464615231,
+    "peak_density": 0.05085637213027289,
+    "partial": false
+  },
+  "60": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 27188,
+    "modes_within_cutoffs": 25773,
+    "peak_log10_ev": 24.191046728623604,
+    "peak_density": 0.05440418868757084,
+    "partial": false
+  },
+  "65": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 28887,
+    "modes_within_cutoffs": 27534,
+    "peak_log10_ev": 24.14072464615231,
+    "peak_density": 0.05717825588411263,
+    "partial": false
+  },
+  "70": {
+    "polytopes": 100,
+    "geometries": 986,
+    "finite_positive_modes": 29473,
+    "modes_within_cutoffs": 28058,
+    "peak_log10_ev": 24.14072464615231,
+    "peak_density": 0.05899872276751306,
+    "partial": true
+  },
+  "75": {
+    "polytopes": 100,
+    "geometries": 970,
+    "finite_positive_modes": 30822,
+    "modes_within_cutoffs": 29464,
+    "peak_log10_ev": 24.040080481209728,
+    "peak_density": 0.05991247407875268,
+    "partial": true
+  },
+  "80": {
+    "polytopes": 95,
+    "geometries": 859,
+    "finite_positive_modes": 28874,
+    "modes_within_cutoffs": 27633,
+    "peak_log10_ev": 23.838792151324558,
+    "peak_density": 0.06001910974003704,
+    "partial": true
+  },
+  "85": {
+    "polytopes": 82,
+    "geometries": 648,
+    "finite_positive_modes": 23764,
+    "modes_within_cutoffs": 22789,
+    "peak_log10_ev": 23.738147986381975,
+    "peak_density": 0.06087962592910589,
+    "partial": true
+  }
+}

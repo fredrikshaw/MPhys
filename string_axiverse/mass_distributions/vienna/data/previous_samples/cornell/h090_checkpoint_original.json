@@ -1,0 +1,12 @@
+{
+  "source": {
+    "catalogue": "KS Cornell full favorable N-lattice population",
+    "counts_revision": "79879a2ab3d0159f0a4ce668a73ec550f8c9dc8e",
+    "catalogue_total": 246570,
+    "catalogue_favorable": 133147,
+    "favorable_selected": 100,
+    "complete_query": true
+  },
+  "archive_sha256": "363b1769e29606039fb394fb81679f258aa69b224db836ef53aa39f8862e8119",
+  "saved_geometries": 211
+}

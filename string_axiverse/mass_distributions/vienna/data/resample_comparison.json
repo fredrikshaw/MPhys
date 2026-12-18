@@ -1,0 +1,222 @@
+{
+  "54": {
+    "previous": {
+      "polytopes": 55,
+      "geometries": 98,
+      "finite_positive_modes": 1830,
+      "modes_within_cutoffs": 1764,
+      "peak_log10_ev": 23.63750382143939,
+      "peak_density": 0.07011763814150994,
+      "partial": true
+    },
+    "replacement": {
+      "polytopes": 100,
+      "geometries": 1000,
+      "finite_positive_modes": 25013,
+      "modes_within_cutoffs": 23778,
+      "peak_log10_ev": 24.241368811094897,
+      "peak_density": 0.052790157004969106,
+      "partial": false
+    },
+    "previous_catalogue": "cornell",
+    "replacement_catalogue": "vienna"
+  },
+  "56": {
+    "previous": {
+      "polytopes": 100,
+      "geometries": 989,
+      "finite_positive_modes": 19184,
+      "modes_within_cutoffs": 18470,
+      "peak_log10_ev": 23.5871817389681,
+      "peak_density": 0.07364451757563685,
+      "partial": true
+    },
+    "replacement": {
+      "polytopes": 100,
+      "geometries": 1000,
+      "finite_positive_modes": 25812,
+      "modes_within_cutoffs": 24441,
+      "peak_log10_ev": 24.09040256368102,
+      "peak_density": 0.05161663746684761,
+      "partial": false
+    },
+    "previous_catalogue": "cornell",
+    "replacement_catalogue": "vienna"
+  },
+  "57": {
+    "previous": {
+      "polytopes": 99,
+      "geometries": 974,
+      "finite_positive_modes": 18798,
+      "modes_within_cutoffs": 18106,
+      "peak_log10_ev": 23.5871817389681,
+      "peak_density": 0.07438897957940332,
+      "partial": true
+    },
+    "replacement": {
+      "polytopes": 100,
+      "geometries": 1000,
+      "finite_positive_modes": 26259,
+      "modes_within_cutoffs": 24893,
+      "peak_log10_ev": 24.14072464615231,
+      "peak_density": 0.05396341197405056,
+      "partial": false
+    },
+    "previous_catalogue": "cornell",
+    "replacement_catalogue": "vienna"
+  },
+  "58": {
+    "previous": {
+      "polytopes": 97,
+      "geometries": 954,
+      "finite_positive_modes": 18765,
+      "modes_within_cutoffs": 17981,
+      "peak_log10_ev": 23.5871817389681,
+      "peak_density": 0.07501480172750079,
+      "partial": true
+    },
+    "replacement": {
+      "polytopes": 100,
+      "geometries": 1000,
+      "finite_positive_modes": 25976,
+      "modes_within_cutoffs": 24659,
+      "peak_log10_ev": 24.14072464615231,
+      "peak_density": 0.054079097101219296,
+      "partial": false
+    },
+    "previous_catalogue": "cornell",
+    "replacement_catalogue": "vienna"
+  },
+  "30": {
+    "previous": {
+      "polytopes": 100,
+      "geometries": null,
+      "finite_positive_modes": 12684,
+      "modes_within_cutoffs": 11999,
+      "peak_log10_ev": 24.29169089356619,
+      "peak_density": 0.05924376173325842,
+      "partial": false
+    },
+    "replacement": {
+      "polytopes": 100,
+      "geometries": 1000,
+      "finite_positive_modes": 18746,
+      "modes_within_cutoffs": 17437,
+      "peak_log10_ev": 23.838792151324558,
+      "peak_density": 0.03292049277432842,
+      "partial": false
+    },
+    "previous_catalogue": "cornell",
+    "replacement_catalogue": "vienna"
+  },
+  "88": {
+    "previous": {
+      "polytopes": 58,
+      "geometries": 316,
+      "finite_positive_modes": 9585,
+      "modes_within_cutoffs": 9270,
+      "peak_log10_ev": 23.083960914255176,
+      "peak_density": 0.07065090066975445,
+      "partial": true
+    },
+    "replacement": {
+      "polytopes": 100,
+      "geometries": 1000,
+      "finite_positive_modes": 34561,
+      "modes_within_cutoffs": 33207,
+      "peak_log10_ev": 23.63750382143939,
+      "peak_density": 0.06426397798163098,
+      "partial": false
+    },
+    "previous_catalogue": "cornell",
+    "replacement_catalogue": "vienna"
+  },
+  "100": {
+    "previous": {
+      "polytopes": 37,
+      "geometries": 212,
+      "finite_positive_modes": 7120,
+      "modes_within_cutoffs": 6866,
+      "peak_log10_ev": 22.731706336956133,
+      "peak_density": 0.07574438980478611,
+      "partial": true
+    },
+    "replacement": {
+      "polytopes": 100,
+      "geometries": 1000,
+      "finite_positive_modes": 39255,
+      "modes_within_cutoffs": 37704,
+      "peak_log10_ev": 23.436215491554222,
+      "peak_density": 0.06458029924699579,
+      "partial": false
+    },
+    "previous_catalogue": "cornell",
+    "replacement_catalogue": "vienna"
+  },
+  "10": {
+    "previous": {
+      "polytopes": 100,
+      "geometries": 1000,
+      "finite_positive_modes": 9093,
+      "modes_within_cutoffs": 8628,
+      "peak_log10_ev": 18.051752667125957,
+      "peak_density": 0.03240945434241331,
+      "partial": false
+    },
+    "replacement": {
+      "polytopes": 100,
+      "geometries": 1000,
+      "finite_positive_modes": 9048,
+      "modes_within_cutoffs": 8504,
+      "peak_log10_ev": 19.259482646436968,
+      "peak_density": 0.028057040159641177,
+      "partial": false
+    },
+    "previous_catalogue": "unlabelled",
+    "replacement_catalogue": "vienna"
+  },
+  "15": {
+    "previous": {
+      "polytopes": 100,
+      "geometries": 1000,
+      "finite_positive_modes": 11868,
+      "modes_within_cutoffs": 11116,
+      "peak_log10_ev": 20.01431388350635,
+      "peak_density": 0.028156143114459513,
+      "partial": false
+    },
+    "replacement": {
+      "polytopes": 100,
+      "geometries": 1000,
+      "finite_positive_modes": 11812,
+      "modes_within_cutoffs": 11020,
+      "peak_log10_ev": 22.580740089542257,
+      "peak_density": 0.02664906863356672,
+      "partial": false
+    },
+    "previous_catalogue": "unlabelled",
+    "replacement_catalogue": "vienna"
+  },
+  "25": {
+    "previous": {
+      "polytopes": 100,
+      "geometries": 1000,
+      "finite_positive_modes": 18153,
+      "modes_within_cutoffs": 17201,
+      "peak_log10_ev": 24.593623388393944,
+      "peak_density": 0.0355881512323134,
+      "partial": false
+    },
+    "replacement": {
+      "polytopes": 100,
+      "geometries": 1000,
+      "finite_positive_modes": 17062,
+      "modes_within_cutoffs": 16018,
+      "peak_log10_ev": 24.392335058508774,
+      "peak_density": 0.03586142843412862,
+      "partial": false
+    },
+    "previous_catalogue": "unlabelled",
+    "replacement_catalogue": "vienna"
+  }
+}

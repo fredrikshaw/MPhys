@@ -1,0 +1,49 @@
+{
+  "artifact_kind": "legacy_sirius_mass_only",
+  "source": {
+    "catalogue": "KS Cornell full favorable N-lattice population",
+    "counts_revision": "79879a2ab3d0159f0a4ce668a73ec550f8c9dc8e",
+    "complete_query": true,
+    "favorable_selected": 100
+  },
+  "sample_sha256": "4a5bddc4655d17bbbd528e7e95e4d92dd37077e08c001459fc426ec3ed749dae",
+  "verified_settings": {
+    "polytopes": 100,
+    "triangulations": 10,
+    "precision_dps": 140,
+    "h11": 30,
+    "W0": 1.0,
+    "planck_mass_ev": 2.435e+27,
+    "kinetic_mass_factor": 0.5,
+    "geometry_options": {
+      "cone_kind": "union",
+      "cone_solver": "cvxopt",
+      "triangulation_sampler": "fair"
+    },
+    "sample_sha256": "4a5bddc4655d17bbbd528e7e95e4d92dd37077e08c001459fc426ec3ed749dae",
+    "seed": 0
+  },
+  "geometry_archive_available": false,
+  "sirius_bundle": {
+    "file": "massdist_sirius_full_normalized.zip",
+    "sha256": "5b8da419abd6f2b53617da739b2f5e13b9c1db6ebf2996e15aac9dbd1a4c2c2a",
+    "evidence": "Bundled catalogue sample and run defaults"
+  },
+  "related_preparation_bundle": {
+    "file": "h30_prepared_normalized.zip",
+    "sha256": "ed73da790b96c03940a5890f7c0f15645fd7aaafc4d4dc76ce288535d2e87e28",
+    "evidence": "Related preparation settings and matching sample digest"
+  },
+  "mass_source": "sirius_h30_normalized_masses.pkl",
+  "metrics": {
+    "polytopes": 100,
+    "geometries": null,
+    "finite_positive_modes": 12684,
+    "modes_within_cutoffs": 11999,
+    "peak_log10_ev": 24.29169089356619,
+    "peak_density": 0.05924376173325842,
+    "partial": false
+  },
+  "status": null,
+  "mass_sha256": "42571df357fbc4a836daf45f8e4056c0b63e3410078d670d9c8dae1c584d3492"
+}

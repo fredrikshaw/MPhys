@@ -1,6 +1,12 @@
 # String axiverse mass distributions
 
-Two workflows live here. `MassDist.py` computes axion spectra from favorable
+The computed [Vienna sweep](vienna/) contains the mass arrays, geometry
+checkpoints and plots for Hodge numbers 1–100. Redraw the curves offline from
+the repository root with `python string_axiverse/mass_distributions/vienna/plot.py`.
+
+## Other workflows
+
+`MassDist.py` computes axion spectra from favorable
 Kreuzer–Skarke polytopes using CYTools. `plot_axion_mass_distribution.py` draws
 the reference distribution from the trace of [Mehta et al., Figure 4](https://arxiv.org/abs/2103.06812)
 in `data/`. The accompanying JSON documents how that trace was extracted.

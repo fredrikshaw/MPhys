@@ -1,0 +1,15 @@
+{
+  "sample_sha256": "e11bb404161c91fa71053a1b482d4397a91e855183eaa6582578b7febf6d4817",
+  "status": null,
+  "metrics": {
+    "polytopes": 100,
+    "geometries": 1000,
+    "finite_positive_modes": 18153,
+    "modes_within_cutoffs": 17201,
+    "peak_log10_ev": 24.593623388393944,
+    "peak_density": 0.0355881512323134,
+    "partial": false
+  },
+  "archive_sha256": "cd6fdf1c00436d2861fe1b5ed580cfceb2069694d79a9527c67514ec4b7e1cf4",
+  "mass_sha256": "abbb4d42d202c2ff801ae14dbfcf38e3d2b15e855b1a49681e5b39d3f7d368ed"
+}

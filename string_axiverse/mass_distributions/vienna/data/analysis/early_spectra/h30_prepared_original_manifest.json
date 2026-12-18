@@ -1,0 +1,19 @@
+{
+  "h11": 30,
+  "polytopes": 100,
+  "triangulations": 10,
+  "group_size": 4,
+  "precision_dps": 140,
+  "planck_mass_ev": 1.22e+28,
+  "W0": 1.0,
+  "cytools": "1.4.12",
+  "geometry_options": {
+    "cone_kind": "union",
+    "cone_solver": "cvxopt",
+    "triangulation_sampler": "fair"
+  },
+  "seed": 0,
+  "source": "full KS Cornell N-favorable catalog at revision 79879a2ab3d0159f0a4ce668a73ec550f8c9dc8e",
+  "sample_sha256": "4a5bddc4655d17bbbd528e7e95e4d92dd37077e08c001459fc426ec3ed749dae",
+  "code_sha256": "80ea888d2db0f4e6daf58cdd5ab289d673c942f6aaa4e844e2348a615fd3bc75"
+}

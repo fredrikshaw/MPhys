@@ -1,0 +1,2465 @@
+{
+  "source": "https://huggingface.co/datasets/aschachner/KS_Cornell",
+  "source_revision": "79879a2ab3d0159f0a4ce668a73ec550f8c9dc8e",
+  "source_license": "CC BY-SA 4.0",
+  "description": "Counts of four-dimensional Kreuzer\u2013Skarke reflexive polytopes by h11. Favorable counts use the N-lattice flag fav_N.",
+  "total_polytopes": 473800776,
+  "favorable_polytopes_N": 303506321,
+  "counts": [
+    {
+      "h11": 1,
+      "total_polytopes": 5,
+      "favorable_polytopes_N": 5
+    },
+    {
+      "h11": 2,
+      "total_polytopes": 36,
+      "favorable_polytopes_N": 36
+    },
+    {
+      "h11": 3,
+      "total_polytopes": 244,
+      "favorable_polytopes_N": 243
+    },
+    {
+      "h11": 4,
+      "total_polytopes": 1197,
+      "favorable_polytopes_N": 1185
+    },
+    {
+      "h11": 5,
+      "total_polytopes": 4990,
+      "favorable_polytopes_N": 4897
+    },
+    {
+      "h11": 6,
+      "total_polytopes": 17101,
+      "favorable_polytopes_N": 16608
+    },
+    {
+      "h11": 7,
+      "total_polytopes": 50376,
+      "favorable_polytopes_N": 48221
+    },
+    {
+      "h11": 8,
+      "total_polytopes": 128165,
+      "favorable_polytopes_N": 120759
+    },
+    {
+      "h11": 9,
+      "total_polytopes": 285929,
+      "favorable_polytopes_N": 264558
+    },
+    {
+      "h11": 10,
+      "total_polytopes": 568078,
+      "favorable_polytopes_N": 515319
+    },
+    {
+      "h11": 11,
+      "total_polytopes": 1022264,
+      "favorable_polytopes_N": 907838
+    },
+    {
+      "h11": 12,
+      "total_polytopes": 1685784,
+      "favorable_polytopes_N": 1464131
+    },
+    {
+      "h11": 13,
+      "total_polytopes": 2580222,
+      "favorable_polytopes_N": 2188349
+    },
+    {
+      "h11": 14,
+      "total_polytopes": 3697767,
+      "favorable_polytopes_N": 3061965
+    },
+    {
+      "h11": 15,
+      "total_polytopes": 5011933,
+      "favorable_polytopes_N": 4049152
+    },
+    {
+      "h11": 16,
+      "total_polytopes": 6473431,
+      "favorable_polytopes_N": 5099857
+    },
+    {
+      "h11": 17,
+      "total_polytopes": 8014611,
+      "favorable_polytopes_N": 6160244
+    },
+    {
+      "h11": 18,
+      "total_polytopes": 9561480,
+      "favorable_polytopes_N": 7174692
+    },
+    {
+      "h11": 19,
+      "total_polytopes": 11054578,
+      "favorable_polytopes_N": 8108639
+    },
+    {
+      "h11": 20,
+      "total_polytopes": 12434427,
+      "favorable_polytopes_N": 8931334
+    },
+    {
+      "h11": 21,
+      "total_polytopes": 13652664,
+      "favorable_polytopes_N": 9617720
+    },
+    {
+      "h11": 22,
+      "total_polytopes": 14677475,
+      "favorable_polytopes_N": 10159082
+    },
+    {
+      "h11": 23,
+      "total_polytopes": 15484811,
+      "favorable_polytopes_N": 10553677
+    },
+    {
+      "h11": 24,
+      "total_polytopes": 16088119,
+      "favorable_polytopes_N": 10808057
+    },
+    {
+      "h11": 25,
+      "total_polytopes": 16495690,
+      "favorable_polytopes_N": 10936593
+    },
+    {
+      "h11": 26,
+      "total_polytopes": 16695143,
+      "favorable_polytopes_N": 10939927
+    },
+    {
+      "h11": 27,
+      "total_polytopes": 16704590,
+      "favorable_polytopes_N": 10831692
+    },
+    {
+      "h11": 28,
+      "total_polytopes": 16561683,
+      "favorable_polytopes_N": 10642338
+    },
+    {
+      "h11": 29,
+      "total_polytopes": 16294127,
+      "favorable_polytopes_N": 10382904
+    },
+    {
+      "h11": 30,
+      "total_polytopes": 15914795,
+      "favorable_polytopes_N": 10061520
+    },
+    {
+      "h11": 31,
+      "total_polytopes": 15435372,
+      "favorable_polytopes_N": 9692783
+    },
+    {
+      "h11": 32,
+      "total_polytopes": 14864685,
+      "favorable_polytopes_N": 9279703
+    },
+    {
+      "h11": 33,
+      "total_polytopes": 14256434,
+      "favorable_polytopes_N": 8846675
+    },
+    {
+      "h11": 34,
+      "total_polytopes": 13625209,
+      "favorable_polytopes_N": 8409823
+    },
+    {
+      "h11": 35,
+      "total_polytopes": 12955936,
+      "favorable_polytopes_N": 7953694
+    },
+    {
+      "h11": 36,
+      "total_polytopes": 12262287,
+      "favorable_polytopes_N": 7493687
+    },
+    {
+      "h11": 37,
+      "total_polytopes": 11575115,
+      "favorable_polytopes_N": 7048002
+    },
+    {
+      "h11": 38,
+      "total_polytopes": 10911775,
+      "favorable_polytopes_N": 6615358
+    },
+    {
+      "h11": 39,
+      "total_polytopes": 10268905,
+      "favorable_polytopes_N": 6190871
+    },
+    {
+      "h11": 40,
+      "total_polytopes": 9620216,
+      "favorable_polytopes_N": 5778813
+    },
+    {
+      "h11": 41,
+      "total_polytopes": 8985575,
+      "favorable_polytopes_N": 5380587
+    },
+    {
+      "h11": 42,
+      "total_polytopes": 8391799,
+      "favorable_polytopes_N": 5008432
+    },
+    {
+      "h11": 43,
+      "total_polytopes": 7844256,
+      "favorable_polytopes_N": 4660325
+    },
+    {
+      "h11": 44,
+      "total_polytopes": 7305845,
+      "favorable_polytopes_N": 4325133
+    },
+    {
+      "h11": 45,
+      "total_polytopes": 6787275,
+      "favorable_polytopes_N": 4002119
+    },
+    {
+      "h11": 46,
+      "total_polytopes": 6304700,
+      "favorable_polytopes_N": 3709099
+    },
+    {
+      "h11": 47,
+      "total_polytopes": 5862747,
+      "favorable_polytopes_N": 3439173
+    },
+    {
+      "h11": 48,
+      "total_polytopes": 5450718,
+      "favorable_polytopes_N": 3182768
+    },
+    {
+      "h11": 49,
+      "total_polytopes": 5049915,
+      "favorable_polytopes_N": 2937517
+    },
+    {
+      "h11": 50,
+      "total_polytopes": 4659208,
+      "favorable_polytopes_N": 2707228
+    },
+    {
+      "h11": 51,
+      "total_polytopes": 4319071,
+      "favorable_polytopes_N": 2499960
+    },
+    {
+      "h11": 52,
+      "total_polytopes": 4009934,
+      "favorable_polytopes_N": 2310271
+    },
+    {
+      "h11": 53,
+      "total_polytopes": 3707739,
+      "favorable_polytopes_N": 2126194
+    },
+    {
+      "h11": 54,
+      "total_polytopes": 3419074,
+      "favorable_polytopes_N": 1955967
+    },
+    {
+      "h11": 55,
+      "total_polytopes": 3171468,
+      "favorable_polytopes_N": 1808948
+    },
+    {
+      "h11": 56,
+      "total_polytopes": 2945955,
+      "favorable_polytopes_N": 1674695
+    },
+    {
+      "h11": 57,
+      "total_polytopes": 2731476,
+      "favorable_polytopes_N": 1546345
+    },
+    {
+      "h11": 58,
+      "total_polytopes": 2523453,
+      "favorable_polytopes_N": 1426780
+    },
+    {
+      "h11": 59,
+      "total_polytopes": 2335819,
+      "favorable_polytopes_N": 1320781
+    },
+    {
+      "h11": 60,
+      "total_polytopes": 2174347,
+      "favorable_polytopes_N": 1228015
+    },
+    {
+      "h11": 61,
+      "total_polytopes": 2020708,
+      "favorable_polytopes_N": 1136782
+    },
+    {
+      "h11": 62,
+      "total_polytopes": 1863191,
+      "favorable_polytopes_N": 1044218
+    },
+    {
+      "h11": 63,
+      "total_polytopes": 1721926,
+      "favorable_polytopes_N": 962074
+    },
+    {
+      "h11": 64,
+      "total_polytopes": 1601745,
+      "favorable_polytopes_N": 894470
+    },
+    {
+      "h11": 65,
+      "total_polytopes": 1494731,
+      "favorable_polytopes_N": 830168
+    },
+    {
+      "h11": 66,
+      "total_polytopes": 1381177,
+      "favorable_polytopes_N": 765294
+    },
+    {
+      "h11": 67,
+      "total_polytopes": 1272991,
+      "favorable_polytopes_N": 705837
+    },
+    {
+      "h11": 68,
+      "total_polytopes": 1181279,
+      "favorable_polytopes_N": 654851
+    },
+    {
+      "h11": 69,
+      "total_polytopes": 1100937,
+      "favorable_polytopes_N": 607056
+    },
+    {
+      "h11": 70,
+      "total_polytopes": 1018865,
+      "favorable_polytopes_N": 559062
+    },
+    {
+      "h11": 71,
+      "total_polytopes": 937218,
+      "favorable_polytopes_N": 514549
+    },
+    {
+      "h11": 72,
+      "total_polytopes": 870882,
+      "favorable_polytopes_N": 477501
+    },
+    {
+      "h11": 73,
+      "total_polytopes": 819610,
+      "favorable_polytopes_N": 446739
+    },
+    {
+      "h11": 74,
+      "total_polytopes": 760930,
+      "favorable_polytopes_N": 415340
+    },
+    {
+      "h11": 75,
+      "total_polytopes": 702815,
+      "favorable_polytopes_N": 383096
+    },
+    {
+      "h11": 76,
+      "total_polytopes": 653603,
+      "favorable_polytopes_N": 357352
+    },
+    {
+      "h11": 77,
+      "total_polytopes": 610911,
+      "favorable_polytopes_N": 334812
+    },
+    {
+      "h11": 78,
+      "total_polytopes": 569529,
+      "favorable_polytopes_N": 310032
+    },
+    {
+      "h11": 79,
+      "total_polytopes": 529157,
+      "favorable_polytopes_N": 286686
+    },
+    {
+      "h11": 80,
+      "total_polytopes": 487805,
+      "favorable_polytopes_N": 266106
+    },
+    {
+      "h11": 81,
+      "total_polytopes": 457114,
+      "favorable_polytopes_N": 248847
+    },
+    {
+      "h11": 82,
+      "total_polytopes": 429217,
+      "favorable_polytopes_N": 232444
+    },
+    {
+      "h11": 83,
+      "total_polytopes": 395171,
+      "favorable_polytopes_N": 214293
+    },
+    {
+      "h11": 84,
+      "total_polytopes": 365337,
+      "favorable_polytopes_N": 198035
+    },
+    {
+      "h11": 85,
+      "total_polytopes": 339574,
+      "favorable_polytopes_N": 184815
+    },
+    {
+      "h11": 86,
+      "total_polytopes": 318469,
+      "favorable_polytopes_N": 172993
+    },
+    {
+      "h11": 87,
+      "total_polytopes": 300201,
+      "favorable_polytopes_N": 160573
+    },
+    {
+      "h11": 88,
+      "total_polytopes": 277140,
+      "favorable_polytopes_N": 149220
+    },
+    {
+      "h11": 89,
+      "total_polytopes": 259954,
+      "favorable_polytopes_N": 140825
+    },
+    {
+      "h11": 90,
+      "total_polytopes": 246570,
+      "favorable_polytopes_N": 133147
+    },
+    {
+      "h11": 91,
+      "total_polytopes": 231932,
+      "favorable_polytopes_N": 124184
+    },
+    {
+      "h11": 92,
+      "total_polytopes": 213527,
+      "favorable_polytopes_N": 115292
+    },
+    {
+      "h11": 93,
+      "total_polytopes": 200373,
+      "favorable_polytopes_N": 108877
+    },
+    {
+      "h11": 94,
+      "total_polytopes": 189063,
+      "favorable_polytopes_N": 103014
+    },
+    {
+      "h11": 95,
+      "total_polytopes": 179981,
+      "favorable_polytopes_N": 97113
+    },
+    {
+      "h11": 96,
+      "total_polytopes": 166115,
+      "favorable_polytopes_N": 90143
+    },
+    {
+      "h11": 97,
+      "total_polytopes": 156128,
+      "favorable_polytopes_N": 84676
+    },
+    {
+      "h11": 98,
+      "total_polytopes": 147724,
+      "favorable_polytopes_N": 80202
+    },
+    {
+      "h11": 99,
+      "total_polytopes": 138966,
+      "favorable_polytopes_N": 74943
+    },
+    {
+      "h11": 100,
+      "total_polytopes": 129605,
+      "favorable_polytopes_N": 69601
+    },
+    {
+      "h11": 101,
+      "total_polytopes": 120539,
+      "favorable_polytopes_N": 65326
+    },
+    {
+      "h11": 102,
+      "total_polytopes": 113443,
+      "favorable_polytopes_N": 61660
+    },
+    {
+      "h11": 103,
+      "total_polytopes": 107798,
+      "favorable_polytopes_N": 58142
+    },
+    {
+      "h11": 104,
+      "total_polytopes": 100296,
+      "favorable_polytopes_N": 54473
+    },
+    {
+      "h11": 105,
+      "total_polytopes": 92887,
+      "favorable_polytopes_N": 50531
+    },
+    {
+      "h11": 106,
+      "total_polytopes": 88671,
+      "favorable_polytopes_N": 47823
+    },
+    {
+      "h11": 107,
+      "total_polytopes": 84172,
+      "favorable_polytopes_N": 45396
+    },
+    {
+      "h11": 108,
+      "total_polytopes": 78528,
+      "favorable_polytopes_N": 42166
+    },
+    {
+      "h11": 109,
+      "total_polytopes": 73870,
+      "favorable_polytopes_N": 39632
+    },
+    {
+      "h11": 110,
+      "total_polytopes": 68453,
+      "favorable_polytopes_N": 37395
+    },
+    {
+      "h11": 111,
+      "total_polytopes": 65265,
+      "favorable_polytopes_N": 35333
+    },
+    {
+      "h11": 112,
+      "total_polytopes": 62028,
+      "favorable_polytopes_N": 33061
+    },
+    {
+      "h11": 113,
+      "total_polytopes": 57568,
+      "favorable_polytopes_N": 30890
+    },
+    {
+      "h11": 114,
+      "total_polytopes": 54055,
+      "favorable_polytopes_N": 28976
+    },
+    {
+      "h11": 115,
+      "total_polytopes": 51509,
+      "favorable_polytopes_N": 27476
+    },
+    {
+      "h11": 116,
+      "total_polytopes": 48760,
+      "favorable_polytopes_N": 26103
+    },
+    {
+      "h11": 117,
+      "total_polytopes": 46463,
+      "favorable_polytopes_N": 24648
+    },
+    {
+      "h11": 118,
+      "total_polytopes": 43845,
+      "favorable_polytopes_N": 23529
+    },
+    {
+      "h11": 119,
+      "total_polytopes": 41988,
+      "favorable_polytopes_N": 22608
+    },
+    {
+      "h11": 120,
+      "total_polytopes": 39847,
+      "favorable_polytopes_N": 21507
+    },
+    {
+      "h11": 121,
+      "total_polytopes": 36918,
+      "favorable_polytopes_N": 20055
+    },
+    {
+      "h11": 122,
+      "total_polytopes": 35148,
+      "favorable_polytopes_N": 19057
+    },
+    {
+      "h11": 123,
+      "total_polytopes": 33828,
+      "favorable_polytopes_N": 18423
+    },
+    {
+      "h11": 124,
+      "total_polytopes": 32899,
+      "favorable_polytopes_N": 17773
+    },
+    {
+      "h11": 125,
+      "total_polytopes": 30766,
+      "favorable_polytopes_N": 16791
+    },
+    {
+      "h11": 126,
+      "total_polytopes": 28956,
+      "favorable_polytopes_N": 15757
+    },
+    {
+      "h11": 127,
+      "total_polytopes": 27417,
+      "favorable_polytopes_N": 14890
+    },
+    {
+      "h11": 128,
+      "total_polytopes": 26034,
+      "favorable_polytopes_N": 14142
+    },
+    {
+      "h11": 129,
+      "total_polytopes": 24129,
+      "favorable_polytopes_N": 13043
+    },
+    {
+      "h11": 130,
+      "total_polytopes": 23001,
+      "favorable_polytopes_N": 12266
+    },
+    {
+      "h11": 131,
+      "total_polytopes": 21628,
+      "favorable_polytopes_N": 11626
+    },
+    {
+      "h11": 132,
+      "total_polytopes": 19974,
+      "favorable_polytopes_N": 10786
+    },
+    {
+      "h11": 133,
+      "total_polytopes": 19323,
+      "favorable_polytopes_N": 10277
+    },
+    {
+      "h11": 134,
+      "total_polytopes": 17814,
+      "favorable_polytopes_N": 9729
+    },
+    {
+      "h11": 135,
+      "total_polytopes": 16731,
+      "favorable_polytopes_N": 8997
+    },
+    {
+      "h11": 136,
+      "total_polytopes": 16103,
+      "favorable_polytopes_N": 8550
+    },
+    {
+      "h11": 137,
+      "total_polytopes": 14628,
+      "favorable_polytopes_N": 7871
+    },
+    {
+      "h11": 138,
+      "total_polytopes": 13811,
+      "favorable_polytopes_N": 7471
+    },
+    {
+      "h11": 139,
+      "total_polytopes": 13184,
+      "favorable_polytopes_N": 7193
+    },
+    {
+      "h11": 140,
+      "total_polytopes": 12392,
+      "favorable_polytopes_N": 6792
+    },
+    {
+      "h11": 141,
+      "total_polytopes": 11996,
+      "favorable_polytopes_N": 6432
+    },
+    {
+      "h11": 142,
+      "total_polytopes": 11282,
+      "favorable_polytopes_N": 6139
+    },
+    {
+      "h11": 143,
+      "total_polytopes": 10403,
+      "favorable_polytopes_N": 5657
+    },
+    {
+      "h11": 144,
+      "total_polytopes": 10162,
+      "favorable_polytopes_N": 5335
+    },
+    {
+      "h11": 145,
+      "total_polytopes": 9411,
+      "favorable_polytopes_N": 4993
+    },
+    {
+      "h11": 146,
+      "total_polytopes": 8925,
+      "favorable_polytopes_N": 4735
+    },
+    {
+      "h11": 147,
+      "total_polytopes": 8306,
+      "favorable_polytopes_N": 4566
+    },
+    {
+      "h11": 148,
+      "total_polytopes": 7645,
+      "favorable_polytopes_N": 4235
+    },
+    {
+      "h11": 149,
+      "total_polytopes": 7317,
+      "favorable_polytopes_N": 4082
+    },
+    {
+      "h11": 150,
+      "total_polytopes": 6849,
+      "favorable_polytopes_N": 3795
+    },
+    {
+      "h11": 151,
+      "total_polytopes": 6443,
+      "favorable_polytopes_N": 3555
+    },
+    {
+      "h11": 152,
+      "total_polytopes": 6491,
+      "favorable_polytopes_N": 3478
+    },
+    {
+      "h11": 153,
+      "total_polytopes": 6064,
+      "favorable_polytopes_N": 3306
+    },
+    {
+      "h11": 154,
+      "total_polytopes": 5855,
+      "favorable_polytopes_N": 3119
+    },
+    {
+      "h11": 155,
+      "total_polytopes": 5440,
+      "favorable_polytopes_N": 3012
+    },
+    {
+      "h11": 156,
+      "total_polytopes": 5239,
+      "favorable_polytopes_N": 2981
+    },
+    {
+      "h11": 157,
+      "total_polytopes": 5157,
+      "favorable_polytopes_N": 2840
+    },
+    {
+      "h11": 158,
+      "total_polytopes": 4726,
+      "favorable_polytopes_N": 2639
+    },
+    {
+      "h11": 159,
+      "total_polytopes": 4352,
+      "favorable_polytopes_N": 2407
+    },
+    {
+      "h11": 160,
+      "total_polytopes": 4101,
+      "favorable_polytopes_N": 2297
+    },
+    {
+      "h11": 161,
+      "total_polytopes": 3983,
+      "favorable_polytopes_N": 2221
+    },
+    {
+      "h11": 162,
+      "total_polytopes": 3664,
+      "favorable_polytopes_N": 2034
+    },
+    {
+      "h11": 163,
+      "total_polytopes": 3609,
+      "favorable_polytopes_N": 1979
+    },
+    {
+      "h11": 164,
+      "total_polytopes": 3405,
+      "favorable_polytopes_N": 1960
+    },
+    {
+      "h11": 165,
+      "total_polytopes": 3160,
+      "favorable_polytopes_N": 1802
+    },
+    {
+      "h11": 166,
+      "total_polytopes": 2944,
+      "favorable_polytopes_N": 1690
+    },
+    {
+      "h11": 167,
+      "total_polytopes": 2613,
+      "favorable_polytopes_N": 1515
+    },
+    {
+      "h11": 168,
+      "total_polytopes": 2519,
+      "favorable_polytopes_N": 1478
+    },
+    {
+      "h11": 169,
+      "total_polytopes": 2490,
+      "favorable_polytopes_N": 1469
+    },
+    {
+      "h11": 170,
+      "total_polytopes": 2502,
+      "favorable_polytopes_N": 1403
+    },
+    {
+      "h11": 171,
+      "total_polytopes": 2458,
+      "favorable_polytopes_N": 1404
+    },
+    {
+      "h11": 172,
+      "total_polytopes": 2367,
+      "favorable_polytopes_N": 1398
+    },
+    {
+      "h11": 173,
+      "total_polytopes": 2320,
+      "favorable_polytopes_N": 1371
+    },
+    {
+      "h11": 174,
+      "total_polytopes": 2273,
+      "favorable_polytopes_N": 1283
+    },
+    {
+      "h11": 175,
+      "total_polytopes": 1945,
+      "favorable_polytopes_N": 1117
+    },
+    {
+      "h11": 176,
+      "total_polytopes": 1779,
+      "favorable_polytopes_N": 1019
+    },
+    {
+      "h11": 177,
+      "total_polytopes": 1637,
+      "favorable_polytopes_N": 979
+    },
+    {
+      "h11": 178,
+      "total_polytopes": 1592,
+      "favorable_polytopes_N": 941
+    },
+    {
+      "h11": 179,
+      "total_polytopes": 1615,
+      "favorable_polytopes_N": 955
+    },
+    {
+      "h11": 180,
+      "total_polytopes": 1486,
+      "favorable_polytopes_N": 899
+    },
+    {
+      "h11": 181,
+      "total_polytopes": 1488,
+      "favorable_polytopes_N": 873
+    },
+    {
+      "h11": 182,
+      "total_polytopes": 1514,
+      "favorable_polytopes_N": 818
+    },
+    {
+      "h11": 183,
+      "total_polytopes": 1378,
+      "favorable_polytopes_N": 753
+    },
+    {
+      "h11": 184,
+      "total_polytopes": 1357,
+      "favorable_polytopes_N": 712
+    },
+    {
+      "h11": 185,
+      "total_polytopes": 1318,
+      "favorable_polytopes_N": 750
+    },
+    {
+      "h11": 186,
+      "total_polytopes": 1315,
+      "favorable_polytopes_N": 766
+    },
+    {
+      "h11": 187,
+      "total_polytopes": 1290,
+      "favorable_polytopes_N": 742
+    },
+    {
+      "h11": 188,
+      "total_polytopes": 1246,
+      "favorable_polytopes_N": 744
+    },
+    {
+      "h11": 189,
+      "total_polytopes": 1090,
+      "favorable_polytopes_N": 664
+    },
+    {
+      "h11": 190,
+      "total_polytopes": 1209,
+      "favorable_polytopes_N": 685
+    },
+    {
+      "h11": 191,
+      "total_polytopes": 1041,
+      "favorable_polytopes_N": 606
+    },
+    {
+      "h11": 192,
+      "total_polytopes": 888,
+      "favorable_polytopes_N": 521
+    },
+    {
+      "h11": 193,
+      "total_polytopes": 926,
+      "favorable_polytopes_N": 525
+    },
+    {
+      "h11": 194,
+      "total_polytopes": 840,
+      "favorable_polytopes_N": 515
+    },
+    {
+      "h11": 195,
+      "total_polytopes": 830,
+      "favorable_polytopes_N": 497
+    },
+    {
+      "h11": 196,
+      "total_polytopes": 759,
+      "favorable_polytopes_N": 462
+    },
+    {
+      "h11": 197,
+      "total_polytopes": 646,
+      "favorable_polytopes_N": 419
+    },
+    {
+      "h11": 198,
+      "total_polytopes": 655,
+      "favorable_polytopes_N": 409
+    },
+    {
+      "h11": 199,
+      "total_polytopes": 766,
+      "favorable_polytopes_N": 415
+    },
+    {
+      "h11": 200,
+      "total_polytopes": 706,
+      "favorable_polytopes_N": 389
+    },
+    {
+      "h11": 201,
+      "total_polytopes": 689,
+      "favorable_polytopes_N": 389
+    },
+    {
+      "h11": 202,
+      "total_polytopes": 665,
+      "favorable_polytopes_N": 397
+    },
+    {
+      "h11": 203,
+      "total_polytopes": 670,
+      "favorable_polytopes_N": 385
+    },
+    {
+      "h11": 204,
+      "total_polytopes": 608,
+      "favorable_polytopes_N": 364
+    },
+    {
+      "h11": 205,
+      "total_polytopes": 535,
+      "favorable_polytopes_N": 324
+    },
+    {
+      "h11": 206,
+      "total_polytopes": 522,
+      "favorable_polytopes_N": 315
+    },
+    {
+      "h11": 207,
+      "total_polytopes": 507,
+      "favorable_polytopes_N": 315
+    },
+    {
+      "h11": 208,
+      "total_polytopes": 444,
+      "favorable_polytopes_N": 279
+    },
+    {
+      "h11": 209,
+      "total_polytopes": 463,
+      "favorable_polytopes_N": 267
+    },
+    {
+      "h11": 210,
+      "total_polytopes": 483,
+      "favorable_polytopes_N": 276
+    },
+    {
+      "h11": 211,
+      "total_polytopes": 465,
+      "favorable_polytopes_N": 243
+    },
+    {
+      "h11": 212,
+      "total_polytopes": 441,
+      "favorable_polytopes_N": 243
+    },
+    {
+      "h11": 213,
+      "total_polytopes": 375,
+      "favorable_polytopes_N": 208
+    },
+    {
+      "h11": 214,
+      "total_polytopes": 376,
+      "favorable_polytopes_N": 210
+    },
+    {
+      "h11": 215,
+      "total_polytopes": 392,
+      "favorable_polytopes_N": 233
+    },
+    {
+      "h11": 216,
+      "total_polytopes": 443,
+      "favorable_polytopes_N": 237
+    },
+    {
+      "h11": 217,
+      "total_polytopes": 460,
+      "favorable_polytopes_N": 261
+    },
+    {
+      "h11": 218,
+      "total_polytopes": 394,
+      "favorable_polytopes_N": 257
+    },
+    {
+      "h11": 219,
+      "total_polytopes": 353,
+      "favorable_polytopes_N": 224
+    },
+    {
+      "h11": 220,
+      "total_polytopes": 356,
+      "favorable_polytopes_N": 208
+    },
+    {
+      "h11": 221,
+      "total_polytopes": 313,
+      "favorable_polytopes_N": 187
+    },
+    {
+      "h11": 222,
+      "total_polytopes": 271,
+      "favorable_polytopes_N": 160
+    },
+    {
+      "h11": 223,
+      "total_polytopes": 259,
+      "favorable_polytopes_N": 161
+    },
+    {
+      "h11": 224,
+      "total_polytopes": 266,
+      "favorable_polytopes_N": 161
+    },
+    {
+      "h11": 225,
+      "total_polytopes": 262,
+      "favorable_polytopes_N": 165
+    },
+    {
+      "h11": 226,
+      "total_polytopes": 210,
+      "favorable_polytopes_N": 153
+    },
+    {
+      "h11": 227,
+      "total_polytopes": 209,
+      "favorable_polytopes_N": 144
+    },
+    {
+      "h11": 228,
+      "total_polytopes": 237,
+      "favorable_polytopes_N": 132
+    },
+    {
+      "h11": 229,
+      "total_polytopes": 257,
+      "favorable_polytopes_N": 150
+    },
+    {
+      "h11": 230,
+      "total_polytopes": 219,
+      "favorable_polytopes_N": 113
+    },
+    {
+      "h11": 231,
+      "total_polytopes": 203,
+      "favorable_polytopes_N": 127
+    },
+    {
+      "h11": 232,
+      "total_polytopes": 209,
+      "favorable_polytopes_N": 123
+    },
+    {
+      "h11": 233,
+      "total_polytopes": 213,
+      "favorable_polytopes_N": 111
+    },
+    {
+      "h11": 234,
+      "total_polytopes": 190,
+      "favorable_polytopes_N": 124
+    },
+    {
+      "h11": 235,
+      "total_polytopes": 172,
+      "favorable_polytopes_N": 113
+    },
+    {
+      "h11": 236,
+      "total_polytopes": 172,
+      "favorable_polytopes_N": 114
+    },
+    {
+      "h11": 237,
+      "total_polytopes": 147,
+      "favorable_polytopes_N": 106
+    },
+    {
+      "h11": 238,
+      "total_polytopes": 165,
+      "favorable_polytopes_N": 94
+    },
+    {
+      "h11": 239,
+      "total_polytopes": 151,
+      "favorable_polytopes_N": 78
+    },
+    {
+      "h11": 240,
+      "total_polytopes": 159,
+      "favorable_polytopes_N": 85
+    },
+    {
+      "h11": 241,
+      "total_polytopes": 134,
+      "favorable_polytopes_N": 79
+    },
+    {
+      "h11": 242,
+      "total_polytopes": 138,
+      "favorable_polytopes_N": 78
+    },
+    {
+      "h11": 243,
+      "total_polytopes": 132,
+      "favorable_polytopes_N": 77
+    },
+    {
+      "h11": 244,
+      "total_polytopes": 145,
+      "favorable_polytopes_N": 89
+    },
+    {
+      "h11": 245,
+      "total_polytopes": 164,
+      "favorable_polytopes_N": 94
+    },
+    {
+      "h11": 246,
+      "total_polytopes": 168,
+      "favorable_polytopes_N": 103
+    },
+    {
+      "h11": 247,
+      "total_polytopes": 134,
+      "favorable_polytopes_N": 92
+    },
+    {
+      "h11": 248,
+      "total_polytopes": 129,
+      "favorable_polytopes_N": 85
+    },
+    {
+      "h11": 249,
+      "total_polytopes": 112,
+      "favorable_polytopes_N": 69
+    },
+    {
+      "h11": 250,
+      "total_polytopes": 129,
+      "favorable_polytopes_N": 73
+    },
+    {
+      "h11": 251,
+      "total_polytopes": 114,
+      "favorable_polytopes_N": 71
+    },
+    {
+      "h11": 252,
+      "total_polytopes": 78,
+      "favorable_polytopes_N": 56
+    },
+    {
+      "h11": 253,
+      "total_polytopes": 102,
+      "favorable_polytopes_N": 61
+    },
+    {
+      "h11": 254,
+      "total_polytopes": 104,
+      "favorable_polytopes_N": 70
+    },
+    {
+      "h11": 255,
+      "total_polytopes": 81,
+      "favorable_polytopes_N": 65
+    },
+    {
+      "h11": 256,
+      "total_polytopes": 68,
+      "favorable_polytopes_N": 52
+    },
+    {
+      "h11": 257,
+      "total_polytopes": 81,
+      "favorable_polytopes_N": 44
+    },
+    {
+      "h11": 258,
+      "total_polytopes": 81,
+      "favorable_polytopes_N": 47
+    },
+    {
+      "h11": 259,
+      "total_polytopes": 87,
+      "favorable_polytopes_N": 42
+    },
+    {
+      "h11": 260,
+      "total_polytopes": 72,
+      "favorable_polytopes_N": 40
+    },
+    {
+      "h11": 261,
+      "total_polytopes": 80,
+      "favorable_polytopes_N": 50
+    },
+    {
+      "h11": 262,
+      "total_polytopes": 76,
+      "favorable_polytopes_N": 45
+    },
+    {
+      "h11": 263,
+      "total_polytopes": 72,
+      "favorable_polytopes_N": 45
+    },
+    {
+      "h11": 264,
+      "total_polytopes": 66,
+      "favorable_polytopes_N": 45
+    },
+    {
+      "h11": 265,
+      "total_polytopes": 58,
+      "favorable_polytopes_N": 44
+    },
+    {
+      "h11": 266,
+      "total_polytopes": 50,
+      "favorable_polytopes_N": 37
+    },
+    {
+      "h11": 267,
+      "total_polytopes": 66,
+      "favorable_polytopes_N": 36
+    },
+    {
+      "h11": 268,
+      "total_polytopes": 58,
+      "favorable_polytopes_N": 26
+    },
+    {
+      "h11": 269,
+      "total_polytopes": 58,
+      "favorable_polytopes_N": 29
+    },
+    {
+      "h11": 270,
+      "total_polytopes": 46,
+      "favorable_polytopes_N": 30
+    },
+    {
+      "h11": 271,
+      "total_polytopes": 62,
+      "favorable_polytopes_N": 36
+    },
+    {
+      "h11": 272,
+      "total_polytopes": 58,
+      "favorable_polytopes_N": 39
+    },
+    {
+      "h11": 273,
+      "total_polytopes": 43,
+      "favorable_polytopes_N": 32
+    },
+    {
+      "h11": 274,
+      "total_polytopes": 56,
+      "favorable_polytopes_N": 26
+    },
+    {
+      "h11": 275,
+      "total_polytopes": 67,
+      "favorable_polytopes_N": 40
+    },
+    {
+      "h11": 276,
+      "total_polytopes": 40,
+      "favorable_polytopes_N": 30
+    },
+    {
+      "h11": 277,
+      "total_polytopes": 48,
+      "favorable_polytopes_N": 31
+    },
+    {
+      "h11": 278,
+      "total_polytopes": 44,
+      "favorable_polytopes_N": 28
+    },
+    {
+      "h11": 279,
+      "total_polytopes": 34,
+      "favorable_polytopes_N": 22
+    },
+    {
+      "h11": 280,
+      "total_polytopes": 46,
+      "favorable_polytopes_N": 27
+    },
+    {
+      "h11": 281,
+      "total_polytopes": 24,
+      "favorable_polytopes_N": 20
+    },
+    {
+      "h11": 282,
+      "total_polytopes": 43,
+      "favorable_polytopes_N": 25
+    },
+    {
+      "h11": 283,
+      "total_polytopes": 36,
+      "favorable_polytopes_N": 23
+    },
+    {
+      "h11": 284,
+      "total_polytopes": 28,
+      "favorable_polytopes_N": 25
+    },
+    {
+      "h11": 285,
+      "total_polytopes": 18,
+      "favorable_polytopes_N": 14
+    },
+    {
+      "h11": 286,
+      "total_polytopes": 28,
+      "favorable_polytopes_N": 15
+    },
+    {
+      "h11": 287,
+      "total_polytopes": 23,
+      "favorable_polytopes_N": 12
+    },
+    {
+      "h11": 288,
+      "total_polytopes": 30,
+      "favorable_polytopes_N": 9
+    },
+    {
+      "h11": 289,
+      "total_polytopes": 19,
+      "favorable_polytopes_N": 9
+    },
+    {
+      "h11": 290,
+      "total_polytopes": 25,
+      "favorable_polytopes_N": 12
+    },
+    {
+      "h11": 291,
+      "total_polytopes": 28,
+      "favorable_polytopes_N": 16
+    },
+    {
+      "h11": 292,
+      "total_polytopes": 13,
+      "favorable_polytopes_N": 9
+    },
+    {
+      "h11": 293,
+      "total_polytopes": 15,
+      "favorable_polytopes_N": 8
+    },
+    {
+      "h11": 294,
+      "total_polytopes": 18,
+      "favorable_polytopes_N": 16
+    },
+    {
+      "h11": 295,
+      "total_polytopes": 12,
+      "favorable_polytopes_N": 10
+    },
+    {
+      "h11": 296,
+      "total_polytopes": 16,
+      "favorable_polytopes_N": 6
+    },
+    {
+      "h11": 297,
+      "total_polytopes": 14,
+      "favorable_polytopes_N": 6
+    },
+    {
+      "h11": 298,
+      "total_polytopes": 16,
+      "favorable_polytopes_N": 7
+    },
+    {
+      "h11": 299,
+      "total_polytopes": 13,
+      "favorable_polytopes_N": 7
+    },
+    {
+      "h11": 300,
+      "total_polytopes": 20,
+      "favorable_polytopes_N": 10
+    },
+    {
+      "h11": 301,
+      "total_polytopes": 19,
+      "favorable_polytopes_N": 15
+    },
+    {
+      "h11": 302,
+      "total_polytopes": 13,
+      "favorable_polytopes_N": 11
+    },
+    {
+      "h11": 303,
+      "total_polytopes": 10,
+      "favorable_polytopes_N": 4
+    },
+    {
+      "h11": 304,
+      "total_polytopes": 16,
+      "favorable_polytopes_N": 6
+    },
+    {
+      "h11": 305,
+      "total_polytopes": 9,
+      "favorable_polytopes_N": 7
+    },
+    {
+      "h11": 306,
+      "total_polytopes": 11,
+      "favorable_polytopes_N": 6
+    },
+    {
+      "h11": 307,
+      "total_polytopes": 15,
+      "favorable_polytopes_N": 9
+    },
+    {
+      "h11": 308,
+      "total_polytopes": 11,
+      "favorable_polytopes_N": 6
+    },
+    {
+      "h11": 309,
+      "total_polytopes": 16,
+      "favorable_polytopes_N": 11
+    },
+    {
+      "h11": 310,
+      "total_polytopes": 7,
+      "favorable_polytopes_N": 7
+    },
+    {
+      "h11": 311,
+      "total_polytopes": 17,
+      "favorable_polytopes_N": 12
+    },
+    {
+      "h11": 312,
+      "total_polytopes": 14,
+      "favorable_polytopes_N": 10
+    },
+    {
+      "h11": 313,
+      "total_polytopes": 2,
+      "favorable_polytopes_N": 2
+    },
+    {
+      "h11": 314,
+      "total_polytopes": 1,
+      "favorable_polytopes_N": 1
+    },
+    {
+      "h11": 315,
+      "total_polytopes": 11,
+      "favorable_polytopes_N": 5
+    },
+    {
+      "h11": 316,
+      "total_polytopes": 6,
+      "favorable_polytopes_N": 4
+    },
+    {
+      "h11": 317,
+      "total_polytopes": 17,
+      "favorable_polytopes_N": 4
+    },
+    {
+      "h11": 318,
+      "total_polytopes": 10,
+      "favorable_polytopes_N": 8
+    },
+    {
+      "h11": 319,
+      "total_polytopes": 11,
+      "favorable_polytopes_N": 6
+    },
+    {
+      "h11": 320,
+      "total_polytopes": 6,
+      "favorable_polytopes_N": 3
+    },
+    {
+      "h11": 321,
+      "total_polytopes": 6,
+      "favorable_polytopes_N": 5
+    },
+    {
+      "h11": 322,
+      "total_polytopes": 1,
+      "favorable_polytopes_N": 1
+    },
+    {
+      "h11": 323,
+      "total_polytopes": 3,
+      "favorable_polytopes_N": 3
+    },
+    {
+      "h11": 324,
+      "total_polytopes": 2,
+      "favorable_polytopes_N": 2
+    },
+    {
+      "h11": 325,
+      "total_polytopes": 5,
+      "favorable_polytopes_N": 1
+    },
+    {
+      "h11": 326,
+      "total_polytopes": 7,
+      "favorable_polytopes_N": 3
+    },
+    {
+      "h11": 327,
+      "total_polytopes": 2,
+      "favorable_polytopes_N": 2
+    },
+    {
+      "h11": 328,
+      "total_polytopes": 3,
+      "favorable_polytopes_N": 2
+    },
+    {
+      "h11": 329,
+      "total_polytopes": 10,
+      "favorable_polytopes_N": 5
+    },
+    {
+      "h11": 330,
+      "total_polytopes": 6,
+      "favorable_polytopes_N": 4
+    },
+    {
+      "h11": 331,
+      "total_polytopes": 1,
+      "favorable_polytopes_N": 1
+    },
+    {
+      "h11": 332,
+      "total_polytopes": 2,
+      "favorable_polytopes_N": 2
+    },
+    {
+      "h11": 333,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 334,
+      "total_polytopes": 3,
+      "favorable_polytopes_N": 2
+    },
+    {
+      "h11": 335,
+      "total_polytopes": 2,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 336,
+      "total_polytopes": 1,
+      "favorable_polytopes_N": 1
+    },
+    {
+      "h11": 337,
+      "total_polytopes": 4,
+      "favorable_polytopes_N": 2
+    },
+    {
+      "h11": 338,
+      "total_polytopes": 5,
+      "favorable_polytopes_N": 3
+    },
+    {
+      "h11": 339,
+      "total_polytopes": 2,
+      "favorable_polytopes_N": 2
+    },
+    {
+      "h11": 340,
+      "total_polytopes": 6,
+      "favorable_polytopes_N": 5
+    },
+    {
+      "h11": 341,
+      "total_polytopes": 8,
+      "favorable_polytopes_N": 7
+    },
+    {
+      "h11": 342,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 343,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 344,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 345,
+      "total_polytopes": 2,
+      "favorable_polytopes_N": 1
+    },
+    {
+      "h11": 346,
+      "total_polytopes": 12,
+      "favorable_polytopes_N": 3
+    },
+    {
+      "h11": 347,
+      "total_polytopes": 4,
+      "favorable_polytopes_N": 4
+    },
+    {
+      "h11": 348,
+      "total_polytopes": 7,
+      "favorable_polytopes_N": 5
+    },
+    {
+      "h11": 349,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 350,
+      "total_polytopes": 1,
+      "favorable_polytopes_N": 1
+    },
+    {
+      "h11": 351,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 352,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 353,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 354,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 355,
+      "total_polytopes": 3,
+      "favorable_polytopes_N": 1
+    },
+    {
+      "h11": 356,
+      "total_polytopes": 1,
+      "favorable_polytopes_N": 1
+    },
+    {
+      "h11": 357,
+      "total_polytopes": 2,
+      "favorable_polytopes_N": 2
+    },
+    {
+      "h11": 358,
+      "total_polytopes": 7,
+      "favorable_polytopes_N": 5
+    },
+    {
+      "h11": 359,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 360,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 361,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 362,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 363,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 364,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 365,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 366,
+      "total_polytopes": 2,
+      "favorable_polytopes_N": 1
+    },
+    {
+      "h11": 367,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 368,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 369,
+      "total_polytopes": 1,
+      "favorable_polytopes_N": 1
+    },
+    {
+      "h11": 370,
+      "total_polytopes": 3,
+      "favorable_polytopes_N": 3
+    },
+    {
+      "h11": 371,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 372,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 373,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 374,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 375,
+      "total_polytopes": 9,
+      "favorable_polytopes_N": 3
+    },
+    {
+      "h11": 376,
+      "total_polytopes": 2,
+      "favorable_polytopes_N": 2
+    },
+    {
+      "h11": 377,
+      "total_polytopes": 3,
+      "favorable_polytopes_N": 2
+    },
+    {
+      "h11": 378,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 379,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 380,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 381,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 382,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 383,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 384,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 385,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 386,
+      "total_polytopes": 1,
+      "favorable_polytopes_N": 1
+    },
+    {
+      "h11": 387,
+      "total_polytopes": 4,
+      "favorable_polytopes_N": 4
+    },
+    {
+      "h11": 388,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 389,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 390,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 391,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 392,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 393,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 394,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 395,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 396,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 397,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 398,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 399,
+      "total_polytopes": 1,
+      "favorable_polytopes_N": 1
+    },
+    {
+      "h11": 400,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 401,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 402,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 403,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 404,
+      "total_polytopes": 6,
+      "favorable_polytopes_N": 3
+    },
+    {
+      "h11": 405,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 406,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 407,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 408,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 409,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 410,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 411,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 412,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 413,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 414,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 415,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 416,
+      "total_polytopes": 2,
+      "favorable_polytopes_N": 2
+    },
+    {
+      "h11": 417,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 418,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 419,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 420,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 421,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 422,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 423,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 424,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 425,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 426,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 427,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 428,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 429,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 430,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 431,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 432,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 433,
+      "total_polytopes": 4,
+      "favorable_polytopes_N": 3
+    },
+    {
+      "h11": 434,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 435,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 436,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 437,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 438,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 439,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 440,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 441,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 442,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 443,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 444,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 445,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 446,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 447,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 448,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 449,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 450,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 451,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 452,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 453,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 454,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 455,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 456,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 457,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 458,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 459,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 460,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 461,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 462,
+      "total_polytopes": 2,
+      "favorable_polytopes_N": 2
+    },
+    {
+      "h11": 463,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 464,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 465,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 466,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 467,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 468,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 469,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 470,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 471,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 472,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 473,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 474,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 475,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 476,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 477,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 478,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 479,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 480,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 481,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 482,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 483,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 484,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 485,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 486,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 487,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 488,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 489,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 490,
+      "total_polytopes": 0,
+      "favorable_polytopes_N": 0
+    },
+    {
+      "h11": 491,
+      "total_polytopes": 1,
+      "favorable_polytopes_N": 1
+    }
+  ]
+}

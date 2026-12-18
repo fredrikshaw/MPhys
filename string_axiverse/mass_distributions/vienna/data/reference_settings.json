@@ -1,0 +1,8 @@
+{
+  "reference": "https://arxiv.org/pdf/2103.06812#page=22",
+  "panel": "bottom: stretched union cone at unit stretch, h11=1\u2013100",
+  "comparison": "Pooled mass distributions. Compare peak locations, heights and tails visually; individual numerical reference curves were not read from the paper.",
+  "our_settings": "140 decimal digits; up to 100 favorable polytopes sampled from an online query prefix; target 10 distinct fair triangulations per polytope; solid curves complete, dashed partial; common zero-padded Gaussian smoothing of 2 dex; unit-area normalization within the mass cutoffs.",
+  "scope_above_100": "Extension of the bottom-panel protocol; the upper panels use ambient cone settings.",
+  "disk_limits": "20 GB combined output and temporary-file cap, with a 4 GB reserve required before starting a case and a 25 GiB free-space floor."
+}
